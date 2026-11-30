@@ -38,6 +38,14 @@ Twist My Story: a web app where two people write a story together, taking turns,
 - Turn length: 3 days, 1 week, 2 weeks or 1 month. Reminder email 2 days before the deadline, then 24 h grace ("last reminder"). The countdown starts only when the co-author accepts the invitation.
 - French elision: "qu'Emie", "d'Emie" before a vowel.
 
+## Code structure
+
+- `components/app/logic.js`: the app's state, screens, logic and all FR / EN copy (`STR` object at the top). It comes from the mockup's script.
+- `components/app/template.jsx`: the markup, converted from the mockup. `v.xxx` values come from `renderVals()` in `logic.js`.
+- `components/app/H.js`: elements with hover / focus / pressed styles (`sHover`, `sFocus`, `sActive`). `sx.js`: inline CSS strings to React styles.
+- `app/ds.css` + `app/app.css`: styles of the mockup. `public/icons/`: logo and icons (keep them all in this folder).
+- Step 1 (screens with sample data) is done. Next: Supabase (step 2), then Resend (step 3). See `README.md`.
+
 ## Design reference: `design-handoff/`
 
 The design delivered by Claude Design lives in `design-handoff/`. Read `design-handoff/LISEZ-MOI.md` first.
