@@ -1076,7 +1076,7 @@ class Component extends DCLogic {
     const vols = s.series ? this.state.stories.filter(x => x.series === s.series).sort((a, b) => (a.volume || 1) - (b.volume || 1)) : [];
     const go = id => { this.setState({ view: { ...v, id } }); window.scrollTo(0, 0); };
     return {
-      isRead: true, readLink: HOST() + '/r/' + s.id, readTitle: s.title || vw.title,
+      isRead: true, readIsAuthor: !s._public, readLink: HOST() + '/r/' + s.id, readTitle: s.title || vw.title,
       readInSeries: !!s.series, readSeriesKicker: s.series ? L.seriesOf(s.series, L.volume(s.volume || 1)) : '',
       readNameA: meN, readColorA: css(s.colors.me), readNameB: s.partner.name, readColorB: css(s.colors.partner),
       readMeta: L.readMeta(n, w) + (s.status === 'ended' ? '' : ' \u00B7 ' + L.readInProgress),
@@ -1249,7 +1249,7 @@ class Component extends DCLogic {
       onJoinName: e => { const v = e.target.value; this.setState(st => ({ joinName: v, joinErr: st.joinErr && { ...st.joinErr, first: false } })); }, onJoinEmail: e => { const v = e.target.value; this.setState(st => ({ joinEmail: v, joinErr: st.joinErr && { ...st.joinErr, email: false } })); },
       joinCancelSignup: () => this.setState({ joinStep: null }),
       joinModes: (known ? [['open', L.joinModeOpen]] : [['open', L.joinModeOpen], ['taken', L.joinModeTaken]]).map(([k, label]) => ({ label, checked: mode === k, pick: () => this.setState({ joinMode: k, joinStep: null }) })),
-      joinHeading: known ? (this.state.stories.some(x => x.id !== s.id && !x.inbound && x.partner && x.partner.name === who.from) ? L.joinHeadingKnown(who.to, who.from) : L.joinHeadingNew(who.to, who.from)) : L.joinHeading(who.from), joinShowModes: !known, joinBackLabel: s.inbound ? L.backHome : L.joinBack, joinHasTitle: !!s.title, joinStoryTitle: s.title ? '\u00AB ' + s.title + ' \u00BB' : '',
+      joinHeading: known ? (this.state.stories.some(x => x.id !== s.id && !x.inbound && x.partner && x.partner.name === who.from) ? L.joinHeadingKnown(who.to, who.from) : L.joinHeadingNew(who.to, who.from)) : L.joinHeading(who.from), joinShowModes: !known && !s._invite, // prototype switch, not for real invitations joinBackLabel: s.inbound ? L.backHome : L.joinBack, joinHasTitle: !!s.title, joinStoryTitle: s.title ? '\u00AB ' + s.title + ' \u00BB' : '',
       joinPer: L.perTurn(periodLabel(s.period)), joinWords: c0 ? L.wordsCount(words) : L.joinNoWords,
       joinHasExcerpt: !!c0, joinNoExcerpt: !c0, joinHasChapter: !!(c0 && c0.chapter), joinChapter: c0 && c0.chapter ? c0.chapter : '', joinChapterNum: L.chapterN(1),
       joinVisitor: !known, joinExMax: ex.length > 420 ? '15.75em' : 'none', joinExMask: ex.length > 420 ? 'linear-gradient(180deg,#000 62%,transparent)' : 'none', joinRecap: c0 ? L.perTurn(periodLabel(s.period)) + ' \u00B7 ' + L.wordsCount(words) : L.perTurn(periodLabel(s.period)),
@@ -1377,7 +1377,7 @@ class Component extends DCLogic {
     const views = await this.sync.loadAll();
     views.forEach(v => this.fromServer.add(v));
     await new Promise(res => this.setState(st => {
-      const local = keepLocal ? st.stories.filter(s => !s._public && !s._invite && !this.sync.known(s.id)) : [];
+      const local = st.stories.filter(s => s._public || s._invite || (keepLocal && !this.sync.known(s.id)));
       return { hasAccount: true, acct, acctVia: null, stories: [...local, ...views], ...(stay ? {} : { view: { name: 'dash' } }) };
     }, res));
     if (keepLocal) this.state.stories.forEach(s => { if (!this.sync.known(s.id) && !s._public && !s._invite) this.sync.schedule(s); });
@@ -1549,6 +1549,7 @@ class Component extends DCLogic {
     const vTitleEditDefault = !((this.state.titleEdit || {}).text || '').length, vNameChapters = s ? s.nameChapters !== false : true;
     const vProposalOn = !!(id && this.state.proposals[id]);
     return {
+      hasAccount: !!this.state.hasAccount || !api.backendOn, // signed out: "Se connecter" instead of the account menu
       socialOn: false, // Google / Apple sign-in: not set up in Supabase yet
       L, langLabel: L.langLabel,
       chapterLaterB: bxB(vChapterLater), chapterLaterG: bxG(vChapterLater),

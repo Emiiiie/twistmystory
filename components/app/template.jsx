@@ -42,14 +42,17 @@ export default function render(v) {
                 </>
               ) : null}
               {" "}
+              {v.hasAccount ? (
               <button data-tms-navlink="" type="button" className="btn btn-ghost" onClick={v.goHome} style={sx("margin-left:auto;font-size:14px;padding:6px 10px")}>
                 {v.L.myStories}
               </button>
+              ) : null}
               {" "}
               <button type="button" className="btn btn-ghost" onClick={v.toggleLang} aria-label="Switch language" title={v.L.switchLang} style={sx("font-size:13px;letter-spacing:.08em;padding:6px 10px;font-feature-settings:'tnum' 1")}>
                 {v.langLabel}
               </button>
               {" "}
+              {v.hasAccount ? (
               <div ref={v.accountRef} style={sx("position:relative;display:inline-flex")}>
                 {" "}
                 <H tag="button" type="button" onClick={v.toggleAccount} aria-haspopup="true" aria-expanded={v.accountOpen} aria-label={v.L.accountMenu} style={sx("display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1.5px solid var(--color-divider);border-radius:999px;background:transparent;font:inherit;font-size:14px;color:var(--color-text);cursor:pointer;transition:border-color .12s ease, background .12s ease")} sHover={sx("border-color:var(--color-accent-500)")}>
@@ -114,6 +117,11 @@ export default function render(v) {
                   </>
                 ) : null}
               </div>
+              ) : (
+                <H tag="button" type="button" onClick={v.wLogin} style={sx("background:none;border:0;padding:6px 10px;font:inherit;font-size:14px;color:#5d5294;cursor:pointer")} sHover={sx("color:#796cbf")}>
+                  {v.W.login}
+                </H>
+              )}
             </nav>
           </div>
         </>
@@ -2285,6 +2293,7 @@ export default function render(v) {
       {v.isRead ? (
         <>
           <main style={sx("max-width:720px;margin:0 auto;padding:clamp(12px,3vw,28px) clamp(16px,4vw,48px) 72px")}>
+            {v.readIsAuthor ? (
             <div style={sx("display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px")}>
               {" "}
               <button type="button" className="btn btn-ghost" onClick={v.readBack} style={sx("margin-left:-4px")}>
@@ -2299,6 +2308,7 @@ export default function render(v) {
               </span>
               {" "}
             </div>
+            ) : null}
             <header style={sx("margin:40px 0 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px")}>
               {v.readInSeries ? (
                 <>
