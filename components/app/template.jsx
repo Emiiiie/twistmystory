@@ -470,6 +470,7 @@ export default function render(v) {
                   </span>
                 </H>
               </div>
+              {v.socialOn ? (
               <div style={sx("display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px")}>
                 <H tag="button" type="button" onClick={v.wSocialG} style={sx("font:inherit;font-size:15px;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid rgba(28,30,42,.22);background:#fffdf8;color:#141311;cursor:pointer")} sHover={sx("border-color:#5d5294")}>
                   {v.W.google}
@@ -478,6 +479,7 @@ export default function render(v) {
                   {v.W.apple}
                 </H>
               </div>
+              ) : null}
               {" "}
               <span style={sx("margin-top:clamp(2px,1.2vh,14px);font-size:14px;color:#5c5750")}>
                 {v.W.have}{" "}·{" "}
@@ -622,6 +624,7 @@ export default function render(v) {
                       {v.W.forgot}
                     </H>
                   </div>
+                  {v.socialOn ? (
                   <div style={sx("display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px")}>
                     <H tag="button" type="button" onClick={v.wLoginG} style={sx("font:inherit;font-size:15px;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid rgba(28,30,42,.22);background:#fffdf8;color:#141311;cursor:pointer")} sHover={sx("border-color:#5d5294")}>
                       {v.W.google}
@@ -630,6 +633,7 @@ export default function render(v) {
                       {v.W.apple}
                     </H>
                   </div>
+                  ) : null}
                   {" "}
                   <span style={sx("margin-top:14px;font-size:14px;color:#5c5750")}>
                     {v.W.noAccount}{" "}·{" "}
@@ -2092,6 +2096,7 @@ export default function render(v) {
                       </span>
                     </H>
                   </div>
+                  {v.socialOn ? (
                   <div style={sx("display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px")}>
                     <H tag="button" type="button" onClick={v.joinSocial} style={sx("font:inherit;font-size:15px;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid rgba(28,30,42,.22);background:#fffdf8;color:#141311;cursor:pointer")} sHover={sx("border-color:#5d5294")}>
                       {v.W.google}
@@ -2100,6 +2105,7 @@ export default function render(v) {
                       {v.W.apple}
                     </H>
                   </div>
+                  ) : null}
                   {" "}
                   <span style={sx("margin-top:clamp(4px,1.4vh,16px);font-size:14px;color:#5c5750")}>
                     {v.W.have}{" "}·{" "}
@@ -3865,6 +3871,7 @@ export default function render(v) {
                           </span>
                           {" "}
                         </div>
+                        {v.socialOn ? (
                         <div style={sx("display:flex;flex-wrap:wrap;gap:8px")}>
                           <H tag="button" type="button" onClick={v.wSocialG} style={sx("flex:1;min-width:150px;font:inherit;font-size:14px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--color-divider);background:var(--color-surface);color:var(--color-text);cursor:pointer")} sHover={sx("border-color:var(--color-accent-500)")}>
                             {v.W.google}
@@ -3873,6 +3880,7 @@ export default function render(v) {
                             {v.W.apple}
                           </H>
                         </div>
+                        ) : null}
                         <div style={sx("display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:2px")}>
                           {" "}
                           <H tag="button" type="button" onClick={v.wFinish} style={sx("font:inherit;width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 18px;border-radius:999px;border:0;background:var(--color-accent-400);color:var(--color-surface);box-shadow:0 4px 14px rgba(93,82,148,.2);cursor:pointer;transition:background .2s ease, box-shadow .2s ease, transform .2s cubic-bezier(.2,.7,.3,1)")} sHover={sx("background:var(--color-accent-300);box-shadow:0 6px 18px rgba(93,82,148,.26);transform:translateY(-1px)")} sActive={sx("background:var(--color-accent-200);transform:none")}>

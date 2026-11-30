@@ -3,6 +3,10 @@
 // App logic (state, screens, copy FR/EN), taken from the Claude Design mockup (design-handoff/maquette).
 import React from "react";
 import { DCLogic } from "./dc";
+import * as api from "./backend";
+
+// Address of this site (beta.twistmystory.com, or localhost while developing), used in shared links.
+const HOST = () => (typeof window !== 'undefined' ? window.location.host : 'twistmystory.app');
 
 const DAY = 864e5, HOUR = 36e5, MIN = 6e4;
 const HUES = [['rose', 'Red', 27, .21, 0], ['terracotta', 'Orange', 52, .18, .06], ['sage', 'Green', 145, .17, .02], ['teal', 'Turquoise', 195, .12, .02], ['sky', 'Blue', 245, .16, 0], ['amber', 'Indigo', 275, .17, 0], ['blurple', 'Violet', 308, .18, 0], ['plum', 'Pink', 350, .18, .04]];
@@ -79,7 +83,8 @@ const STR = {
     pay10: 'Pay \u20AC1.99', price: '$10.00', visa: 'Visa ending 4242', change: 'Change', notNow: 'Not now', notYet: 'Not yet', commit: 'Commit',
     leaveBlank: 'Leave blank for just the number', save: 'Save', storySettings: 'Story settings', turnLength: 'Turn length', periodFixed: '\u00B7 set when the story began, and fixed for both of you', chapters: 'Chapters', nameChapters: 'Name the chapters', yourColor: 'Your color', done: 'Done',
     inviteFriend: 'Invite a friend', randomMatch: 'Random match', untitled: 'Untitled story', anonPen: 'Mr. X', yourFriend: 'your friend', untitledWith: (a, b) => 'With ' + a, yourMatch: 'your match', writeWith: 'I want to write with', newSub: 'You write the beginning of the story, they write the next part. Turn by turn, no going back.', withWho: 'Who would you like to write with?', nhFriend: 'A friend', nhStranger: 'A stranger', nhWho: 'You\u2019ll send your friend an invitation link.', nhWelcomeLine: 'You begin, your friend carries on, and nobody knows the ending.', nhFirstLine: 'With the friend of your choice', nhSoonTip: 'Matching with a stranger is coming soon.', nhSoonBadge: 'Soon', nhSoonText: 'Writing with a stranger isn\u2019t available yet. For now, Twist My Story is played between friends.', nhWhoFirst: 'You\u2019ll write this story with a friend. You\u2019ll send them an invitation link.', nhNewFriend: 'A new friend', nhByLink: 'A friend', nhAll: n => 'See the others', nhPickerTitle: 'Your past co-authors', nhViaLink: 'You\u2019ll get an invitation link to send your friend.', nhViaPast: n => n + ' will get your invitation directly.', nhStrangerIntro: 'We\u2019ll pair you at random with another writer. You\u2019ll only know their first name, and each of you gets a week per turn.', nhLangQ: 'Which language do you want to write in?', nhTitle: 'Story title', nhTitlePh: 'e.g. The Shipwreck', nhTitleLater: 'Choose the title later', nhSuHead: 'Create my account', appleLinked: 'Signed in with Apple', nhShHead: 'Invite your co-author', invLinkShort: 'Invite link', invClose: 'Close', nhShEdit: 'Edit the story', invLinkCopied: 'Link copied \u2713', nhShLead: 'Send this invitation link to the person you want to write with. They join as soon as they accept your invitation.', nhShGo: 'Start writing', nhShLater: 'You can also send it later, from the story.', nhShNote: 'You can start writing while you wait.', nhSuLead: 'Your story is ready. All that\u2019s left is to create your account.', nhTurn: 'Turn length', nhCtaLink: 'Create my story', nhCtaPast: n => 'Create my story', nhCtaStranger: 'Find my co-author', nhCtaWith: 'Create my story', nhFootStranger: 'We\u2019ll find you a co-author while you write.', nhFootFree: 'Your first story is on us.', nhFootPaid: '$10 per story, paid at the next step.', cardFriend: 'Write with a friend', cardStranger: 'Write with a stranger', descFriendCard: 'Someone you know, or a past co-author.', friendHow: 'Invite', sendTo: n => 'The invitation will land straight in ' + n + '\u2019s stories.', byLink: 'With a link to send', back: 'Back', descPast: 'Lands straight in their stories.', descFriend: 'You get a link to send them.', descStranger: 'Someone at random, in your language.', titleOpt: 'Story title', optTag: 'optional', titlePh: 'This field is optional', turnLbl: 'Time to write a chapter', clockPast: 'The clock starts once they accept.', clockFriend: 'The clock starts once your friend accepts.', clockStranger: 'Start writing now. The clock starts once you’re matched.', whichCoauthor: 'Which one?', seeInvite: 'See what they\u2019ll get \u2192', randomPeriod: p => p + ' \u00B7 fixed with a stranger', invitesHead: n => n > 1 ? 'Invitations' : 'Invitation', inviteTag: 'Invitation', inviteNewTag: 'Invitation to a new story', declineHeading: 'Decline the invitation?', declineBody: n => n + '\u2019s story will disappear from your stories.', acceptHeading: 'Ready to pick up the pen?', acceptBody: p => 'You\u2019ll have ' + p + ' to write what comes next. The clock starts as soon as you accept.', acceptHeadingBlank: n => 'Write with ' + n + '?', acceptBodyBlank: (n, g, p) => 'As soon as you accept, ' + n + ' has ' + (p === '1 week' ? 'a week' : p === '1 month' ? 'a month' : p) + ' to write the first turn. Then the pen is yours.', declineCta: 'Yes, decline', inboundLine: (n, g) => n + ' invites you to write a new story.', inboundSub: p => 'Each of you gets ' + p + ' per turn.', inviteFrom: n => n + ' invites you to write a new story.', inviteCh1Done: 'chapter 1 written', inviteRead: 'Read the opening \u2192', inviteSee: 'See the invitation \u2192', inviteAccept: 'Accept', withInvited: n => 'invitation sent to ' + n, withDeclined: n => n + ' declined', declinedNext: 'invite someone else', inviteSomeoneCta: 'Invite someone \u2192', inviteOtherCta: 'Invite someone else? \u2192', delStory: 'Delete this story', delHeading: 'Delete this story?', delBody: t => '\u201C' + t + '\u201D will disappear from your stories, along with anything written in it. This can\u2019t be undone.', delCta: 'Delete', acceptedKicker: 'Invitation accepted', joinedTitle: n => 'You\u2019re writing with ' + n, matchedLineAfter: (n, g, p) => n + ' takes the other pen and has ' + (p === '1 week' ? 'a week' : p === '1 month' ? 'a month' : p) + ' to write what comes next. You\u2019ll see their text as soon as it\u2019s committed.', rematchNote: (n, g) => n + ' never picked up the pen. We\u2019re finding you someone else. Your text stays exactly as it is.', cancelInvite: 'Cancel the invitation', cancelMatch: 'Cancel matching', cancelHeading: k => k === 'random' ? 'Cancel matching?' : 'Cancel the invitation?', cancelBody: (k, n) => k === 'random' ? 'The search stops. Your opening is kept, and you can invite someone else.' : k === 'link' ? 'The link will stop working. Your opening is kept, and you can invite someone else.' : n + ' will no longer be able to join this story. Your opening is kept, and you can invite someone else.', cancelCta: k => k === 'random' ? 'Cancel matching' : 'Cancel the invitation', keepInvite: 'Keep it', cancelledKicker: 'Invitation cancelled', cancelledTitle: 'Nobody is writing with you yet', cancelledLine: 'You cancelled the invitation', withCancelled: 'invitation cancelled', declinedLine: n => n + ' declined your invitation', declinedKept: 'Your opening is kept', declinesHead1: 'Invitation declined', declinesHeadN: 'Invitations declined', openCta2: 'Open \u2192', withInvitedWait: n => 'Waiting for ' + n + ' to accept', declinedBlank: 'Page still blank', declinedKicker: 'Invitation declined', declinedTitle: n => n + ' won\u2019t be joining this story', declinedBodyText: g => 'Your opening is kept: it\u2019s what your next co-author will read first. Who would you like to invite instead?', declinedBodyBlank: 'Who would you like to invite instead?', declPast: 'A past co-author', declLink: 'A new friend', declRandom: 'A stranger', toastReinvited: n => 'Invitation sent to ' + n + '.', toastRandomLaunched: 'Matching started. We\u2019ll find you a co-author.', reinvPastTitle: n => 'Invite ' + n + '?', reinvPastBody: (n, g, old) => n + ' will get the invitation at the top of their stories, with your opening. The clock starts when they accept.', reinvPastCta: 'Send invitation', reinvLinkTitle: 'Invite a new friend?', reinvLinkBody: old => 'You\u2019ll get a link to send. Whoever accepts it first takes the other pen and reads your opening.', reinvLinkCta: 'Create link', reinvRandomTitle: 'Write with a stranger?', reinvRandomBody: old => 'We\u2019ll find you a co-author. They\u2019ll read your opening, and their clock starts as soon as they join.', reinvRandomCta: 'Start matching', inviteSentLine: n => 'It shows up at the top of ' + n + '\u2019s stories. The clock starts when they accept the invitation.', inviteDeclinedLine: n => n + ' declined this one. No hard feelings. You can send an open link instead.', seeInviteOf: n => 'See ' + n + '\u2019s invitation \u2192', reinviteByLink: 'Invite someone by link', joinHeadingKnown: (me, n) => me + ', ' + n + ' wants to write with you again', joinHeadingNew: (me, n) => me + ', ' + n + ' is asking you to write a story together', joinNoteKnown: 'Nothing to set up: you\u2019re already signed in.', signupKicker: 'Last step', signupTitle: 'Create your account to take the pen', signupLead: n => '', signupGoogle: 'Continue with Google', signupApple: 'Continue with Apple', signupOr: 'or', signupName: 'Your name as a writer', signupNamePh: 'e.g. L\u00E9a', signupEmail: 'Email', signupEmailPh: 'you@example.com', signupCta: 'Create my account & join', signupBack: '\u2190 Back', signupHave: 'Already have an account?', signupLogin: 'Sign in', joinBack: '\u2190 Back to the story', joinPreviewLbl: 'Prototype \u00B7 preview as:', joinModeOpen: 'Invitation', joinModeTaken: 'Link already used',
-    welcome: { back: 'Back', errFirst: 'Enter your first name.', errEmail: 'Enter your e-mail.', errEmailBad: 'This e-mail doesn\u2019t look right.', nameHead: 'How will you sign?', nameLead: 'This is the first name your co-authors will see.', nameGo: 'Continue', loginHead: 'Welcome', loginLead: 'Your stories are right where you left them.', phPassword: 'Password', pwMin: '8 characters minimum', pwMinErr: 'Your password has at least 8 characters.', showPw: 'Show password', hidePw: 'Hide password', forgot: 'Forgot your password?', resetSentPre: 'A link to choose a new password is on its way to ', resetHint: 'It\u2019s valid for 1 hour. Check your spam folder too.', backToLogin: 'Back to sign in', resend: 'Resend the link', resent: 'Link sent again', otherEmail: 'Use another address', noAccount: 'No account yet?', createAccount: 'Start your first story', kicker: 'A novel for four hands', start: 'Start writing', have: 'I already have an account', login: 'Sign in', line1: 'Taking turns,', line2: 'you write what happens next.', question: 'Who knows where it might take you?', exLabel: 'An example story', exTitle: 'The Roommate', withJulie: 'with Julie, your friend', you: 'you', perWeek: '1 week per turn', chapter: 'Chapter 1', chTitle: 'The Lease', d1: 'Sep 2', d2: 'Sep 5', d3: 'yesterday', today: 'today',
+    netErr: 'Something went wrong. Check your connection and try again.', inviteMissing: 'This invitation link doesn\u2019t work anymore.', storyMissing: 'This story can\u2019t be found.', checkEmail: e => 'Almost there: click the link we just sent to ' + e + ' to confirm your account.', resetDone: 'Choose your new password below.',
+    welcome: { back: 'Back', errEmailTaken: 'This e-mail already has an account. Sign in instead.', errFirst: 'Enter your first name.', errEmail: 'Enter your e-mail.', errEmailBad: 'This e-mail doesn\u2019t look right.', nameHead: 'How will you sign?', nameLead: 'This is the first name your co-authors will see.', nameGo: 'Continue', loginHead: 'Welcome', loginLead: 'Your stories are right where you left them.', phPassword: 'Password', pwMin: '8 characters minimum', pwMinErr: 'Your password has at least 8 characters.', showPw: 'Show password', hidePw: 'Hide password', forgot: 'Forgot your password?', resetSentPre: 'A link to choose a new password is on its way to ', resetHint: 'It\u2019s valid for 1 hour. Check your spam folder too.', backToLogin: 'Back to sign in', resend: 'Resend the link', resent: 'Link sent again', otherEmail: 'Use another address', noAccount: 'No account yet?', createAccount: 'Start your first story', kicker: 'A novel for four hands', start: 'Start writing', have: 'I already have an account', login: 'Sign in', line1: 'Taking turns,', line2: 'you write what happens next.', question: 'Who knows where it might take you?', exLabel: 'An example story', exTitle: 'The Roommate', withJulie: 'with Julie, your friend', you: 'you', perWeek: '1 week per turn', chapter: 'Chapter 1', chTitle: 'The Lease', d1: 'Sep 2', d2: 'Sep 5', d3: 'yesterday', today: 'today',
       p1: 'The rent was absurdly low, the flat full of light, and the listing set only one condition: never go into the back bedroom. Emma signed that same evening.',
       p2: 'Her roommate, Hugo, was perfect. Quiet, funny, he left croissants on the table every morning. She hardly ever saw him, but in the evenings she could hear him laughing behind the back door.',
       p3: 'One Thursday, the door was ajar. Emma couldn\u2019t help herself. On the desk lay an open notebook, and at the top of the page, in Hugo\u2019s handwriting: \u201CDay 41. She still suspects nothing.\u201D',
@@ -208,7 +213,8 @@ const STR = {
     pay10: 'Payer 1,99\u00A0\u20AC', price: '10,00 $', visa: 'Visa se terminant par 4242', change: 'Changer', notNow: 'Pas maintenant', notYet: 'Pas encore', commit: 'Valider',
     leaveBlank: 'Laissez vide pour n\u2019afficher que le numéro', save: 'Enregistrer', storySettings: 'Réglages de l\u2019histoire', turnLength: 'Durée du tour', periodFixed: '\u00B7 fix\u00E9e \u00E0 la cr\u00E9ation, pour vous deux', chapters: 'Chapitres', nameChapters: 'Nommer les chapitres', yourColor: 'Votre couleur', done: 'Terminé',
     inviteFriend: 'Inviter un ami', randomMatch: 'Au hasard', untitled: 'Histoire sans titre', anonPen: 'M. X', yourFriend: 'votre ami', untitledWith: (a, b) => 'Avec ' + a, yourMatch: 'votre binôme', writeWith: 'Je souhaite écrire avec', newSub: 'Vous écrivez le début de l\u2019histoire, l\u2019autre la suite. Chacun son tour, sans retour en arrière.', withWho: 'Avec qui souhaitez-vous écrire ?', nhFriend: 'Un ami', nhStranger: 'Un inconnu', nhWho: 'Un lien d\u2019invitation sera à envoyer à votre ami.', nhWelcomeLine: 'Vous commencez, votre ami continue, et personne ne connaît la fin.', nhFirstLine: 'Avec l\u2019ami de votre choix', nhSoonTip: 'Le jumelage avec un inconnu arrive bientôt.', nhSoonBadge: 'Bientôt', nhSoonText: 'Écrire avec un inconnu n\u2019est pas encore possible. Pour l\u2019instant, Twist My Story se joue entre amis.', nhWhoFirst: 'Vous écrirez cette histoire à deux, avec un ami. Un lien d\u2019invitation sera à lui envoyer.', nhNewFriend: 'Un nouvel ami', nhByLink: 'Un ami', nhAll: n => 'Voir les autres', nhPickerTitle: 'Vos anciens coauteurs', nhViaLink: 'Un lien d\u2019invitation sera à envoyer à votre ami.', nhViaPast: n => n + ' recevra directement votre invitation.', nhStrangerIntro: 'On vous associe au hasard à un autre auteur. Vous ne connaîtrez que son prénom, et chacun aura une semaine par tour.', nhLangQ: 'En quelle langue souhaitez-vous écrire ?', nhTitle: 'Titre de l\u2019histoire', nhTitlePh: 'Ex\u00A0: Le naufrage', nhTitleLater: 'Choisir le titre plus tard', nhSuHead: 'Créer mon compte', appleLinked: 'Connecté avec Apple', nhShHead: 'Invitez votre coauteur', invLinkShort: 'Lien d\u2019invitation', invClose: 'Fermer', nhShEdit: 'Modifier l\u2019histoire', invLinkCopied: 'Lien copié \u2713', nhShLead: 'Envoyez ce lien d\u2019invitation à la personne avec qui vous voulez écrire. Elle vous rejoint dès qu\u2019elle accepte votre invitation.', nhShGo: 'Commencer à écrire', nhShLater: 'Vous pourrez aussi l\u2019envoyer plus tard, depuis l\u2019histoire.', nhShNote: 'Vous pouvez commencer à écrire en attendant.', nhSuLead: 'Votre histoire est prête. Il ne reste qu\u2019à créer votre compte.', nhTurn: 'Durée d\u2019un tour', nhCtaLink: 'Créer mon histoire', nhCtaPast: n => 'Créer mon histoire', nhCtaStranger: 'Lancer le jumelage', nhCtaWith: 'Créer mon histoire', nhFootStranger: 'On vous trouve un coauteur pendant que vous écrivez.', nhFootFree: 'Première histoire offerte.', nhFootPaid: '10 € par histoire, réglés à l\u2019étape suivante.', cardFriend: 'Écrire avec un ami', cardStranger: 'Écrire avec un inconnu', descFriendCard: 'Un proche, ou un ancien coauteur.', friendHow: 'Inviter', sendTo: n => 'L\u2019invitation arrivera directement dans les histoires de ' + n + '.', byLink: 'Par un lien à envoyer', back: 'Retour', descPast: 'L\u2019histoire arrive directement chez lui.', descFriend: 'Vous recevez un lien à lui envoyer.', descStranger: 'Quelqu\u2019un au hasard, dans votre langue.', titleOpt: 'Titre de l\u2019histoire', optTag: 'facultatif', titlePh: 'Ce champ est facultatif', turnLbl: 'Temps pour écrire un chapitre', clockPast: 'Le décompte démarre quand il accepte.', clockFriend: 'Le décompte démarre quand votre ami accepte.', clockStranger: 'Écrivez dès maintenant. Le décompte démarre au jumelage.', whichCoauthor: 'Lequel ?', seeInvite: 'Voir ce que reçoit votre ami \u2192', randomPeriod: p => p + ' \u00B7 fixe avec un inconnu', invitesHead: n => n > 1 ? 'Invitations' : 'Invitation', inviteTag: 'Invitation', inviteNewTag: 'Invitation pour une nouvelle histoire', declineHeading: 'Refuser l\u2019invitation ?', declineBody: n => 'L\u2019histoire de ' + n + ' disparaîtra de vos histoires.', acceptHeading: 'Prêt à prendre la plume ?', acceptBody: p => 'Vous aurez ' + p + ' pour écrire la suite. Le décompte démarre dès que vous acceptez.', acceptHeadingBlank: n => 'Écrire avec ' + n + ' ?', acceptBodyBlank: (n, g, p) => 'Dès que vous acceptez, ' + n + ' a ' + (p === '1 semaine' ? 'une semaine' : p === '1 mois' ? 'un mois' : p) + ' pour écrire le premier tour. Ensuite, à vous de prendre la plume.', declineCta: 'Oui, refuser', inboundLine: (n, g) => n + ' vous invite à écrire une nouvelle histoire.', inboundSub: p => 'Chacun aura ' + p + ' pour écrire son tour.', inviteFrom: n => n + ' vous invite à écrire une nouvelle histoire.', inviteCh1Done: 'chapitre 1 écrit', inviteRead: 'Lire le début \u2192', inviteSee: 'Voir l\u2019invitation \u2192', inviteAccept: 'Accepter', withInvited: n => 'invitation envoyée à ' + n, withDeclined: n => n + ' a décliné', declinedNext: 'à vous d\u2019inviter quelqu\u2019un d\u2019autre', inviteSomeoneCta: 'Inviter quelqu\u2019un \u2192', inviteOtherCta: 'Inviter quelqu\u2019un d\u2019autre\u00A0? \u2192', delStory: 'Supprimer cette histoire', delHeading: 'Supprimer cette histoire\u00A0?', delBody: t => '\u00AB\u00A0' + t + '\u00A0\u00BB dispara\u00EEtra de vos histoires, avec tout ce qui y est \u00E9crit. Impossible de revenir en arri\u00E8re.', delCta: 'Supprimer', acceptedKicker: 'Invitation accept\u00E9e', joinedTitle: n => 'Vous \u00E9crivez avec ' + n, matchedLineAfter: (n, g, p) => n + ' prend l\u2019autre plume et a ' + (p === '1 semaine' ? 'une semaine' : p === '1 mois' ? 'un mois' : p) + ' pour \u00E9crire la suite. Vous verrez son texte d\u00E8s qu\u2019il sera valid\u00E9.', rematchNote: (n, g) => n + ' n\u2019a jamais pris la plume. Nous vous cherchons quelqu\u2019un d\u2019autre. Votre texte reste tel quel.', cancelInvite: 'Annuler l\u2019invitation', cancelMatch: 'Annuler le jumelage', cancelHeading: k => k === 'random' ? 'Annuler le jumelage\u00A0?' : 'Annuler l\u2019invitation\u00A0?', cancelBody: (k, n, g) => k === 'random' ? 'La recherche s\u2019arr\u00EAte. Votre d\u00E9but est gard\u00E9, et vous pourrez inviter quelqu\u2019un d\u2019autre.' : k === 'link' ? 'Le lien ne fonctionnera plus. Votre d\u00E9but est gard\u00E9, et vous pourrez inviter quelqu\u2019un d\u2019autre.' : n + ' ne pourra plus rejoindre cette histoire. Votre d\u00E9but est gard\u00E9, et vous pourrez inviter quelqu\u2019un d\u2019autre.', cancelCta: k => k === 'random' ? 'Annuler le jumelage' : 'Annuler l\u2019invitation', keepInvite: 'Garder', cancelledKicker: 'Invitation annul\u00E9e', cancelledTitle: 'Personne n\u2019\u00E9crit encore avec vous', cancelledLine: 'Vous avez annul\u00E9 l\u2019invitation', withCancelled: 'invitation annul\u00E9e', declinedLine: n => n + ' a refusé votre invitation', declinedKept: 'Votre début est gardé', declinesHead1: 'Invitation refusée', declinesHeadN: 'Invitations refusées', openCta2: 'Ouvrir \u2192', withInvitedWait: n => 'En attente de l\u2019acceptation de ' + n, declinedBlank: 'Page encore blanche', declinedKicker: 'Invitation refusée', declinedTitle: n => n + ' ne rejoindra pas cette histoire', declinedBodyText: g => 'Votre début est gardé : c\u2019est lui que découvrira votre prochain coauteur. Qui voulez-vous inviter à la place ?', declinedBodyBlank: 'Qui voulez-vous inviter à la place ?', declPast: 'Un ancien coauteur', declLink: 'Un nouvel ami', declRandom: 'Un inconnu', toastReinvited: n => 'Invitation envoyée à ' + n + '.', toastRandomLaunched: 'Jumelage lancé. On vous trouve un coauteur.', reinvPastTitle: n => 'Inviter ' + n + ' ?', reinvPastBody: (n, g, old) => n + ' recevra l\u2019invitation en haut de ses histoires, avec votre début. Le décompte démarrera dès que ' + n + ' aura accepté.', reinvPastCta: 'Envoyer l\u2019invitation', reinvLinkTitle: 'Inviter un nouvel ami ?', reinvLinkBody: old => 'Vous recevrez un lien à envoyer. La première personne qui l\u2019accepte prend l\u2019autre plume et découvre votre début.', reinvLinkCta: 'Créer le lien', reinvRandomTitle: 'Écrire avec un inconnu ?', reinvRandomBody: old => 'Nous vous trouverons un coauteur. Il découvrira votre début, et son décompte démarrera dès qu\u2019il vous aura rejoint.', reinvRandomCta: 'Lancer le jumelage', inviteSentLine: (n, g) => 'Elle apparaît en haut des histoires de ' + n + '. Le décompte démarrera dès que ' + n + ' aura accepté.', inviteDeclinedLine: n => n + ' a décliné cette invitation. Sans rancune. Vous pouvez envoyer un lien ouvert à la place.', seeInviteOf: n => 'Voir l\u2019invitation de ' + n + ' \u2192', reinviteByLink: 'Inviter quelqu\u2019un par lien', joinHeadingKnown: (me, n) => me + ', ' + n + ' veut réécrire avec vous', joinHeadingNew: (me, n) => me + ', ' + n + ' vous invite à écrire une histoire à deux', joinNoteKnown: 'Rien à configurer\u00A0: vous êtes déjà connecté.', signupKicker: 'Dernière étape', signupTitle: 'Créez votre compte pour prendre la plume', signupLead: n => '', signupGoogle: 'Continuer avec Google', signupApple: 'Continuer avec Apple', signupOr: 'ou', signupName: 'Votre nom d\u2019auteur', signupNamePh: 'ex. L\u00E9a', signupEmail: 'E-mail', signupEmailPh: 'vous@exemple.com', signupCta: 'Créer mon compte et rejoindre', signupBack: '\u2190 Retour', signupHave: 'Déjà un compte ?', signupLogin: 'Se connecter', joinBack: '\u2190 Retour à l\u2019histoire', joinPreviewLbl: 'Prototype \u00B7 aperçu :', joinModeOpen: 'Invitation', joinModeTaken: 'Lien déjà pris',
-    welcome: { back: 'Retour', errFirst: 'Indiquez votre prénom.', errEmail: 'Indiquez votre e-mail.', errEmailBad: 'Cet e-mail semble incomplet.', nameHead: 'Comment voulez-vous signer\u00A0?', nameLead: 'C\u2019est le prénom que verront vos coauteurs.', nameGo: 'Continuer', loginHead: 'Connexion', loginLead: 'Vos histoires vous attendent là où vous les avez laissées.', phPassword: 'Mot de passe', pwMin: '8 caractères minimum', pwMinErr: 'Votre mot de passe fait au moins 8 caractères.', showPw: 'Afficher le mot de passe', hidePw: 'Masquer le mot de passe', forgot: 'Mot de passe oublié\u00A0?', resetSentPre: 'Un lien pour choisir un nouveau mot de passe vient de partir vers ', resetHint: 'Il reste valable 1 heure. Pensez à regarder dans vos indésirables.', backToLogin: 'Retour à la connexion', resend: 'Renvoyer le lien', resent: 'Lien renvoyé', otherEmail: 'Utiliser une autre adresse', noAccount: 'Pas encore de compte\u00A0?', createAccount: 'Commencer votre première histoire', kicker: 'Un roman à quatre mains', start: 'Commencer à écrire', have: 'J\u2019ai déjà un compte', login: 'Se connecter', line1: 'Chacun votre tour,', line2: 'vous écrivez la suite de l\u2019histoire.', question: 'Qui sait où cela pourrait vous mener ?', exLabel: 'Un exemple d\u2019histoire', exTitle: 'Le colocataire', withJulie: 'avec Julie, votre amie', you: 'vous', perWeek: '1 semaine par tour', chapter: 'Chapitre 1', chTitle: 'Le contrat', d1: '2 sept.', d2: '5 sept.', d3: 'hier', today: 'auj.',
+    netErr: 'Un problème est survenu. Vérifiez votre connexion et réessayez.', inviteMissing: 'Ce lien d\u2019invitation ne fonctionne plus.', storyMissing: 'Cette histoire est introuvable.', checkEmail: e => 'Presque fini : cliquez sur le lien que nous venons d\u2019envoyer à ' + e + ' pour confirmer votre compte.', resetDone: 'Choisissez votre nouveau mot de passe ci-dessous.',
+    welcome: { back: 'Retour', errEmailTaken: 'Cet e-mail a déjà un compte. Connectez-vous plutôt.', errFirst: 'Indiquez votre prénom.', errEmail: 'Indiquez votre e-mail.', errEmailBad: 'Cet e-mail semble incomplet.', nameHead: 'Comment voulez-vous signer\u00A0?', nameLead: 'C\u2019est le prénom que verront vos coauteurs.', nameGo: 'Continuer', loginHead: 'Connexion', loginLead: 'Vos histoires vous attendent là où vous les avez laissées.', phPassword: 'Mot de passe', pwMin: '8 caractères minimum', pwMinErr: 'Votre mot de passe fait au moins 8 caractères.', showPw: 'Afficher le mot de passe', hidePw: 'Masquer le mot de passe', forgot: 'Mot de passe oublié\u00A0?', resetSentPre: 'Un lien pour choisir un nouveau mot de passe vient de partir vers ', resetHint: 'Il reste valable 1 heure. Pensez à regarder dans vos indésirables.', backToLogin: 'Retour à la connexion', resend: 'Renvoyer le lien', resent: 'Lien renvoyé', otherEmail: 'Utiliser une autre adresse', noAccount: 'Pas encore de compte\u00A0?', createAccount: 'Commencer votre première histoire', kicker: 'Un roman à quatre mains', start: 'Commencer à écrire', have: 'J\u2019ai déjà un compte', login: 'Se connecter', line1: 'Chacun votre tour,', line2: 'vous écrivez la suite de l\u2019histoire.', question: 'Qui sait où cela pourrait vous mener ?', exLabel: 'Un exemple d\u2019histoire', exTitle: 'Le colocataire', withJulie: 'avec Julie, votre amie', you: 'vous', perWeek: '1 semaine par tour', chapter: 'Chapitre 1', chTitle: 'Le contrat', d1: '2 sept.', d2: '5 sept.', d3: 'hier', today: 'auj.',
       p1: 'Le loyer était ridicule, l\u2019appartement lumineux, et l\u2019annonce ne posait qu\u2019une condition : ne jamais entrer dans la chambre du fond. Emma signa le soir même.',
       p2: 'Son colocataire, Hugo, était parfait. Discret, drôle, il laissait chaque matin des croissants sur la table. Elle ne le croisait presque jamais, mais elle l\u2019entendait rire, le soir, derrière la porte du fond.',
       p3: 'Un jeudi, la porte était entrouverte. Emma ne put s\u2019en empêcher. Sur le bureau, il y avait un carnet ouvert, et en haut de la page, de l\u2019écriture de Hugo : « Jour 41. Elle ne se doute toujours de rien. »',
@@ -606,6 +612,7 @@ class Component extends DCLogic {
   };
   fbackCheck() { const el = document.querySelector('[data-tms-back]'), bar = document.querySelector('[data-tms-bar]'); const on = !!el && el.getBoundingClientRect().bottom < (bar ? bar.getBoundingClientRect().bottom : 0) + 4; if (on !== !!this.state.fbackOn) this.setState({ fbackOn: on }); }
   componentDidUpdate(pp, ps) {
+    this.syncChanges(ps);
     if (this.state.view.name === 'read' && (ps.view.name !== 'read' || ps.view.id !== this.state.view.id)) { const rid = this.state.view.id; let ry = 0; try { ry = (JSON.parse(localStorage.getItem('tms-readpos') || '{}'))[rid] || 0; } catch (e) {} if (ry > 0) { this._rdRestoring = true; setTimeout(() => { window.scrollTo(0, ry); requestAnimationFrame(() => { window.scrollTo(0, ry); this._rdRestoring = false; }); }, 120); } }
     if (!this.fbackL) { this.fbackL = () => this.fbackCheck(); window.addEventListener('scroll', this.fbackL, { passive: true }); }
     if (ps && ps.view !== this.state.view) requestAnimationFrame(() => this.fbackCheck());
@@ -708,7 +715,7 @@ class Component extends DCLogic {
     this.saveT = setTimeout(() => this.setState(st => ({ saving: { ...st.saving, [id]: 'saved' } })), 700);
   }
 
-  state = { now: Date.now(), view: { name: 'welcome' }, stories: seed(Date.now()), drafts: (() => { try { return JSON.parse(localStorage.getItem('tms-drafts') || '{}') || {}; } catch (e) { return {}; } })(), wDraft: (() => { try { return localStorage.getItem('tms-wdraft') || ''; } catch (e) { return ''; } })(), saving: {}, proposals: {}, chapterDrafts: {}, dialog: null, payFor: null, toast: null, freeSpent: false, graceUsed: { me: { at: Date.now() - 40 * DAY, deadline: 0 }, 'p:sam': { at: Date.now() - 40 * DAY, deadline: 0 } }, form: { title: '', later: false, period: 7, pair: 'invite' } };
+  state = { now: Date.now(), view: { name: 'welcome' }, booting: api.backendOn, stories: [], drafts: (() => { try { return JSON.parse(localStorage.getItem('tms-drafts') || '{}') || {}; } catch (e) { return {}; } })(), wDraft: (() => { try { return localStorage.getItem('tms-wdraft') || ''; } catch (e) { return ''; } })(), saving: {}, proposals: {}, chapterDrafts: {}, dialog: null, payFor: null, toast: null, freeSpent: false, graceUsed: { me: { at: Date.now() - 40 * DAY, deadline: 0 }, 'p:sam': { at: Date.now() - 40 * DAY, deadline: 0 } }, form: { title: '', later: false, period: 7, pair: 'invite' } };
 
   fmtCheck = () => {
     clearTimeout(this._fmtT);
@@ -728,6 +735,7 @@ class Component extends DCLogic {
   };
 
   componentDidMount() {
+    this.boot();
     this._rdScroll = () => { if (this.state.view.name !== 'read' || this._rdRestoring) return; clearTimeout(this._rdT); const rid = this.state.view.id, y = window.scrollY; this._rdT = setTimeout(() => { try { const k = 'tms-readpos', d = JSON.parse(localStorage.getItem(k) || '{}'); d[rid] = y; localStorage.setItem(k, JSON.stringify(d)); } catch (e) {} }, 250); };
     window.addEventListener('scroll', this._rdScroll, { passive: true });
     this._invOut = e => { if (this.state.invPop && this._invPopRef && this._invPopRef.current && !this._invPopRef.current.contains(e.target)) this.vfCloseInv(); };
@@ -770,6 +778,7 @@ class Component extends DCLogic {
     if (!this.state.chFold) this.setState({ chFold: true });
   }
   componentWillUnmount() {
+    clearInterval(this.pullT); if (this._onFocus) window.removeEventListener('focus', this._onFocus);
     if (this._rdScroll) window.removeEventListener('scroll', this._rdScroll);
     clearTimeout(this.chFoldT); clearInterval(this.timer); clearTimeout(this.toastT); clearTimeout(this.saveT);
     window.removeEventListener('scroll', this.onScroll);
@@ -904,7 +913,7 @@ class Component extends DCLogic {
       periodLine: L.perTurn(per),
       chaptersLabel: L.wordsCount(total),
       invitePending: pending && s.pair === 'invite',
-      inviteLink: 'twistmystory.app/j/' + s.id, showSettings: !s.inbound && eff !== 'ended', inviteCode: joinCode(s.id),
+      inviteLink: HOST() + '/j/' + s.id, showSettings: !s.inbound && eff !== 'ended', inviteCode: joinCode(s.id),
       hasChapters: n > 0, noChapters: n === 0,
       hasChapterTitles: s.chapters.some(c => c.chapter),
       blocks: s.chapters.flatMap((c, i) => {
@@ -1063,18 +1072,18 @@ class Component extends DCLogic {
   readVals(L) {
     const v = this.state.view, s = v.name === 'read' ? this.state.stories.find(x => x.id === v.id) : null;
     if (!s) return { isRead: false };
-    const vw = this.view(s), n = s.chapters.length, w = s.chapters.reduce((a, c) => a + String(c.text).split(/\s+/).filter(Boolean).length, 0);
+    const meN = s._public && s.owner ? s.owner.name : ME.name, vw = this.view(s), n = s.chapters.length, w = s.chapters.reduce((a, c) => a + String(c.text).split(/\s+/).filter(Boolean).length, 0);
     const vols = s.series ? this.state.stories.filter(x => x.series === s.series).sort((a, b) => (a.volume || 1) - (b.volume || 1)) : [];
     const go = id => { this.setState({ view: { ...v, id } }); window.scrollTo(0, 0); };
     return {
-      isRead: true, readLink: 'twistmystory.app/read/' + s.id, readTitle: s.title || vw.title,
+      isRead: true, readLink: HOST() + '/r/' + s.id, readTitle: s.title || vw.title,
       readInSeries: !!s.series, readSeriesKicker: s.series ? L.seriesOf(s.series, L.volume(s.volume || 1)) : '',
-      readNameA: ME.name, readColorA: css(s.colors.me), readNameB: s.partner.name, readColorB: css(s.colors.partner),
+      readNameA: meN, readColorA: css(s.colors.me), readNameB: s.partner.name, readColorB: css(s.colors.partner),
       readMeta: L.readMeta(n, w) + (s.status === 'ended' ? '' : ' \u00B7 ' + L.readInProgress),
-      readBlocks: (vw.blocks || []).map(b => ({ ...b, canEdit: false })), readEnded: s.status === 'ended' && !s.titleProposal, readOngoing: s.status !== 'ended', readOngoingText: (s.turn === 'me' ? ME.name : (s.partner && !s.partner.pending && s.partner.name)) ? L.readTurnLine(s.turn === 'me' ? ME.name : s.partner.name) + ' ' + L.readComeBack : L.readToBeContSub, readTurnOn: s.status !== 'ended' && !!(s.turn === 'me' ? ME.name : (s.partner && !s.partner.pending && s.partner.name)), readTurnText: L.readTurnLine(s.turn === 'me' ? ME.name : ((s.partner && s.partner.name) || '')), readTurnColor: css(s.turn === 'me' ? s.colors.me : s.colors.partner),
+      readBlocks: (vw.blocks || []).map(b => ({ ...b, canEdit: false })), readEnded: s.status === 'ended' && !s.titleProposal, readOngoing: s.status !== 'ended', readOngoingText: (s.turn === 'me' ? meN : (s.partner && !s.partner.pending && s.partner.name)) ? L.readTurnLine(s.turn === 'me' ? meN : s.partner.name) + ' ' + L.readComeBack : L.readToBeContSub, readTurnOn: s.status !== 'ended' && !!(s.turn === 'me' ? meN : (s.partner && !s.partner.pending && s.partner.name)), readTurnText: L.readTurnLine(s.turn === 'me' ? meN : ((s.partner && s.partner.name) || '')), readTurnColor: css(s.turn === 'me' ? s.colors.me : s.colors.partner),
       readHasVols: vols.length > 1, readSeriesHead: L.readSeriesHead,
       readVols: vols.map(x => ({ label: L.volume(x.volume || 1), title: x.title || this.view(x).title, current: x.id === s.id, color: x.id === s.id ? 'var(--color-neutral-500)' : 'var(--color-text)', open: () => go(x.id) })),
-      readBack: () => { this.setState({ view: v.back || { name: 'dash' } }); window.scrollTo(0, 0); },
+      readBack: () => { this.setState({ view: v.back || (this.uid ? { name: 'dash' } : { name: 'welcome' }) }); window.scrollTo(0, 0); },
       readCtaLabel: (this.state.draftPending || this.state.vfStep || this.state.vfGuest) ? L.readCtaResume : L.readCtaBtn, readStartOwn: () => this.state.vfStep ? this.vfResume() : this.state.draftPending ? this.setState({ dialog: 'new', nhResume: true }) : this.gateNew() || this.vfOpenGuest(),
     };
   }
@@ -1114,18 +1123,18 @@ class Component extends DCLogic {
       wNameBack: () => { this.setState({ view: this.state.nameFrom || { name: 'wsignup' }, acctVia: null }); window.scrollTo(0, 0); },
       wLoginG: () => { this.setState({ acctVia: 'google', loginPw: '', loginErr: false, hasAccount: true, pendingNew: false }); to({ name: 'dash' }); },
       wLoginA: () => { this.setState({ acctVia: 'apple', loginPw: '', loginErr: false, hasAccount: true, pendingNew: false }); to({ name: 'dash' }); },
-      wLoginAsk: !this.state.forgotSent, wForgotSent: !!this.state.forgotSent, wLoginEmail: this.state.loginEmail || '', wLoginEmailShown: (this.state.loginEmail || '').trim() || 'emie@twistmystory.app',
+      wLoginAsk: !this.state.forgotSent, wForgotSent: !!this.state.forgotSent, wLoginEmail: this.state.loginEmail || '', wLoginEmailShown: (this.state.loginEmail || '').trim(),
       onWLoginEmail: e => this.setState({ loginEmail: e.target.value, loginErr: false }),
       wLoginPw: this.state.loginPw || '', onWLoginPw: e => this.setState({ loginPw: e.target.value, loginErr: false }),
       wLoginPwShow: !!this.state.loginPwShow, wLoginPwShowNot: !this.state.loginPwShow, wLoginPwShowType: this.state.loginPwShow ? 'text' : 'password', wLoginPwShowLabel: this.state.loginPwShow ? W.hidePw : W.showPw,
       wLoginPwToggle: () => this.setState(st => ({ loginPwShow: !st.loginPwShow })),
       wLoginErr: !!this.state.loginErr,
-      wLoginDone: () => { if ((this.state.loginPw || '').length < 8) { this.setState({ loginErr: true }); return; } this.setState({ loginPw: '', loginErr: false, hasAccount: true, pendingNew: false }); to({ name: 'dash' }); },
-      wLoginEnter: e => { if (e.key === 'Enter') { if ((this.state.loginPw || '').length < 8) { this.setState({ loginErr: true }); return; } this.setState({ loginPw: '', loginErr: false, hasAccount: true, pendingNew: false }); to({ name: 'dash' }); } },
+      wLoginDone: () => this.signInNow(),
+      wLoginEnter: e => { if (e.key === 'Enter') this.signInNow(); },
       wLoginSocial: () => { this.setState({ loginPw: '', loginErr: false, hasAccount: true, pendingNew: false }); to({ name: 'dash' }); },
-      wForgot: () => { this.setState({ forgotSent: true, resent: false, loginErr: false }); window.scrollTo(0, 0); },
+      wForgot: () => { const em = (this.state.loginEmail || '').trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { this.setState({ loginErr: true }); return; } if (api.backendOn) api.sendReset(em); this.setState({ forgotSent: true, resent: false, loginErr: false }); window.scrollTo(0, 0); },
       wBackToLogin: () => this.setState({ forgotSent: false }),
-      wResend: () => this.setState({ resent: true }), wResendLabel: this.state.resent ? W.resent : W.resend,
+      wResend: () => { const em = (this.state.loginEmail || '').trim(); if (api.backendOn && em) api.sendReset(em); this.setState({ resent: true }); }, wResendLabel: this.state.resent ? W.resent : W.resend,
       wPw: this.state.wPw || '', onWPw: e => { const v = e.target.value; this.setState(st => ({ wPw: v, wErr: st.wErr && { ...st.wErr, pw: false } })); },
       wPwShow: !!this.state.wPwShow, wPwShowNot: !this.state.wPwShow, wPwShowType: this.state.wPwShow ? 'text' : 'password', wPwShowLabel: this.state.wPwShow ? W.hidePw : W.showPw,
       wPwToggle: () => this.setState(st => ({ wPwShow: !st.wPwShow })),
@@ -1151,11 +1160,11 @@ class Component extends DCLogic {
       wStart: () => { this.setState({ pendingNew: false }); to({ name: 'wsignup' }); },
       wBack: () => { if (this.state.pendingNew) { this.setState({ view: this.state.signupBack || { name: 'welcome' }, dialog: 'new', pendingNew: false }); window.scrollTo(0, 0); return; } to({ name: 'welcome' }); },
       wLogin: () => { this.setState(st => ({ loginBack: st.view, forgotSent: false, loginErr: false })); to({ name: 'wlogin' }); },
-      wFinish: () => { const e = { first: !(this.state.wFirst || '').trim(), email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((this.state.wEmail || '').trim()), pw: (this.state.wPw || '').length < 8 }; if (e.first || e.email || e.pw) { this.setState({ wErr: e }); return; } ME.name = this.state.wFirst.trim(); this.setState(st => ({ acctVia: null, wErr: null, acct: { first: st.wFirst.trim(), last: '', email: st.wEmail.trim() } })); this.finishSignup(L); },
+      wFinish: () => { const e = { first: !(this.state.wFirst || '').trim(), email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((this.state.wEmail || '').trim()), pw: (this.state.wPw || '').length < 8 }; if (e.first || e.email || e.pw) { this.setState({ wErr: e, wTaken: false }); return; } this.signupThen(this.state.wFirst.trim(), this.state.wEmail.trim(), this.state.wPw, () => this.finishSignup(L), () => this.setState({ wErr: { email: true }, wTaken: true })); },
       wFirst: this.state.wFirst || '', onWFirst: e => { const v = e.target.value; this.setState(st => ({ wFirst: v, wErr: st.wErr && { ...st.wErr, first: false } })); },
-      wEmail: this.state.wEmail || '', onWEmail: e => { const v = e.target.value; this.setState(st => ({ wEmail: v, wErr: st.wErr && { ...st.wErr, email: false } })); },
+      wEmail: this.state.wEmail || '', onWEmail: e => { const v = e.target.value; this.setState(st => ({ wEmail: v, wTaken: false, wErr: st.wErr && { ...st.wErr, email: false } })); },
       wErrFirst: !!(this.state.wErr && this.state.wErr.first), wErrFirstText: W.errFirst,
-      wErrEmail: !!(this.state.wErr && this.state.wErr.email), wErrEmailText: (this.state.wEmail || '').trim() ? W.errEmailBad : W.errEmail,
+      wErrEmail: !!(this.state.wErr && this.state.wErr.email), wErrEmailText: this.state.wTaken ? W.errEmailTaken : (this.state.wEmail || '').trim() ? W.errEmailBad : W.errEmail,
       wFirstLine: this.state.wErr && this.state.wErr.first ? '#9a3b2f' : 'rgba(28,30,42,.3)',
       wEmailLine: this.state.wErr && this.state.wErr.email ? '#9a3b2f' : 'rgba(28,30,42,.3)',
     };
@@ -1209,7 +1218,7 @@ class Component extends DCLogic {
       goAccount: () => { this.setState({ accountOpen: false, view: { name: 'account' }, acctDraft: null, acctPw: null, acctEditing: false }); window.scrollTo(0, 0); },
       acFirst: this.state.acctEditing ? d.first : a.first, acLast: this.state.acctEditing ? d.last : a.last, acEmail: this.state.acctEditing ? d.email : a.email, onAcFirst: set('first'), onAcLast: set('last'), onAcEmail: set('email'),
       acEmailChanged: d.email.trim() !== a.email, acDirty: dirty, acSaveOff: !dirty || !valid, acSaveOffOp: !dirty || !valid ? 0.45 : 1,
-      acSave: () => { const er = { first: !d.first.trim(), email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim()) }; if (er.first || er.email) { this.setState({ acctErr: er }); return; } if (!dirty) { this.setState({ acctEditing: false, acctDraft: null, acctErr: null }); return; } const n = { first: d.first.trim(), last: d.last.trim(), email: a.email }; const em = d.email.trim(); ME.name = n.first; this.setState({ acct: n, acctDraft: null, acctEditing: false, acctErr: null }); this.toast(em !== a.email ? A.toastEmail(em) : A.toastSaved); },
+      acSave: () => { const er = { first: !d.first.trim(), email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim()) }; if (er.first || er.email) { this.setState({ acctErr: er }); return; } if (!dirty) { this.setState({ acctEditing: false, acctDraft: null, acctErr: null }); return; } const n = { first: d.first.trim(), last: d.last.trim(), email: a.email }; const em = d.email.trim(); ME.name = n.first; this.setState({ acct: n, acctDraft: null, acctEditing: false, acctErr: null }); if (api.backendOn && this.uid) { api.saveProfile(this.uid, n.first, n.last); if (em !== a.email) api.setEmail(em); } if (em !== a.email) this.notice(A.toastEmail(em)); else this.toast(A.toastSaved); },
       acReset: () => this.setState({ acctDraft: null, acctEditing: false, acctErr: null }),
       acErrFirst: !!(this.state.acctErr && this.state.acctErr.first), acErrFirstText: W.errFirst,
       acErrEmail: !!(this.state.acctErr && this.state.acctErr.email), acErrEmailText: d.email.trim() ? W.errEmailBad : W.errEmail,
@@ -1223,8 +1232,8 @@ class Component extends DCLogic {
       acPwHintColor: p && (p.nw || '').length >= 8 ? '#5d5294' : '#5c5750',
       acPwErr: !!(p && p.err), acPwErrText: p && p.err === 'cur' ? A.errCur : A.errNew,
       acPwSaveOff: false, acPwSaveOffOp: pwOff ? 0.45 : 1,
-      acPwSave: () => { if (!p.cur) { this.setState(st => ({ acctPw: { ...st.acctPw, err: 'cur' } })); return; } if ((p.nw || '').length < 8) { this.setState(st => ({ acctPw: { ...st.acctPw, err: 'nw' } })); return; } this.setState({ acctPw: null }); this.toast(A.toastPw); },
-      acPwForgot: () => { this.setState({ acctPw: null }); this.toast(A.toastReset(a.email)); },
+      acPwSave: () => this.changePassword(p, a, A),
+      acPwForgot: () => { if (api.backendOn) api.sendReset(a.email); this.setState({ acctPw: null }); this.notice(A.toastReset(a.email)); },
     };
   }
   joinVals(L) {
@@ -1236,7 +1245,7 @@ class Component extends DCLogic {
     const jd = this.state.joinErr, W = L.welcome, pw = this.state.joinPw || '';
     return {
       isJoin: true, joinOpen: mode === 'open' && !this.state.joinStep, joinSignup: mode === 'open' && this.state.joinStep === 'signup', joinTaken: mode === 'taken',
-      joinSignupLead: L.signupLead(ME.name), joinNoteText: known ? L.joinNoteKnown : L.joinNote, joinName: this.state.joinName ?? '', joinEmail: this.state.joinEmail ?? '',
+      joinSignupLead: L.signupLead(this.inviterOf(s).from), joinNoteText: known ? L.joinNoteKnown : L.joinNote, joinName: this.state.joinName ?? '', joinEmail: this.state.joinEmail ?? '',
       onJoinName: e => { const v = e.target.value; this.setState(st => ({ joinName: v, joinErr: st.joinErr && { ...st.joinErr, first: false } })); }, onJoinEmail: e => { const v = e.target.value; this.setState(st => ({ joinEmail: v, joinErr: st.joinErr && { ...st.joinErr, email: false } })); },
       joinCancelSignup: () => this.setState({ joinStep: null }),
       joinModes: (known ? [['open', L.joinModeOpen]] : [['open', L.joinModeOpen], ['taken', L.joinModeTaken]]).map(([k, label]) => ({ label, checked: mode === k, pick: () => this.setState({ joinMode: k, joinStep: null }) })),
@@ -1248,25 +1257,25 @@ class Component extends DCLogic {
       joinReadyText: L.joinReady(who.from),
       joinHowText: L.joinHowShort(who.from, periodLabel(s.period)), joinExOpen: !!this.state.joinEx, joinExBtn: this.state.joinEx ? L.joinExHide : L.joinExShow, joinExToggle: () => this.setState(st => ({ joinEx: !st.joinEx })),
       joinSteps: L.joinHow(who.from, periodLabel(s.period), !!c0).map((r, i) => ({ n: String(i + 1), title: r[0], text: r[1] })),
-      joinLogin: () => { this.setState({ hasAccount: true }); finish((this.state.joinName || '').trim() || 'L\u00E9a', 'f'); },
+      joinLogin: () => { this.setState({ pendingJoin: s.id, loginBack: this.state.view, forgotSent: false, loginErr: false, joinStep: null, view: { name: 'wlogin' } }); window.scrollTo(0, 0); },
       joinSocial: () => { this.setState({ hasAccount: true, joinErr: null }); { const jn = (this.state.joinName || '').trim() || 'L\u00E9a'; finish(jn, 'f'); this.showArrival({ name: jn.split(' ')[0], from: this.inviterOf(s).from, g: 'f' }); } },
       joinPw: pw, onJoinPw: e => { const v = e.target.value; this.setState(st => ({ joinPw: v, joinErr: st.joinErr && { ...st.joinErr, pw: false } })); },
       jPwShow: !!this.state.joinPwShow, jPwHide: !this.state.joinPwShow, jPwType: this.state.joinPwShow ? 'text' : 'password', jPwLabel: this.state.joinPwShow ? W.hidePw : W.showPw,
       jPwToggle: () => this.setState(st => ({ joinPwShow: !st.joinPwShow })),
       jPwHint: pw.length >= 8 ? '#5d5294' : jd && jd.pw ? '#9a3b2f' : '#5c5750',
-      jErrFirst: !!(jd && jd.first), jErrFirstText: W.errFirst, jErrEmail: !!(jd && jd.email), jErrEmailText: (this.state.joinEmail || '').trim() ? W.errEmailBad : W.errEmail,
+      jErrFirst: !!(jd && jd.first), jErrFirstText: W.errFirst, jErrEmail: !!(jd && jd.email), jErrEmailText: this.state.joinTaken ? W.errEmailTaken : (this.state.joinEmail || '').trim() ? W.errEmailBad : W.errEmail,
       jFirstLine: jd && jd.first ? '#9a3b2f' : 'rgba(28,30,42,.3)', jEmailLine: jd && jd.email ? '#9a3b2f' : 'rgba(28,30,42,.3)', joinExcerptLbl: L.joinExcerptLbl(who.from), joinExcerpt: ex,
       joinInk: css(s.colors[who.key]), joinBlank: L.joinBlank(who.from),
-      joinTakenBody: L.joinTakenBody(ME.name),
-      joinBack: () => { if (this.state.joinStep) { this.setState({ joinStep: null, joinErr: null }); window.scrollTo(0, 0); return; } this.setState({ view: s.inbound || this.flip() ? { name: 'dash' } : { name: 'story', id: s.id } }); },
-      joinDecline: () => { if (known) { this.declineInvite(s); return; } this.patch(s.id, () => ({ partner: { name: '', g: 'm', declined: true } })); this.setState({ view: { name: 'story', id: s.id }, joinStep: null }); window.scrollTo(0, 0); },
+      joinTakenBody: L.joinTakenBody(this.inviterOf(s).from),
+      joinBack: () => { if (this.state.joinStep) { this.setState({ joinStep: null, joinErr: null }); window.scrollTo(0, 0); return; } if (s._invite) { this.leaveInvite(s); return; } this.setState({ view: s.inbound || this.flip() ? { name: 'dash' } : { name: 'story', id: s.id } }); },
+      joinDecline: () => { if (s._invite) { this.leaveInvite(s); return; } if (known) { this.declineInvite(s); return; } this.patch(s.id, () => ({ partner: { name: '', g: 'm', declined: true } })); this.setState({ view: { name: 'story', id: s.id }, joinStep: null }); window.scrollTo(0, 0); },
       joinStartOwn: () => this.gateNew() || this.vfOpenGuest(),
-      joinAccept: () => { if (known) { this.acceptInvite(s); return; } this.setState({ joinStep: 'signup' }); window.scrollTo(0, 0); },
-      joinFinish: () => { const er = { first: !(this.state.joinName || '').trim(), email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((this.state.joinEmail || '').trim()), pw: pw.length < 8 }; if (er.first || er.email || er.pw) { this.setState({ joinErr: er }); return; } this.setState({ hasAccount: true, joinErr: null }); { const jn = (this.state.joinName || '').trim() || 'L\u00E9a'; finish(jn, 'f'); this.showArrival({ name: jn.split(' ')[0], from: this.inviterOf(s).from, g: 'f' }); } }
+      joinAccept: () => { if (s._invite && this.uid) { this.finishJoin(s.id, ME.name); return; } if (known) { this.acceptInvite(s); return; } this.setState({ joinStep: 'signup' }); window.scrollTo(0, 0); },
+      joinFinish: () => { const er = { first: !(this.state.joinName || '').trim(), email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((this.state.joinEmail || '').trim()), pw: pw.length < 8 }; if (er.first || er.email || er.pw) { this.setState({ joinErr: er, joinTaken: false }); return; } const jn = this.state.joinName.trim(); this.signupThen(jn, this.state.joinEmail.trim(), pw, () => this.finishJoin(s.id, jn), () => this.setState({ joinErr: { email: true }, joinTaken: true }), true); }
     };
   }
   joinIsVisitor() { const v = this.state.view; if (v.name !== 'join') return false; const s = this.state.stories.find(x => x.id === v.id); return !!s && !(s.partner.invited || s.inbound); }
-  inviterOf(s) { const inb = !!s.inbound; return { from: inb ? s.partner.name : ME.name, to: inb ? ME.name : s.partner.name, key: inb ? 'partner' : 'me' }; }
+  inviterOf(s) { const inb = !!s.inbound; return { from: inb ? s.partner.name : s._invite && s.owner ? s.owner.name : ME.name, to: inb ? ME.name : s.partner.name, key: inb ? 'partner' : 'me' }; }
   inviteCard(s) {
     const L = T(), who = this.inviterOf(s), c0 = s.chapters[0], ex = c0 ? String(c0.text).replace(/\s+/g, ' ').trim() : '';
     return { id: s.id, title: s.title || L.untitledWith(who.from), fromLine: L.inviteFrom(who.from), readLabel: c0 ? L.inviteRead : L.inviteSee, hasExcerpt: !!c0, excerpt: ex, ink: ink(s.colors[who.key]),
@@ -1279,6 +1288,7 @@ class Component extends DCLogic {
     this._joinFinishImpl(s, s.partner.name, s.partner.g);
   }
   declineInvite(s) {
+    if (s.inbound && api.backendOn && this.uid) api.declineInvite(s.id);
     if (s.inbound) this.setState(st => ({ stories: st.stories.filter(x => x.id !== s.id), view: { name: 'dash' } }));
     else { this.patch(s.id, () => ({ partner: { name: s.partner.name, g: s.partner.g, declined: true } })); this.setState({ view: this.flip() ? { name: 'dash' } : { name: 'story', id: s.id }, joinStep: null }); }
     window.scrollTo(0, 0);
@@ -1288,7 +1298,7 @@ class Component extends DCLogic {
         this.patch(s.id, () => ({ acceptedNew: true, partner: { name: nm, g }, colors: { ...s.colors, partner: col }, deadline: Date.now() + s.period * DAY, turn: s.chapters.length ? 'partner' : s.turn }));
         this.setState({ view: { name: 'story', id: s.id }, joinStep: null, joinName: '', joinEmail: '' }); window.scrollTo(0, 0);
   }
-  draftId() { if (!this._draftId) this._draftId = 's' + Date.now().toString(36); return this._draftId; }
+  draftId() { if (!this._draftId) this._draftId = 's' + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join(''); return this._draftId; }
   createStory() {
     const { form } = this.state, id = this.draftId(); this._draftId = null; if (this.state.freshUser || this.state.draftPending) this.setState({ freshUser: false, draftPending: false });
     if (!form.with && form.pair === 'past') {
@@ -1339,6 +1349,151 @@ class Component extends DCLogic {
     }));
     window.scrollTo(0, 0);
     this.toast(L.toastSequel(label));
+  }
+
+  // ───────── Supabase: start-up, sessions, saving (see backend.js) ─────────
+
+  async boot() {
+    this.fromServer = new WeakSet();
+    if (!api.backendOn) { this.setState({ booting: false }); return; }
+    const path = window.location.pathname, q = new URLSearchParams(window.location.search);
+    const route = path.match(/^\/(j|r)\/([A-Za-z0-9_-]{6,64})\/?$/);
+    let user = null;
+    try { user = await api.currentUser(); } catch (e) {}
+    if (user) { try { await this.startSession(user); } catch (e) { this.notice(T().netErr); } }
+    if (route || q.has('reset')) window.history.replaceState(null, '', '/');
+    if (route && route[1] === 'j') await this.openInvite(route[2]);
+    else if (route) await this.openPublic(route[2]);
+    else if (q.has('reset') && user) { this.setState({ view: { name: 'account' }, recovery: true, acctPw: { cur: '********', nw: '' } }); this.notice(T().resetDone); }
+    this.setState({ booting: false });
+  }
+
+  async startSession(user, { keepLocal = false, stay = false } = {}) {
+    this.uid = user.id;
+    const acct = await api.loadProfile(user);
+    if (acct.first) ME.name = acct.first;
+    this.sync = new api.StorySync(user.id, ME);
+    this.sync.onRemote = views => this.applyRemote(views);
+    const views = await this.sync.loadAll();
+    views.forEach(v => this.fromServer.add(v));
+    await new Promise(res => this.setState(st => {
+      const local = keepLocal ? st.stories.filter(s => !s._public && !s._invite && !this.sync.known(s.id)) : [];
+      return { hasAccount: true, acct, acctVia: null, stories: [...local, ...views], ...(stay ? {} : { view: { name: 'dash' } }) };
+    }, res));
+    if (keepLocal) this.state.stories.forEach(s => { if (!this.sync.known(s.id) && !s._public && !s._invite) this.sync.schedule(s); });
+    clearInterval(this.pullT);
+    this.pullT = setInterval(() => this.sync && this.sync.pull(), 15000);
+    if (!this._onFocus) { this._onFocus = () => this.sync && this.sync.pull(); window.addEventListener('focus', this._onFocus); }
+  }
+
+  // Changes saved by the co-author (or on another device) arrive here.
+  applyRemote(views) {
+    views.forEach(v => this.fromServer.add(v));
+    this.setState(st => {
+      const byId = new Map(views.map(v => [v.id, v]));
+      const kept = st.stories.map(s => byId.has(s.id) ? byId.get(s.id) : s);
+      const added = views.filter(v => !st.stories.some(s => s.id === v.id));
+      return { stories: [...added, ...kept] };
+    });
+  }
+
+  // Every story that changed on this device is saved (a moment later, grouped).
+  syncChanges(ps) {
+    if (!this.sync || !ps || ps.stories === this.state.stories) return;
+    const prev = new Map(ps.stories.map(s => [s.id, s]));
+    this.state.stories.forEach(s => {
+      if (s._public || s._invite || prev.get(s.id) === s || this.fromServer.has(s)) return;
+      this.sync.schedule(s);
+    });
+  }
+
+  // Creates the account, then runs `done` (or `taken` if the e-mail already has an account).
+  async signupThen(first, email, pw, done, taken, stay) {
+    if (!api.backendOn) { ME.name = first; this.setState({ acct: { first, last: '', email } }); done(); return; }
+    if (this._busy) return; this._busy = true;
+    try {
+      const r = await api.signUp(first, email, pw);
+      if (r.error === 'taken') { taken(); return; }
+      if (r.error) { this.notice(T().netErr); return; }
+      if (!r.session) { this.notice(T().checkEmail(email)); return; }
+      ME.name = first;
+      await this.startSession(r.user, { keepLocal: true, stay: true });
+      this.setState({ acct: { first, last: '', email } });
+      done();
+    } catch (e) { this.notice(T().netErr); }
+    finally { this._busy = false; }
+  }
+
+  async signInNow() {
+    const em = (this.state.loginEmail || '').trim(), pw = this.state.loginPw || '';
+    if (!em || pw.length < 8) { this.setState({ loginErr: true }); return; }
+    if (!api.backendOn) { this.setState({ loginPw: '', loginErr: false, hasAccount: true, pendingNew: false, view: { name: 'dash' } }); return; }
+    if (this._busy) return; this._busy = true;
+    try {
+      const r = await api.signIn(em, pw);
+      if (r.error) { this.setState({ loginErr: true }); return; }
+      const join = this.state.pendingJoin;
+      await this.startSession(r.user, { stay: !!join });
+      this.setState({ loginPw: '', loginErr: false, pendingNew: false });
+      window.scrollTo(0, 0);
+      if (join) await this.finishJoin(join, ME.name);
+    } catch (e) { this.notice(T().netErr); }
+    finally { this._busy = false; }
+  }
+
+  async signOutNow() {
+    clearInterval(this.pullT);
+    this.sync = null; this.uid = null;
+    try { await api.signOut(); } catch (e) {}
+    this.setState({ accountOpen: false, hasAccount: false, acctVia: null, acct: null, stories: [], view: { name: 'welcome' } });
+    window.scrollTo(0, 0);
+  }
+
+  async changePassword(p, a, A) {
+    if (!p.cur) { this.setState(st => ({ acctPw: { ...st.acctPw, err: 'cur' } })); return; }
+    if ((p.nw || '').length < 8) { this.setState(st => ({ acctPw: { ...st.acctPw, err: 'nw' } })); return; }
+    if (api.backendOn) {
+      if (!this.state.recovery && !(await api.checkPassword(a.email, p.cur))) { this.setState(st => ({ acctPw: { ...st.acctPw, err: 'cur' } })); return; }
+      const { error } = await api.setPassword(p.nw);
+      if (error) { this.setState(st => ({ acctPw: { ...st.acctPw, err: 'nw' } })); return; }
+    }
+    this.setState({ acctPw: null, recovery: false });
+    this.notice(A.toastPw);
+  }
+
+  // Invitation link: /j/<story id>
+  async openInvite(id) {
+    const inv = await api.getInvite(id);
+    if (!inv || !inv.data) { this.notice(T().inviteMissing); return; }
+    if (inv.mine || inv.joined) { if (this.uid) { this.setState({ view: { name: 'story', id } }); return; } this.setState({ pendingJoin: id, view: { name: 'wlogin' }, loginBack: { name: 'welcome' } }); return; }
+    const s = { ...inv.data, id, _invite: true };
+    this.setState(st => ({ stories: [...st.stories.filter(x => x.id !== id), s], view: { name: 'join', id }, joinMode: inv.taken ? 'taken' : 'open', joinStep: null }));
+  }
+
+  async finishJoin(id, name) {
+    const r = await api.acceptInvite(id, name);
+    if (!r || !r.ok) { if (r && r.reason === 'taken') this.setState({ view: { name: 'join', id }, joinMode: 'taken', joinStep: null }); else this.notice(T().inviteMissing); return; }
+    const inv = this.state.stories.find(x => x.id === id), from = inv && inv.owner ? inv.owner.name : '';
+    const views = await this.sync.loadAll();
+    views.forEach(v => this.fromServer.add(v));
+    this.setState({ stories: views, view: { name: 'story', id }, joinStep: null, pendingJoin: null, hasAccount: true });
+    window.scrollTo(0, 0);
+    this.showArrival({ name: (name || '').split(' ')[0], from, g: 'f' });
+  }
+
+  leaveInvite(s) {
+    this.setState(st => ({ stories: st.stories.filter(x => x.id !== s.id), view: this.uid ? { name: 'dash' } : { name: 'welcome' }, joinStep: null }));
+    window.scrollTo(0, 0);
+  }
+
+  // Public reading page: /r/<story id>
+  async openPublic(id) {
+    const data = await api.getPublicStory(id);
+    if (!data) { this.notice(T().storyMissing); return; }
+    const own = this.state.stories.find(x => x.id === id);
+    if (own) { this.setState({ view: { name: 'read', id } }); return; }
+    const s = { ...data, id, _public: true };
+    this.setState(st => ({ stories: [...st.stories, s], view: { name: 'read', id, back: this.uid ? { name: 'dash' } : { name: 'welcome' } } }));
   }
 
   renderVals() {
@@ -1394,6 +1549,7 @@ class Component extends DCLogic {
     const vTitleEditDefault = !((this.state.titleEdit || {}).text || '').length, vNameChapters = s ? s.nameChapters !== false : true;
     const vProposalOn = !!(id && this.state.proposals[id]);
     return {
+      socialOn: false, // Google / Apple sign-in: not set up in Supabase yet
       L, langLabel: L.langLabel,
       chapterLaterB: bxB(vChapterLater), chapterLaterG: bxG(vChapterLater),
       chapterTickedB: bxB(vChapterTicked), chapterTickedG: bxG(vChapterTicked),
@@ -1415,7 +1571,7 @@ class Component extends DCLogic {
       accountRef: el => { this.accountEl = el; },
       toggleAccount: () => this.setState(st => ({ accountOpen: !st.accountOpen })),
       acctEmail: (this.state.acct || ACCT0).email,
-      signOut: () => { this.setState({ accountOpen: false, hasAccount: false, acctVia: null, view: { name: 'welcome' } }); window.scrollTo(0, 0); },
+      signOut: () => this.signOutNow(),
       goHome: () => { this.setState({ view: { name: 'dash' }, accountOpen: false }); window.scrollTo(0, 0); },
       showBack: !!s && !!((s.series) || view.from === 'archive' || (view.from !== 'dash' && s.status === 'ended')),
       goBack: () => { if (this.state.vfGuest) { this.setState({ view: { name: 'welcome' } }); window.scrollTo(0, 0); return; } this.setState({ view: (s && s.series) ? { name: 'series', key: s.series } : (s && (view.from === 'dash' || view.from === 'archive')) ? { name: view.from } : { name: (s && s.status === 'ended') ? 'archive' : 'dash' } }); window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0)); },
@@ -1660,15 +1816,15 @@ class Component extends DCLogic {
       openSettings: () => this.setState({ dialog: 'settings' }),
       suggestNote: story.myProposal ? 'Your ending proposal rides along with your next commit \u2014 or is already with ' + story.theirName + '.' : 'Flags your next commit as \u201Cthis could be the end.\u201D ' + cap(story.theirName || 'Your co-author') + ' agrees, or writes on.',
       askNew: () => this.state.vfStep ? this.vfResume() : this.state.draftPending ? this.setState({ dialog: 'new', nhResume: true }) : this.gateNew() || this.setState(st => ({ dialog: 'new', form: { ...st.form, title: '', later: false, period: 7, pair: 'invite', with: null } })),
-      shareStory: () => { const link = 'https://twistmystory.app/read/' + id; this.copyText(link); clearTimeout(this._shareT); this.setState({ shareCopied: true }); this._shareT = setTimeout(() => this.setState({ shareCopied: false }), 5000); },
+      shareStory: () => { const link = 'https://' + HOST() + '/r/' + id; this.copyText(link); clearTimeout(this._shareT); this.setState({ shareCopied: true }); this._shareT = setTimeout(() => this.setState({ shareCopied: false }), 5000); },
       waHref: 'https://wa.me/?text=' + encodeURIComponent(L.shareMsg(s ? (s.title || story.title) : '') + ' https://twistmystory.app/read/' + id), mailHref: 'mailto:?subject=' + encodeURIComponent(s ? (s.title || story.title) : '') + '&body=' + encodeURIComponent(L.shareMsg(s ? (s.title || story.title) : '') + '\n\nhttps://twistmystory.app/read/' + id),
       storyCanShare: !!s && !this.state.vfGuest && (s.status === 'ended' || s.chapters.length > 0),
       openStoryShare: () => this.setState({ dialog: 'libShare', libShareId: id, shareCopied: false }),
       previewLibShare: () => { const pv = this.state.view; this.setState({ dialog: null, view: { name: 'read', id: this.state.libShareId, back: pv } }); window.scrollTo(0, 0); },
       previewShare: () => { const pv = this.state.view; this.setState({ dialog: null, view: { name: 'read', id, back: pv } }); window.scrollTo(0, 0); },
-      dlgLibShare: dialog === 'libShare', libShareSubT: (() => { const x = this.state.stories.find(z => z.id === this.state.libShareId); return x && x.status !== 'ended' ? L.shareSubLive : L.shareSub; })(), libShareOngoing: (() => { const x = this.state.stories.find(z => z.id === this.state.libShareId); return !!x && x.status !== 'ended'; })(), libShareTitle: (() => { const x = this.state.stories.find(z => z.id === this.state.libShareId); return x ? (x.title || this.view(x).title || '') : ''; })(), libShareLink: 'https://twistmystory.app/read/' + this.state.libShareId,
-      libShareCopy: () => { this.copyText('https://twistmystory.app/read/' + this.state.libShareId); clearTimeout(this._shareT); this.setState({ shareCopied: true }); this._shareT = setTimeout(() => this.setState({ shareCopied: false }), 2200); },
-      shareBtnLabel: this.state.shareCopied ? L.shareDone : L.shareCopy, shareLink: 'https://twistmystory.app/read/' + id, selectAll: e => e.target.select(),
+      dlgLibShare: dialog === 'libShare', libShareSubT: (() => { const x = this.state.stories.find(z => z.id === this.state.libShareId); return x && x.status !== 'ended' ? L.shareSubLive : L.shareSub; })(), libShareOngoing: (() => { const x = this.state.stories.find(z => z.id === this.state.libShareId); return !!x && x.status !== 'ended'; })(), libShareTitle: (() => { const x = this.state.stories.find(z => z.id === this.state.libShareId); return x ? (x.title || this.view(x).title || '') : ''; })(), libShareLink: 'https://' + HOST() + '/r/' + this.state.libShareId,
+      libShareCopy: () => { this.copyText('https://' + HOST() + '/r/' + this.state.libShareId); clearTimeout(this._shareT); this.setState({ shareCopied: true }); this._shareT = setTimeout(() => this.setState({ shareCopied: false }), 2200); },
+      shareBtnLabel: this.state.shareCopied ? L.shareDone : L.shareCopy, shareLink: 'https://' + HOST() + '/r/' + id, selectAll: e => e.target.select(),
       declPicker: !!this.state.declPicker, toggleDeclPicker: () => this.setState(st => ({ declPicker: !st.declPicker })),
       declHasPast: !!s && this.pastPartners().some(p => p.name !== s.partner.name),
       declPastList: s ? this.pastPartners().filter(p => p.name !== s.partner.name).map(p => ({ label: p.name, av: p.name[0], avBg: PASTEL[p.color || 'teal'][0], avFg: PASTEL[p.color || 'teal'][1], pick: () => this.setState({ declPicker: false, dialog: 'reinvite', reinv: { kind: 'past', name: p.name, g: p.g, color: p.color } }) })) : [],
@@ -1745,8 +1901,8 @@ class Component extends DCLogic {
       toggleRetouches: e => this.setState({ showRetouches: e.target.checked }),
       retouchCount: L.retouchCount(s ? s.chapters.filter(c => c.edited).length : 0),
       dlgNew: dialog === 'new', nhSignup: !!this.state.nhSignup, nhMain: !this.state.nhSignup && !this.state.nhShare, nhShare: !!this.state.nhShare, nhDlgMinH: this.state.fd !== 'keep' && this.state.nhShare && this.state.nhH && this.state.fd !== 'done' ? this.state.nhH + 'px' : 'auto',
-      nhShLink: 'twistmystory.app/j/' + this.draftId(), nhShCopyLabel: this.state.draftCopied ? L.shareDone : L.copyLink,
-      nhShCopy: () => { this.copyText('https://twistmystory.app/j/' + this.draftId()); clearTimeout(this._dcT); this.setState({ draftCopied: true }); this._dcT = setTimeout(() => this.setState({ draftCopied: false }), 1800); },
+      nhShLink: HOST() + '/j/' + this.draftId(), nhShCopyLabel: this.state.draftCopied ? L.shareDone : L.copyLink,
+      nhShCopy: () => { this.copyText('https://' + HOST() + '/j/' + this.draftId()); clearTimeout(this._dcT); this.setState({ draftCopied: true }); this._dcT = setTimeout(() => this.setState({ draftCopied: false }), 1800); },
       nhShContinue: () => this.nhShareGo(),
       nhShBackLabel: this.state.nhFromSignup ? L.nhShEdit : L.welcome.back,
       ...(() => { const F = FD[LANG] || FD.fr, fd = this.state.fd, em = (this.state.fdEmail || '').trim();
@@ -1792,8 +1948,8 @@ class Component extends DCLogic {
       titleLater: !!form.later,
       toggleTitleLater: e => { const c = e.target.checked; this.setState(st => ({ form: { ...st.form, title: c ? '' : st.form.title, later: c } })); },
       periodOpts: PERIODS.map(p => ({ label: periodLabel(p.days), checked: form.period === p.days, pick: () => this.setState(st => ({ form: { ...st.form, period: p.days } })) })),
-      draftLink: 'twistmystory.app/j/' + this.draftId(), draftCopyLabel: this.state.draftCopied ? L.shareDone : L.copyLink,
-      copyDraftLink: () => { this.copyText('https://twistmystory.app/j/' + this.draftId()); clearTimeout(this._dcT); this.setState({ draftCopied: true }); this._dcT = setTimeout(() => this.setState({ draftCopied: false }), 1800); },
+      draftLink: HOST() + '/j/' + this.draftId(), draftCopyLabel: this.state.draftCopied ? L.shareDone : L.copyLink,
+      copyDraftLink: () => { this.copyText('https://' + HOST() + '/j/' + this.draftId()); clearTimeout(this._dcT); this.setState({ draftCopied: true }); this._dcT = setTimeout(() => this.setState({ draftCopied: false }), 1800); },
       periodPickable: !(!form.with && form.pair === 'random'), periodFixedRandom: !form.with && form.pair === 'random', randomPeriodLabel: L.randomPeriod(periodLabel(RANDOM_PERIOD)),
       pairIsPast: form.pair === 'past', pairIsInvite: form.pair === 'invite', pairIsRandom: form.pair === 'random',
       pastOpts: this.pastPartners().map((p, i, a) => ({ label: p.name, checked: (a.some(x => x.name === form.pastName) ? form.pastName : a[0].name) === p.name, pick: () => this.setState(st => ({ form: { ...st.form, pastName: p.name } })) })),

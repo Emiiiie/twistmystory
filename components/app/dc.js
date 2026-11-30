@@ -6,6 +6,8 @@ import render from "./template";
 
 export class DCLogic extends Component {
   render() {
+    // Nothing is shown until we know whether someone is signed in (avoids a flash of the home page).
+    if (this.state && this.state.booting) return null;
     return render(this.renderVals());
   }
 }

@@ -1,0 +1,260 @@
+// @ts-nocheck
+// Everything that talks to Supabase: accounts, loading and saving stories, invitations, public pages.
+//
+// A story is stored once, as seen by its creator (the owner): "me" = owner, "partner" = co-author.
+// The app always works with "me" = the person using it, so for the co-author the story is flipped
+// on the way in (toView) and flipped back on the way out (toDoc).
+import { createClient } from "@supabase/supabase-js";
+
+const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+export const sb = URL && KEY ? createClient(URL, KEY) : null;
+export const backendOn = !!sb;
+
+// ───────── Perspective ─────────
+
+const flipWord = (v) => (v === "me" ? "partner" : v === "partner" ? "me" : v);
+
+function swap(x) {
+  if (Array.isArray(x)) return x.map(swap);
+  if (x && typeof x === "object") {
+    const o = {};
+    for (const k of Object.keys(x)) o[flipWord(k)] = swap(x[k]);
+    return o;
+  }
+  return typeof x === "string" ? flipWord(x) : x;
+}
+
+// Fields that only exist in the app, never stored.
+const LOCAL = ["_public", "_invite", "inbound"];
+const strip = (o) => { const c = { ...o }; LOCAL.forEach((k) => delete c[k]); return c; };
+
+export function roleOf(row, uid) {
+  return row.owner_id === uid ? "owner" : "coauthor";
+}
+
+export function toView(row, uid) {
+  const doc = row.data || {};
+  if (roleOf(row, uid) === "owner") {
+    const v = { ...doc, id: row.id, joinedNew: false };
+    if (v.partner && row.coauthor_id) v.partner = { ...v.partner, uid: row.coauthor_id };
+    return v;
+  }
+  const { partner, owner, acceptedNew, joinedNew, matchedNew, ...rest } = doc;
+  const v = swap(rest);
+  v.id = row.id;
+  v.partner = { name: (owner && owner.name) || "?", g: (owner && owner.g) || "f", uid: row.owner_id };
+  v.owner = owner;
+  v.acceptedNew = false;
+  v.joinedNew = !!joinedNew;
+  if (partner && partner.invited) v.inbound = true;
+  return v;
+}
+
+export function toDoc(view, base, role, me) {
+  if (role === "owner") {
+    const doc = strip(view);
+    delete doc.id;
+    doc.owner = { name: me.name, g: "f" };
+    doc.joinedNew = base ? !!base.joinedNew : false;
+    return doc;
+  }
+  const { partner, inbound, joinedNew, acceptedNew, matchedNew, owner, id, ...rest } = strip(view);
+  const doc = swap(rest);
+  doc.partner = { ...((base && base.partner) || {}) };
+  if (!view.inbound) delete doc.partner.invited;
+  doc.owner = base && base.owner;
+  doc.acceptedNew = base ? !!base.acceptedNew : false;
+  doc.joinedNew = !!joinedNew;
+  return doc;
+}
+
+// ───────── Three-way merge (when both authors saved at the same time) ─────────
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const chKey = (c) => (c ? c.author + "@" + c.at : "");
+
+function mergeChapters(base = [], mine = [], theirs = []) {
+  const out = theirs.map((c) => ({ ...c }));
+  const baseBy = new Map(base.map((c) => [chKey(c), c]));
+  const outBy = new Map(out.map((c, i) => [chKey(c), i]));
+  for (const c of mine) {
+    const k = chKey(c), b = baseBy.get(k);
+    if (!b) { if (!outBy.has(k)) out.push(c); continue; }
+    if (!same(b, c) && outBy.has(k)) out[outBy.get(k)] = { ...out[outBy.get(k)], ...c };
+  }
+  return out.sort((a, b) => (a.at || 0) - (b.at || 0));
+}
+
+export function merge3(base, mine, theirs) {
+  if (!base) return mine;
+  const out = { ...theirs };
+  for (const k of new Set([...Object.keys(mine), ...Object.keys(base)])) {
+    if (same(mine[k], base[k])) continue;
+    out[k] = k === "chapters" ? mergeChapters(base.chapters, mine.chapters, theirs.chapters) : mine[k];
+  }
+  return out;
+}
+
+// ───────── Accounts ─────────
+
+export async function currentUser() {
+  if (!sb) return null;
+  const { data } = await sb.auth.getSession();
+  return (data && data.session && data.session.user) || null;
+}
+
+export async function loadProfile(user) {
+  const { data } = await sb.from("profiles").select("first_name,last_name").eq("id", user.id).maybeSingle();
+  const meta = user.user_metadata || {};
+  return {
+    first: (data && data.first_name) || meta.first_name || "",
+    last: (data && data.last_name) || "",
+    email: user.email || "",
+  };
+}
+
+export async function signUp(first, email, password) {
+  const { data, error } = await sb.auth.signUp({
+    email,
+    password,
+    options: { data: { first_name: first }, emailRedirectTo: window.location.origin + "/" },
+  });
+  if (error) return { error: /registered|exists/i.test(error.message) ? "taken" : "other", message: error.message };
+  // Supabase answers "ok" without a session when the address already has an account.
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return { error: "taken" };
+  return { user: data.user, session: data.session };
+}
+
+export async function signIn(email, password) {
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  return error ? { error } : { user: data.user };
+}
+
+export const signOut = () => sb && sb.auth.signOut();
+
+export const sendReset = (email) =>
+  sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/?reset=1" });
+
+export async function checkPassword(email, password) {
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  return !error;
+}
+
+export const setPassword = (password) => sb.auth.updateUser({ password });
+export const setEmail = (email) => sb.auth.updateUser({ email }, { emailRedirectTo: window.location.origin + "/" });
+
+export async function saveProfile(uid, first, last) {
+  await sb.from("profiles").update({ first_name: first, last_name: last }).eq("id", uid);
+  await sb.auth.updateUser({ data: { first_name: first } });
+}
+
+// ───────── Invitations and public pages ─────────
+
+export async function getInvite(id) {
+  const { data, error } = await sb.rpc("get_invite", { p_id: id });
+  return error ? null : data;
+}
+
+export async function acceptInvite(id, name) {
+  const { data, error } = await sb.rpc("accept_invite", { p_id: id, p_name: name });
+  return error ? { ok: false } : data;
+}
+
+export async function getPublicStory(id) {
+  const { data, error } = await sb.rpc("get_public_story", { p_id: id });
+  return error ? null : data;
+}
+
+// ───────── Story sync ─────────
+// Keeps the last saved copy of each story (to know what changed, and to merge when both
+// authors saved at once), saves changed stories, and fetches the co-author's changes.
+
+export class StorySync {
+  constructor(uid, me) {
+    this.uid = uid;
+    this.me = me; // { name } of the signed-in person
+    this.rows = new Map(); // id -> { owner_id, coauthor_id, version, data }
+    this.timers = new Map();
+    this.pending = new Map(); // id -> latest view waiting to be saved
+    this.busy = new Map();
+    this.onRemote = null; // (views[]) => void
+  }
+
+  known(id) { return this.rows.has(id); }
+
+  async loadAll() {
+    const { data, error } = await sb.from("stories").select("id,owner_id,coauthor_id,version,data").order("created_at", { ascending: false });
+    if (error) throw error;
+    const views = [];
+    for (const row of data) {
+      this.rows.set(row.id, row);
+      views.push(toView(row, this.uid));
+    }
+    return views;
+  }
+
+  // Remote changes from the co-author (or another device).
+  async pull() {
+    if (this.pending.size || this.busy.size) return;
+    const { data, error } = await sb.from("stories").select("id,owner_id,coauthor_id,version,data");
+    if (error || !data) return;
+    const changed = [];
+    for (const row of data) {
+      const old = this.rows.get(row.id);
+      if (old && old.version === row.version && old.coauthor_id === row.coauthor_id) continue;
+      if (this.pending.has(row.id) || this.busy.has(row.id)) continue;
+      this.rows.set(row.id, row);
+      changed.push(toView(row, this.uid));
+    }
+    if (changed.length && this.onRemote) this.onRemote(changed);
+  }
+
+  schedule(view) {
+    this.pending.set(view.id, view);
+    clearTimeout(this.timers.get(view.id));
+    this.timers.set(view.id, setTimeout(() => this.flush(view.id), 500));
+  }
+
+  async flush(id) {
+    if (this.busy.get(id)) { this.timers.set(id, setTimeout(() => this.flush(id), 300)); return; }
+    const view = this.pending.get(id);
+    if (!view) return;
+    this.pending.delete(id);
+    this.busy.set(id, true);
+    try { await this.save(view); } catch (e) { console.error("Story not saved", e && e.message); }
+    finally { this.busy.delete(id); }
+  }
+
+  async save(view) {
+    const row = this.rows.get(view.id);
+    if (!row) {
+      const data = toDoc(view, null, "owner", this.me);
+      const coauthor = view.partner && view.partner.invited && view.partner.uid ? view.partner.uid : null;
+      const ins = { id: view.id, owner_id: this.uid, coauthor_id: coauthor, data };
+      const { data: out, error } = await sb.from("stories").insert(ins).select("id,owner_id,coauthor_id,version,data").single();
+      if (error) throw error;
+      this.rows.set(view.id, out);
+      return;
+    }
+    const role = roleOf(row, this.uid);
+    let base = row.data, doc = toDoc(view, base, role, this.me), version = row.version;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { data: out, error } = await sb.from("stories").update({ data: doc, version: version + 1 })
+        .eq("id", view.id).eq("version", version).select("id,owner_id,coauthor_id,version,data");
+      if (error) throw error;
+      if (out && out.length) { this.rows.set(view.id, out[0]); return; }
+      // Someone else saved in between: merge both changes, then try again.
+      const { data: fresh } = await sb.from("stories").select("id,owner_id,coauthor_id,version,data").eq("id", view.id).single();
+      if (!fresh) return;
+      doc = merge3(base, doc, fresh.data);
+      base = fresh.data;
+      version = fresh.version;
+      this.rows.set(view.id, { ...fresh });
+      if (this.onRemote) this.onRemote([toView({ ...fresh, data: doc }, this.uid)]);
+    }
+  }
+}
+
+export const declineInvite = (id) => sb.rpc("decline_invite", { p_id: id });
