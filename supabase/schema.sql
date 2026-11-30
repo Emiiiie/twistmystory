@@ -57,6 +57,11 @@ begin new.updated_at = now(); return new; end $$;
 drop trigger if exists stories_touch on public.stories;
 create trigger stories_touch before update on public.stories for each row execute function public.touch_story();
 
+-- ───────────── Access for signed-in people (row rules above still apply) ─────────────
+grant usage on schema public to anon, authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update on public.stories to authenticated;
+
 -- ───────────── Invitation link (/j/<id>) ─────────────
 -- What the invitation page may show, without being a member yet.
 create or replace function public.get_invite(p_id text) returns jsonb
