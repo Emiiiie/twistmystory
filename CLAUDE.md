@@ -44,7 +44,12 @@ The design delivered by Claude Design lives in `design-handoff/`. Read `design-h
 
 - **`design-handoff/maquette/Twist My Story VF2.dc.html` is the source of truth** for design, flows and FR/EN copy. Reproduce it exactly (colors, fonts, sizes, bubbles, animations). No dark mode.
 - `design-handoff/design/tokens.css`: CSS variables. `design-handoff/logo/`: logos and icons. `design-handoff/emails/`: the 8 emails (FR/EN). `design-handoff/ecrans/`: extra screens missing from the mockup (magic link, email check, 404, expired links, account deletion).
-- The "open points" listed at the end of `LISEZ-MOI.md` are the owner's decisions: ask before settling them.
+- The "open points" listed at the end of `LISEZ-MOI.md` are the owner's decisions: ask before settling them. Already decided:
+  1. Beta payment notice: **no** "beta: no payment will be taken" line on the payment confirmation.
+  2. Legal pages and the right of withdrawal: later, before real payments.
+  3. A user who signed up through an invitation **pays €1.99** for their own first story (only accounts created from the home page get a free story).
+  4. Account deletion: validated passages **stay** in co-authors' stories, signed "Former author" / « Ancien auteur ».
+  5. Readers installing the app from a public reading page: later.
 
 ## Commands
 
