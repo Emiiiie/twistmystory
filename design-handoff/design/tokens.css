@@ -1,0 +1,67 @@
+/* Twist My Story — variables de design
+   Valeurs reprises telles quelles de la maquette « Twist My Story VF2 » (source de vérité).
+   Mode clair uniquement : la VF2 n'a pas de mode sombre. */
+@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  /* --- Papier et encre --- */
+  --color-bg: #fbf9f4;          /* fond de page */
+  --color-surface: #fffdf8;     /* cartes, bulles, champs */
+  --color-text: #141311;        /* texte principal */
+  --color-ink: #2b241c;         /* encre : logo, titres de marque */
+  --color-text-soft: #3a3632;   /* texte de lecture secondaire */
+  --color-text-muted: #5c5750;  /* légendes, sous-titres en italique */
+  --color-divider: color-mix(in srgb, #1c1e2a 14%, transparent);
+
+  /* --- Violet (accent de l'app, boutons, liens, auteur 1) --- */
+  --color-accent: #5d5294;
+  --color-accent-100: #2b2741; --color-accent-200: #423a6a; --color-accent-300: #5d5294;
+  --color-accent-400: #796cbf; /* fond des boutons principaux (pilules) */
+  --color-accent-500: #968ae0; --color-accent-600: #b5abfc; --color-accent-700: #d2cefd;
+  --color-accent-800: #e7e5fe; --color-accent-900: #f5f4ff;
+
+  /* --- Gris (rampe inversée de la VF2 : 100 = le plus foncé) --- */
+  --color-neutral-100: #292b31; --color-neutral-200: #33353d; --color-neutral-300: #43464f;
+  --color-neutral-400: #5b5f6d; --color-neutral-500: #6d7180; --color-neutral-600: #7c8093;
+  --color-neutral-700: #c3c7d8; --color-neutral-800: #e4e7f5; --color-neutral-900: #f4f5fb;
+
+  /* --- Couleurs d'auteurs et de marque --- */
+  --color-author-red: #9a3b2f;  /* auteur 2, alertes douces */
+  --color-logo-coral: #ee8c76;  /* corail du logo H6 */
+  --color-logo-white: #fffdf8;  /* blanc du logo H6 */
+
+  /* --- Typographie --- */
+  --font-title: 'IM Fell English', Georgia, serif;                          /* titres, boutons principaux */
+  --font-read: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; /* texte des histoires, sous-titres italiques */
+  --font-read-alt: 'EB Garamond', 'Iowan Old Style', Georgia, serif;        /* phrases d'accroche en italique, e-mails */
+  --font-ui: 'Inter', system-ui, sans-serif;                                /* interface : libellés, menus, champs */
+
+  --text-xs: 11px; --text-sm: 13px; --text-md: 15px; --text-lg: 17px; --text-xl: 20px;
+  --title-sm: 24px; --title-md: 30px; --title-lg: 42px;
+
+  /* --- Espacements (base 2,8 px de la VF2) --- */
+  --space-1: 2.8px; --space-2: 5.6px; --space-3: 8.4px; --space-4: 11.2px; --space-6: 16.8px; --space-8: 22.4px;
+
+  /* --- Rayons --- */
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 14px; --radius-card: 12px; --radius-pill: 999px; --radius-icon: 22%;
+
+  /* --- Ombres --- */
+  --shadow-sm: 0 0 0 1px color-mix(in srgb, #1c1e2a 11%, transparent);
+  --shadow-md: 0 0 0 1px color-mix(in srgb, #1c1e2a 9%, transparent), 0 6px 18px rgba(28,30,42,.10);
+  --shadow-lg: 0 0 0 1px color-mix(in srgb, #1c1e2a 9%, transparent), 0 16px 40px rgba(28,30,42,.16);
+  --shadow-button: 0 4px 14px rgba(93,82,148,.20);
+  --shadow-button-hover: 0 6px 18px rgba(93,82,148,.26);
+
+  /* --- Mise en page de lecture --- */
+  --measure: 620px;   /* largeur de la colonne de texte */
+}
+
+/* Bouton principal de la VF2 (pilule violette, libellé en IM Fell) */
+.btn-pill { font: inherit; width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: center;
+  padding: 8px 18px; border-radius: var(--radius-pill); border: 0; background: var(--color-accent-400); color: var(--color-surface);
+  box-shadow: var(--shadow-button); cursor: pointer; transition: background .2s ease, box-shadow .2s ease; }
+.btn-pill:hover { background: var(--color-accent-300); box-shadow: var(--shadow-button-hover); }
+.btn-pill:active { background: var(--color-accent-200); }
+.btn-pill > span { font-family: var(--font-title); font-size: 20px; line-height: 1; }
+.btn-pill:disabled { opacity: .45; cursor: default; }
+.btn-pill .price { font-family: var(--font-ui); font-size: 16px; font-weight: 500; font-feature-settings: 'tnum' 1; }

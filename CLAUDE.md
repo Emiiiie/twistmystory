@@ -1,31 +1,50 @@
-# CLAUDE.md
+# CLAUDE.md — beta branch
 
-Guidance for Claude Code when working in this repository.
+Guidance for Claude Code when working on the **beta** branch of this repository (the real Twist My Story app).
 
 ## Language
 
-- **Write everything in the repository in English**: code, comments, documentation (README, ANALYTICS.md, this file), and commit messages.
-- **Exception — site copy**: the user-facing texts in `lib/strings.ts` exist in French and English. Keep both; never translate or remove the French copy.
+- **Write everything in the repository in English**: code, comments, documentation (README, this file), and commit messages.
+- **Exception — app copy**: every user-facing text exists in French and English. Keep both; never translate or remove the French copy.
 - The project owner talks to Claude in French: reply in French in the conversation.
 
 ## Talking to the project owner
 
 The project owner is **not a developer**. Explain everything as you would to a beginner:
 
-- Use plain, everyday words. Avoid jargon; when a technical term is unavoidable (commit, branch, deploy…), explain it in one simple sentence.
-- Give step-by-step instructions with exact button names and links when the owner has to do something themselves (GitHub, Vercel, PostHog).
-- Say what changed on the live site in concrete terms, not in code terms.
+- Use plain, everyday words. Avoid jargon; when a technical term is unavoidable (commit, branch, deploy, database…), explain it in one simple sentence.
+- Give step-by-step instructions with exact button names and links when the owner has to do something themselves (GitHub, Vercel, Supabase, Resend).
+- Say what changed on the beta site in concrete terms, not in code terms.
 - Keep answers short and clear; one idea at a time.
+- Never ask the owner to paste a secret key (Supabase service role key, Resend API key…) in the conversation. Tell them where to store it instead (Vercel → Settings → Environment Variables).
+
+## Branches: stay on beta
+
+- `main` = the live market test site at **twistmystory.com**. **Never touch it**: no commit, no push, no merge into `main`, unless the owner explicitly asks.
+- `beta` = the real app, served at **beta.twistmystory.com** (Vercel branch domain, Preview environment). Work, commit and push on `beta` only.
+- If a conversation starts on another branch, check out `beta` before changing anything.
+- **Never open pull requests.** Commit and push directly to `beta`.
+- Every push to `beta` updates beta.twistmystory.com within a minute or two. Before every push, run `npm run lint` and `npm run build` and only push if both pass.
+- If beta breaks after a push: Vercel → Deployments → pick the previous beta deployment → "Redeploy", then fix the code.
 
 ## Project
 
-Twist My Story market test site: a Next.js 16 landing page (App Router, TypeScript, React 19) with a "fake door" flow that measures interest in a co-written story app (fake €1.99 paywall, then email collection). See `README.md` for the flow and structure.
+Twist My Story: a web app where two people write a story together, taking turns, with no take-backs.
 
-- `components/Landing.tsx`: landing page and sample story.
-- `components/NewStoryDialog.tsx`: creation dialog, steps `main → with → intro → locked → sorry → done → keep`.
-- `lib/strings.ts`: all FR / EN copy (`useLang()` from `lib/i18n.tsx` gives `L`, `lang`, `toggleLang`).
-- `lib/track.ts`: event tracking.
-- Styles: `app/design.css` (original design tokens) and `app/globals.css` (rebuilt design system and page styles). No CSS framework.
+- Stack: Next.js 16 (App Router, TypeScript, React 19), plain CSS (**no Tailwind, no CSS framework**).
+- Accounts and data: **Supabase** (auth + Postgres database).
+- Emails: **Resend** (sign-up confirmation, magic link, password reset, co-author invitation, "your turn", reminders, story finished).
+- Payment: first story free, then **€1.99 per new story**, once. The co-author never pays. **In the beta the payment is simulated**: "Yes, pay" opens the story as if it had been paid, nothing is charged. Keep a slot for a real Stripe form later.
+- Turn length: 3 days, 1 week, 2 weeks or 1 month. Reminder email 2 days before the deadline, then 24 h grace ("last reminder"). The countdown starts only when the co-author accepts the invitation.
+- French elision: "qu'Emie", "d'Emie" before a vowel.
+
+## Design reference: `design-handoff/`
+
+The design delivered by Claude Design lives in `design-handoff/`. Read `design-handoff/LISEZ-MOI.md` first.
+
+- **`design-handoff/maquette/Twist My Story VF2.dc.html` is the source of truth** for design, flows and FR/EN copy. Reproduce it exactly (colors, fonts, sizes, bubbles, animations). No dark mode.
+- `design-handoff/design/tokens.css`: CSS variables. `design-handoff/logo/`: logos and icons. `design-handoff/emails/`: the 8 emails (FR/EN). `design-handoff/ecrans/`: extra screens missing from the mockup (magic link, email check, 404, expired links, account deletion).
+- The "open points" listed at the end of `LISEZ-MOI.md` are the owner's decisions: ask before settling them.
 
 ## Commands
 
@@ -38,20 +57,8 @@ npm run build    # production build
 
 Run `npm run lint` and `npm run build` before committing. There are no tests.
 
-## Analytics (PostHog)
+## Analytics and privacy
 
-- All events go through `track()` / `trackError()` in `lib/track.ts`. Never call `posthog` directly from components.
-- **When adding, renaming or removing an event, update `ANALYTICS.md`** — it is the reference list of events and properties.
-- Event names: `snake_case`. Click events end with `_click`; creation dialog events follow `story_<screen>_<button>_click` (`story_intro_continue_click`). The site has no real users yet: when the owner asks to rename an event, rename it in the code and in `ANALYTICS.md`, without keeping or listing the old names.
-- PostHog is optional: with no `NEXT_PUBLIC_POSTHOG_KEY`, the site must keep working and send nothing.
-- Project is on PostHog EU cloud (`https://eu.i.posthog.com`). The `phc_…` key is public config, not a secret; never commit `.env.local` anyway.
-- Emails collected by the flow are only stored in PostHog (no database). Treat them as personal data.
-
-## Git workflow and deployment
-
-- **At the start of every conversation, before changing anything, ask the owner which version to work on: `beta` or `main`.** Then work on, commit to and push to that branch only.
-  - `main` = the live site (the market test), served at the main domain.
-  - `beta` = the future app, built on the `beta` branch and served at the `beta.` subdomain (Vercel branch domain, Preview environment). Beta sends nothing to PostHog and is hidden from search engines. One day it will replace `main`; never merge it into `main` unless the owner asks.
-- **Never open pull requests.** Commit and push directly to the chosen branch (`main` or `beta`).
-- Vercel deploys `main` to production automatically: **every push to `main` goes live within a minute or two.** So before every push, run `npm run lint` and `npm run build` and only push if both pass.
-- If something breaks after a push, the fastest fix is Vercel → Deployments → previous deployment → "Promote to Production" (instant rollback), then fix the code.
+- The beta sends nothing to PostHog and is hidden from search engines (`noindex`). Keep it that way.
+- Users' emails, names and stories are personal data: they live only in Supabase. Never log them or commit them.
+- Never commit `.env.local` or any secret key. Public config (Supabase URL and anon key) goes in Vercel environment variables too.

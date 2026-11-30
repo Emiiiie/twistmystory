@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écrans complémentaires</title>
+<link rel="stylesheet" href="../design/tokens.css">
+<style>
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-ui);}
+header{padding:32px clamp(16px,4vw,48px) 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+header h1{margin:0;font-family:var(--font-title);font-weight:400;font-size:32px;color:var(--color-ink)}
+header p{margin:6px 0 0;max-width:62ch;font-size:14px;line-height:1.5;color:var(--color-text-muted)}
+.lang{display:inline-flex;border:1px solid var(--color-divider);border-radius:999px;overflow:hidden}
+.lang button{font:inherit;font-size:13px;padding:6px 14px;border:0;background:transparent;color:var(--color-text);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--color-accent-800);color:var(--color-accent-200)}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:28px;padding:20px clamp(16px,4vw,48px) 56px}
+.tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-500);margin-bottom:10px}
+.phone{background:var(--color-bg);border:1px solid var(--color-divider);border-radius:28px;padding:40px 16px;min-height:520px;display:flex;align-items:center}
+.card{width:100%;box-sizing:border-box;background:var(--color-surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:24px;display:flex;flex-direction:column;gap:14px}
+.card h1{margin:0;font-family:var(--font-title);font-weight:400;font-size:var(--title-md);line-height:1.1;color:var(--color-text);text-wrap:balance}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent)}
+.lead{margin:0;font-size:15px;line-height:1.55;color:var(--color-neutral-300)}
+.note{margin:0;font-size:13px;line-height:1.5;color:var(--color-neutral-400)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--color-neutral-300)}
+.field input{font:inherit;font-size:16px;font-weight:400;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--color-divider);background:var(--color-surface);color:var(--color-text)}
+.field input:focus{outline:2px solid var(--color-accent-500);outline-offset:1px}
+.ghost{font:inherit;font-size:14px;align-self:center;background:none;border:0;color:var(--color-accent);cursor:pointer;padding:6px}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--color-neutral-300)}
+.btn-danger{font:inherit;font-size:16px;min-height:46px;border-radius:999px;border:1.5px solid var(--color-author-red);background:transparent;color:var(--color-author-red);cursor:pointer}
+.btn-danger:disabled{opacity:.45;cursor:default}
+</style>
+</head>
+<body>
+<header>
+  <div><h1><span data-fr>Écrans complémentaires</span><span data-en hidden>Additional screens</span></h1>
+  <p><span data-fr>Les écrans demandés qui n’existent pas encore dans la maquette VF2, dans exactement le même style. Le reste de l’app est dans maquette/Twist My Story VF2.dc.html.</span><span data-en hidden>Requested screens that don’t exist yet in the VF2 mock-up, in exactly the same style. The rest of the app is in maquette/Twist My Story VF2.dc.html.</span></p></div>
+  <div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-set="fr" aria-pressed="true">FR</button><button type="button" data-set="en" aria-pressed="false">EN</button></div>
+</header>
+<main>
+<section class="screen" aria-labelledby="magic-1">
+  <div class="tag" id="magic-1"><span data-fr>Connexion par lien magique · demande</span><span data-en hidden>Magic link sign-in · request</span></div>
+  <div class="phone"><div class="card"><img src="../logo/symbole-clair.svg" alt="" width="44" height="44" style="display:block">
+  <h1><span data-fr>Se connecter sans mot de passe</span><span data-en hidden>Sign in without a password</span></h1>
+  <p class="lead"><span data-fr>Indiquez votre e-mail : nous vous envoyons un lien pour vous connecter en un clic.</span><span data-en hidden>Enter your e-mail: we’ll send you a link to sign in with one click.</span></p>
+  <label class="field"><span><span data-fr>Votre e-mail</span><span data-en hidden>Your e-mail</span></span><input type="email" autocomplete="email" data-ph-fr="emie@exemple.fr" data-ph-en="emie@example.com" placeholder="emie@exemple.fr"></label>
+  <button type="button" class="btn-pill"><span><span data-fr>Recevoir mon lien</span><span data-en hidden>Send me a link</span></span></button>
+  <button type="button" class="ghost"><span data-fr>Me connecter avec un mot de passe</span><span data-en hidden>Sign in with a password</span></button></div></div>
+</section><section class="screen" aria-labelledby="magic-2">
+  <div class="tag" id="magic-2"><span data-fr>Connexion par lien magique · envoyé</span><span data-en hidden>Magic link sign-in · sent</span></div>
+  <div class="phone"><div class="card"><img src="../logo/symbole-clair.svg" alt="" width="44" height="44" style="display:block">
+  <h1><span data-fr>Regardez vos e-mails</span><span data-en hidden>Check your e-mail</span></h1>
+  <p class="lead"><span data-fr>Nous avons envoyé un lien de connexion à <b>emie@exemple.fr</b>. Il est valable 15 minutes.</span><span data-en hidden>We sent a sign-in link to <b>emie@example.com</b>. It’s valid for 15 minutes.</span></p>
+  <p class="note"><span data-fr>Rien reçu ? Pensez à regarder dans les indésirables.</span><span data-en hidden>Nothing yet? Check your spam folder.</span></p>
+  <button type="button" class="ghost"><span data-fr>Renvoyer le lien</span><span data-en hidden>Send the link again</span></button></div></div>
+</section><section class="screen" aria-labelledby="verify-1">
+  <div class="tag" id="verify-1"><span data-fr>Vérification de l’e-mail · en attente</span><span data-en hidden>E-mail verification · pending</span></div>
+  <div class="phone"><div class="card"><img src="../logo/symbole-clair.svg" alt="" width="44" height="44" style="display:block">
+  <h1><span data-fr>Confirmez votre adresse</span><span data-en hidden>Confirm your address</span></h1>
+  <p class="lead"><span data-fr>Un dernier clic : nous vous avons envoyé un lien à <b>emie@exemple.fr</b> pour confirmer votre adresse.</span><span data-en hidden>One last click: we sent a link to <b>emie@example.com</b> to confirm your address.</span></p>
+  <p class="note"><span data-fr>En attendant, votre histoire est bien enregistrée.</span><span data-en hidden>In the meantime, your story is safely saved.</span></p>
+  <button type="button" class="btn-pill"><span><span data-fr>Revenir à mon histoire</span><span data-en hidden>Back to my story</span></span></button>
+  <button type="button" class="ghost"><span data-fr>Renvoyer l’e-mail</span><span data-en hidden>Resend the e-mail</span></button></div></div>
+</section><section class="screen" aria-labelledby="verify-2">
+  <div class="tag" id="verify-2"><span data-fr>Vérification de l’e-mail · confirmée</span><span data-en hidden>E-mail verification · confirmed</span></div>
+  <div class="phone"><div class="card"><img src="../logo/symbole-clair.svg" alt="" width="44" height="44" style="display:block">
+  <h1><span data-fr>Adresse confirmée</span><span data-en hidden>Address confirmed</span></h1>
+  <p class="lead"><span data-fr>Merci ! Nous vous préviendrons par e-mail à chaque fois que ce sera à votre tour d’écrire.</span><span data-en hidden>Thank you! We’ll e-mail you every time it’s your turn to write.</span></p>
+  <button type="button" class="btn-pill"><span><span data-fr>Voir mes histoires</span><span data-en hidden>See my stories</span></span></button></div></div>
+</section><section class="screen" aria-labelledby="e404">
+  <div class="tag" id="e404"><span data-fr>Page introuvable (404)</span><span data-en hidden>Page not found (404)</span></div>
+  <div class="phone"><div class="card"><img src="../logo/symbole-clair.svg" alt="" width="44" height="44" style="display:block">
+  <div class="kicker">404</div>
+  <h1><span data-fr>Cette page s’est perdue en route</span><span data-en hidden>This page got lost along the way</span></h1>
+  <p class="lead"><span data-fr>Le lien est peut-être incomplet, ou l’histoire a changé d’adresse.</span><span data-en hidden>The link may be incomplete, or the story has moved.</span></p>
+  <button type="button" class="btn-pill"><span><span data-fr>Retour à l’accueil</span><span data-en hidden>Back to home</span></span></button></div></div>
+</section><section class="screen" aria-labelledby="expired">
+  <div class="tag" id="expired"><span data-fr>Lien expiré</span><span data-en hidden>Expired link</span></div>
+  <div class="phone"><div class="card"><img src="../logo/symbole-clair.svg" alt="" width="44" height="44" style="display:block">
+  <div class="kicker"><span data-fr>Lien expiré</span><span data-en hidden>Link expired</span></div>
+  <h1><span data-fr>Ce lien n’est plus valable</span><span data-en hidden>This link is no longer valid</span></h1>
+  <p class="lead"><span data-fr>Pour votre sécurité, les liens de connexion et de confirmation expirent au bout d’un moment. Demandez-en simplement un nouveau.</span><span data-en hidden>For your security, sign-in and confirmation links expire after a while. Just ask for a new one.</span></p>
+  <button type="button" class="btn-pill"><span><span data-fr>Recevoir un nouveau lien</span><span data-en hidden>Get a new link</span></span></button>
+  <button type="button" class="ghost"><span data-fr>Retour à l’accueil</span><span data-en hidden>Back to home</span></button></div></div>
+</section><section class="screen" aria-labelledby="invite-expired">
+  <div class="tag" id="invite-expired"><span data-fr>Invitation expirée ou déjà acceptée</span><span data-en hidden>Invitation expired or already used</span></div>
+  <div class="phone"><div class="card"><img src="../logo/symbole-clair.svg" alt="" width="44" height="44" style="display:block">
+  <div class="kicker"><span data-fr>Invitation</span><span data-en hidden>Invitation</span></div>
+  <h1><span data-fr>Cette invitation n’est plus disponible</span><span data-en hidden>This invitation is no longer available</span></h1>
+  <p class="lead"><span data-fr>Quelqu’un l’a peut-être déjà acceptée, ou l’histoire a été annulée. Demandez un nouveau lien à la personne qui vous l’a envoyé.</span><span data-en hidden>Someone may have already accepted it, or the story was cancelled. Ask the person who invited you for a new link.</span></p>
+  <button type="button" class="btn-pill"><span><span data-fr>Commencer ma propre histoire</span><span data-en hidden>Start my own story</span></span></button></div></div>
+</section><section class="screen" aria-labelledby="delete">
+  <div class="tag" id="delete"><span data-fr>Suppression du compte</span><span data-en hidden>Delete account</span></div>
+  <div class="phone"><div class="card"><img src="../logo/symbole-clair.svg" alt="" width="44" height="44" style="display:block">
+  <h1><span data-fr>Supprimer mon compte ?</span><span data-en hidden>Delete my account?</span></h1>
+  <p class="lead"><span data-fr>Vos informations seront effacées. Les passages que vous avez déjà validés restent dans les histoires de vos coauteurs, signés « Ancien auteur ».</span><span data-en hidden>Your information will be erased. Passages you already committed stay in your co-authors’ stories, signed “Former author”.</span></p>
+  <label class="check"><input type="checkbox"><span><span data-fr>J’ai compris, c’est définitif.</span><span data-en hidden>I understand, this is permanent.</span></span></label>
+  <button type="button" class="btn-danger" disabled><span data-fr>Supprimer définitivement</span><span data-en hidden>Delete permanently</span></button>
+  <button type="button" class="ghost"><span data-fr>Annuler</span><span data-en hidden>Cancel</span></button></div></div>
+</section>
+</main>
+<script>
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+  const l = b.dataset.set; document.documentElement.lang = l;
+  document.querySelectorAll('.lang button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('[data-fr]').forEach(e => e.hidden = l !== 'fr');
+  document.querySelectorAll('[data-en]').forEach(e => e.hidden = l !== 'en');
+  document.querySelectorAll('[data-ph-fr]').forEach(e => e.placeholder = e.dataset['ph' + (l === 'fr' ? 'Fr' : 'En')]);
+}));
+</script>
+</body>
+</html>
