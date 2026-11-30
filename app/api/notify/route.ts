@@ -11,8 +11,8 @@ export async function POST(req: Request) {
     if (!uid) return Response.json({ ok: false }, { status: 401 });
     const { data: row } = await db().from("stories").select("id,owner_id,coauthor_id,data").eq("id", id).maybeSingle();
     if (!row || (row.owner_id !== uid && row.coauthor_id !== uid)) return Response.json({ ok: false }, { status: 404 });
-    await notifyStory(row, uid, siteUrl(req));
-    return Response.json({ ok: true });
+    const log = await notifyStory(row, uid, siteUrl(req));
+    return Response.json({ ok: true, log });
   } catch (e) {
     console.error("notify failed", e instanceof Error ? e.message : e);
     return Response.json({ ok: false }, { status: 500 });

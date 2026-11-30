@@ -25,15 +25,20 @@ export const siteUrl = (req: Request) => {
   return `${proto}://${host}`;
 };
 
+// What happened during this request (returned to the caller, without addresses), to check e-mails are sent.
+let trail: string[] = [];
+const note = (m: string) => { trail.push(m); };
+
 async function send(to: string, mail: Mail): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  if (!key) { console.warn("RESEND_API_KEY missing: e-mail not sent"); return false; }
+  if (!key) { note("resend: key missing"); return false; }
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: FROM, to: [to], subject: mail.subject, html: mail.html }),
   });
-  if (!r.ok) console.error("Resend refused the e-mail", r.status, (await r.text()).slice(0, 200));
+  if (!r.ok) { const t = (await r.text()).slice(0, 200); console.error("Resend refused the e-mail", r.status, t); note(`resend: ${r.status} ${t}`); }
+  else note("resend: sent");
   return r.ok;
 }
 
@@ -60,7 +65,8 @@ async function person(id: string | null): Promise<Person | null> {
 // Sends each e-mail once: the (story, kind, key) row is written first, removed if sending fails.
 async function once(storyId: string, kind: string, key: string, go: () => Promise<boolean>) {
   const { data, error } = await db().from("notifications").insert({ story_id: storyId, kind, key }).select("story_id");
-  if (error || !data || !data.length) return; // already sent
+  if (error || !data || !data.length) { note(`${kind}: ${error && error.code !== "23505" ? "log error " + error.message : "already sent"}`); return; }
+  note(`${kind}: sending`);
   const ok = await go().catch(() => false);
   if (!ok) await db().from("notifications").delete().match({ story_id: storyId, kind, key });
 }
@@ -77,7 +83,13 @@ const holderId = (row: StoryRow) => (row.data.turn === "me" ? row.owner_id : row
 const otherId = (row: StoryRow, id: string | null) => (id === row.owner_id ? row.coauthor_id : row.owner_id);
 
 // After a save: invitation of a past co-author, "your turn", "story finished".
-export async function notifyStory(row: StoryRow, callerId: string, base: string) {
+export async function notifyStory(row: StoryRow, callerId: string, base: string): Promise<string[]> {
+  trail = [];
+  await notifyInner(row, callerId, base);
+  return trail;
+}
+
+async function notifyInner(row: StoryRow, callerId: string, base: string) {
   const d = row.data || {};
   const chapters: any[] = Array.isArray(d.chapters) ? d.chapters : [];
   const now = Date.now();
@@ -101,10 +113,12 @@ export async function notifyStory(row: StoryRow, callerId: string, base: string)
   }
 
   const last = chapters[chapters.length - 1];
+  note(`turn check: status=${d.status} last=${last ? last.author : "-"} turn=${d.turn} age=${last ? Math.round((now - (last.at || 0)) / 1000) + "s" : "-"}`);
   if (d.status === "active" && last && last.author !== d.turn && now - (last.at || 0) < 30 * 60 * 1000) {
     const toId = holderId(row);
     if (!toId || toId === callerId) return;
     const [to, from] = await Promise.all([person(toId), person(callerId)]);
+    if (!to || !from) note(`turn: person missing (${!to ? "recipient" : "sender"})`);
     if (to && from) await once(row.id, "turn", String(chapters.length), () => send(to.email, turnMail({
       lang: to.lang, from: from.first, story: titleFor(row, from.first, to.lang), quote: excerpt(last.text),
       deadline: d.deadline, url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
