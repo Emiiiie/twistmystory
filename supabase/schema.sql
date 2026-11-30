@@ -149,3 +149,7 @@ create table if not exists public.notifications (
   primary key (story_id, kind, key)
 );
 alter table public.notifications enable row level security;
+
+-- The server (secret key) reads stories and profiles and writes the e-mail log.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.profiles, public.stories, public.notifications to service_role;
