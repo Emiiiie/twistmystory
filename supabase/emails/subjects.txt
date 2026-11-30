@@ -1,0 +1,5 @@
+Subjects to paste in Supabase → Authentication → Emails (one per template):
+Confirm signup:        Confirmez votre adresse e-mail · Confirm your e-mail address
+Magic link:            Votre lien de connexion · Your sign-in link
+Change email address:  Confirmez votre nouvelle adresse · Confirm your new address
+Reset password:        Nouveau mot de passe · Choose a new password

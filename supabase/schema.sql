@@ -124,3 +124,28 @@ begin
    where id = p_id and coauthor_id = auth.uid() and coalesce((data #>> '{partner,invited}')::boolean, false);
 end $$;
 grant execute on function public.decline_invite(text) to authenticated;
+
+-- ───────────── E-mails (step 3) ─────────────
+-- Language and reminder preference of each person.
+alter table public.profiles add column if not exists lang text not null default 'fr';
+alter table public.profiles add column if not exists no_reminders boolean not null default false;
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, first_name, last_name, lang)
+  values (new.id, coalesce(new.raw_user_meta_data ->> 'first_name', ''), coalesce(new.raw_user_meta_data ->> 'last_name', ''),
+          case when new.raw_user_meta_data ->> 'lang' = 'en' then 'en' else 'fr' end)
+  on conflict (id) do nothing;
+  return new;
+end $$;
+
+-- Each e-mail is sent once: this log is only read and written by the server (secret key).
+create table if not exists public.notifications (
+  story_id text not null,
+  kind text not null,
+  key text not null,
+  sent_at timestamptz not null default now(),
+  primary key (story_id, kind, key)
+);
+alter table public.notifications enable row level security;

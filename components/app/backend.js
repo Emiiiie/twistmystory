@@ -115,11 +115,11 @@ export async function loadProfile(user) {
   };
 }
 
-export async function signUp(first, email, password) {
+export async function signUp(first, email, password, lang) {
   const { data, error } = await sb.auth.signUp({
     email,
     password,
-    options: { data: { first_name: first }, emailRedirectTo: window.location.origin + "/" },
+    options: { data: { first_name: first, lang }, emailRedirectTo: window.location.origin + "/" },
   });
   if (error) return { error: /registered|exists/i.test(error.message) ? "taken" : "other", message: error.message };
   // Supabase answers "ok" without a session when the address already has an account.
@@ -144,6 +144,20 @@ export async function checkPassword(email, password) {
 
 export const setPassword = (password) => sb.auth.updateUser({ password });
 export const setEmail = (email) => sb.auth.updateUser({ email }, { emailRedirectTo: window.location.origin + "/" });
+
+export async function saveLang(uid, lang) {
+  await sb.from("profiles").update({ lang }).eq("id", uid);
+}
+
+// Asks the server to send the e-mails this change calls for ("your turn", invitation, end).
+export async function notify(id) {
+  try {
+    const { data } = await sb.auth.getSession();
+    const token = data && data.session && data.session.access_token;
+    if (!token) return;
+    await fetch("/api/notify", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ id }) });
+  } catch (e) {}
+}
 
 export async function saveProfile(uid, first, last) {
   await sb.from("profiles").update({ first_name: first, last_name: last }).eq("id", uid);
@@ -236,6 +250,7 @@ export class StorySync {
       const { data: out, error } = await sb.from("stories").insert(ins).select("id,owner_id,coauthor_id,version,data").single();
       if (error) throw error;
       this.rows.set(view.id, out);
+      if (coauthor) notify(view.id);
       return;
     }
     const role = roleOf(row, this.uid);
@@ -244,7 +259,12 @@ export class StorySync {
       const { data: out, error } = await sb.from("stories").update({ data: doc, version: version + 1 })
         .eq("id", view.id).eq("version", version).select("id,owner_id,coauthor_id,version,data");
       if (error) throw error;
-      if (out && out.length) { this.rows.set(view.id, out[0]); return; }
+      if (out && out.length) {
+        this.rows.set(view.id, out[0]);
+        const before = row.data || {}, after = out[0].data || {};
+        if ((after.chapters || []).length !== (before.chapters || []).length || after.status !== before.status) notify(view.id);
+        return;
+      }
       // Someone else saved in between: merge both changes, then try again.
       const { data: fresh } = await sb.from("stories").select("id,owner_id,coauthor_id,version,data").eq("id", view.id).single();
       if (!fresh) return;

@@ -1,0 +1,143 @@
+// Server-only helpers for e-mails: Supabase with the secret key, and Resend.
+// Needs SUPABASE_SECRET_KEY, RESEND_API_KEY and CRON_SECRET in Vercel (never in the code).
+import "server-only";
+import { createHmac } from "node:crypto";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { excerpt, inviteMail, turnMail, reminderMail, lastCallMail, endedMail, type Lang, type Mail } from "./emails";
+
+const FROM = "Twist My Story <hello@twistmystory.com>";
+const DAY = 864e5, HOUR = 36e5;
+
+let admin: SupabaseClient | null = null;
+export function db(): SupabaseClient {
+  if (!admin) {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY;
+    if (!url || !key) throw new Error("Supabase secret key missing");
+    admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  }
+  return admin;
+}
+
+export const siteUrl = (req: Request) => {
+  const h = req.headers;
+  const host = h.get("x-forwarded-host") || h.get("host") || "beta.twistmystory.com";
+  const proto = h.get("x-forwarded-proto") || (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+};
+
+async function send(to: string, mail: Mail): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) { console.warn("RESEND_API_KEY missing: e-mail not sent"); return false; }
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: FROM, to: [to], subject: mail.subject, html: mail.html }),
+  });
+  if (!r.ok) console.error("Resend refused the e-mail", r.status, (await r.text()).slice(0, 200));
+  return r.ok;
+}
+
+// Unsubscribe links are signed so nobody can unsubscribe someone else.
+export const sign = (uid: string) => createHmac("sha256", process.env.CRON_SECRET || "dev").update("unsub:" + uid).digest("hex").slice(0, 32);
+
+type Person = { id: string; email: string; first: string; lang: Lang; noReminders: boolean };
+
+async function person(id: string | null): Promise<Person | null> {
+  if (!id) return null;
+  const [{ data: u }, { data: p }] = await Promise.all([
+    db().auth.admin.getUserById(id),
+    db().from("profiles").select("first_name,lang,no_reminders").eq("id", id).maybeSingle(),
+  ]);
+  if (!u || !u.user || !u.user.email) return null;
+  return {
+    id, email: u.user.email,
+    first: (p && p.first_name) || (u.user.user_metadata && u.user.user_metadata.first_name) || "",
+    lang: p && p.lang === "en" ? "en" : "fr",
+    noReminders: !!(p && p.no_reminders),
+  };
+}
+
+// Sends each e-mail once: the (story, kind, key) row is written first, removed if sending fails.
+async function once(storyId: string, kind: string, key: string, go: () => Promise<boolean>) {
+  const { data, error } = await db().from("notifications").insert({ story_id: storyId, kind, key }).select("story_id");
+  if (error || !data || !data.length) return; // already sent
+  const ok = await go().catch(() => false);
+  if (!ok) await db().from("notifications").delete().match({ story_id: storyId, kind, key });
+}
+
+export type StoryRow = { id: string; owner_id: string | null; coauthor_id: string | null; data: any };
+
+const titleFor = (row: StoryRow, other: string, lang: Lang) =>
+  (row.data && row.data.title) || (lang === "fr" ? "Avec " : "With ") + other;
+
+const manageFor = (base: string, uid: string) => ({ url: `${base}/?account=1`, stopUrl: `${base}/api/unsubscribe?u=${uid}&t=${sign(uid)}` });
+
+// Who holds the pen: "me" = owner, "partner" = co-author.
+const holderId = (row: StoryRow) => (row.data.turn === "me" ? row.owner_id : row.coauthor_id);
+const otherId = (row: StoryRow, id: string | null) => (id === row.owner_id ? row.coauthor_id : row.owner_id);
+
+// After a save: invitation of a past co-author, "your turn", "story finished".
+export async function notifyStory(row: StoryRow, callerId: string, base: string) {
+  const d = row.data || {};
+  const chapters: any[] = Array.isArray(d.chapters) ? d.chapters : [];
+  const now = Date.now();
+
+  if (d.partner && d.partner.invited && row.coauthor_id && callerId === row.owner_id) {
+    const [to, from] = await Promise.all([person(row.coauthor_id), person(row.owner_id)]);
+    if (to && from) await once(row.id, "invite", row.coauthor_id, () => send(to.email, inviteMail({
+      lang: to.lang, from: from.first, story: titleFor(row, from.first, to.lang),
+      quote: chapters[0] ? excerpt(chapters[0].text) : undefined, url: `${base}/j/${row.id}`,
+    })));
+  }
+
+  if (!row.coauthor_id || d.partner?.invited) return;
+
+  if (d.status === "ended") {
+    const to = await person(otherId(row, callerId)), from = await person(callerId);
+    if (to && from) await once(row.id, "ended", to.id, () => send(to.email, endedMail({
+      lang: to.lang, other: from.first, story: titleFor(row, from.first, to.lang), url: `${base}/r/${row.id}`, manage: manageFor(base, to.id),
+    })));
+    return;
+  }
+
+  const last = chapters[chapters.length - 1];
+  if (d.status === "active" && last && last.author !== d.turn && now - (last.at || 0) < 30 * 60 * 1000) {
+    const toId = holderId(row);
+    if (!toId || toId === callerId) return;
+    const [to, from] = await Promise.all([person(toId), person(callerId)]);
+    if (to && from) await once(row.id, "turn", String(chapters.length), () => send(to.email, turnMail({
+      lang: to.lang, from: from.first, story: titleFor(row, from.first, to.lang), quote: excerpt(last.text),
+      deadline: d.deadline, url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+    })));
+  }
+}
+
+// Every hour: 2-day reminder before the deadline, then the "last call" when the turn runs out (24 h grace).
+export async function sendReminders(base: string) {
+  const { data: rows, error } = await db().from("stories").select("id,owner_id,coauthor_id,data").not("coauthor_id", "is", null);
+  if (error || !rows) return { checked: 0 };
+  const now = Date.now();
+  let sent = 0;
+  for (const row of rows as StoryRow[]) {
+    const d = row.data || {};
+    if (d.status !== "active" || d.leftBy || (d.partner && (d.partner.invited || d.partner.declined)) || !d.deadline) continue;
+    const toId = holderId(row);
+    if (!toId) continue;
+    const kind = now >= d.deadline - 2 * DAY && now < d.deadline && d.period > 2 ? "reminder"
+      : now >= d.deadline && now < d.deadline + 24 * HOUR ? "lastcall" : null;
+    if (!kind) continue;
+    const to = await person(toId);
+    if (!to || to.noReminders) continue;
+    const from = await person(otherId(row, toId));
+    const other = (from && from.first) || "";
+    const url = `${base}/j/${row.id}`, story = titleFor(row, other, to.lang), manage = manageFor(base, to.id);
+    await once(row.id, kind, String(d.deadline), async () => {
+      const ok = await send(to.email, kind === "reminder"
+        ? reminderMail({ lang: to.lang, from: other, story, deadline: d.deadline, url, manage })
+        : lastCallMail({ lang: to.lang, story, until: d.deadline + 24 * HOUR, url, manage }));
+      if (ok) sent++;
+      return ok;
+    });
+  }
+  return { checked: rows.length, sent };
+}

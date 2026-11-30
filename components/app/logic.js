@@ -1362,9 +1362,10 @@ class Component extends DCLogic {
     let user = null;
     try { user = await api.currentUser(); } catch (e) {}
     if (user) { try { await this.startSession(user); } catch (e) { this.notice(T().netErr); } }
-    if (route || q.has('reset')) window.history.replaceState(null, '', '/');
+    if (route || q.has('reset') || q.has('account')) window.history.replaceState(null, '', '/');
     if (route && route[1] === 'j') await this.openInvite(route[2]);
     else if (route) await this.openPublic(route[2]);
+    else if (q.has('account') && user) this.setState({ view: { name: 'account' } });
     else if (q.has('reset') && user) { this.setState({ view: { name: 'account' }, recovery: true, acctPw: { cur: '********', nw: '' } }); this.notice(T().resetDone); }
     this.setState({ booting: false });
   }
@@ -1413,7 +1414,7 @@ class Component extends DCLogic {
     if (!api.backendOn) { ME.name = first; this.setState({ acct: { first, last: '', email } }); done(); return; }
     if (this._busy) return; this._busy = true;
     try {
-      const r = await api.signUp(first, email, pw);
+      const r = await api.signUp(first, email, pw, LANG);
       if (r.error === 'taken') { taken(); return; }
       if (r.error) { this.notice(T().netErr); return; }
       if (!r.session) { this.notice(T().checkEmail(email)); return; }
@@ -1560,7 +1561,7 @@ class Component extends DCLogic {
       titleEditDefaultB: bxB(vTitleEditDefault), titleEditDefaultG: bxG(vTitleEditDefault),
       nameChaptersB: bxB(vNameChapters), nameChaptersG: bxG(vNameChapters),
       proposalOnB: bxB(vProposalOn), proposalOnG: bxG(vProposalOn),
-      toggleLang: () => { LANG = LANG === 'en' ? 'fr' : 'en'; try { localStorage.setItem('tms-lang', LANG); } catch (e) {} this.forceUpdate(); },
+      toggleLang: () => { LANG = LANG === 'en' ? 'fr' : 'en'; try { localStorage.setItem('tms-lang', LANG); } catch (e) {} if (api.backendOn && this.uid) api.saveLang(this.uid, LANG); this.forceUpdate(); },
       libItems, seriesVols, isSeriesView: view.name === 'series', seriesTitle: sKey || '', seriesCanContinue: seriesOpen, seriesNextCta: seriesLast ? LS.sequelCta(LS.volume((seriesLast.volume || 1) + 1)) : '', seriesNextLabel: seriesLast ? LS.volume((seriesLast.volume || 1) + 1) : '', startSeriesNext: () => this.startSequelFor(seriesLast), seriesWriting: LS.seriesWriting,
       ...this.welcomeVals(L), ...this.joinVals(L), ...this.readVals(L), invites, hasInvites: invites.length + declines.length > 0, declines, hasDeclines: declines.length > 0, declinesHead: declines.length > 1 ? L.declinesHeadN : L.declinesHead1, invitesHead: L.invitesHead(invites.length + declines.length),
       isDash: view.name === 'dash', emptyCtaLabel: (this.state.draftPending || this.state.vfStep) ? L.readCtaResume : L.emptyCta, dashEmpty: !!this.props.emptyLibrary || this.state.stories.length === 0, dashFull: !(this.props.emptyLibrary || this.state.stories.length === 0), isArchive: view.name === 'archive', ...this.accountVals(L), ...this.subVals(L), isStory: !!s, isPartnerView: flip,
