@@ -685,9 +685,68 @@ class Component extends DCLogic {
   persistDrafts() {
     const st = this.state || {};
     try {
-      if (st.drafts !== this._pD) { this._pD = st.drafts; localStorage.setItem('tms-drafts', JSON.stringify(st.drafts || {})); }
+      if (st.drafts !== this._pD) { const prev = this._pD; this._pD = st.drafts; localStorage.setItem('tms-drafts', JSON.stringify(st.drafts || {})); if (prev !== undefined) this.markDrafts(prev, st.drafts || {}); }
       if (st.wDraft !== this._pW) { this._pW = st.wDraft; localStorage.setItem('tms-wdraft', st.wDraft || ''); }
     } catch (e) {}
+  }
+
+  // Drafts are also saved in the account (Supabase "drafts" table, readable only by their writer),
+  // so they follow the person on every device. The newest version wins.
+  draftAt() { if (!this._dAt) { try { this._dAt = JSON.parse(localStorage.getItem('tms-drafts-at') || '{}') || {}; } catch (e) { this._dAt = {}; } } return this._dAt; }
+  saveDraftAt() { try { localStorage.setItem('tms-drafts-at', JSON.stringify(this.draftAt())); } catch (e) {} }
+  markDrafts(prev, next) {
+    const blank = h => !h || !String(h).replace(/<br\s*\/?>|&nbsp;|[\t\n\r ]/g, '');
+    const at = this.draftAt(), now = Date.now(); let any = false;
+    this._dDirty = this._dDirty || new Set();
+    new Set([...Object.keys(prev || {}), ...Object.keys(next)]).forEach(id => {
+      const a = (prev || {})[id], b = next[id];
+      if (a === b || (blank(a) && blank(b))) return;
+      at[id] = now; this._dDirty.add(id); any = true;
+    });
+    if (!any) return;
+    this.saveDraftAt();
+    clearTimeout(this._dT); this._dT = setTimeout(() => this.flushDrafts(), 800);
+  }
+  async flushDrafts() {
+    clearTimeout(this._dT);
+    if (!api.backendOn || !this.uid || !this._dDirty || !this._dDirty.size || this._dBusy) return;
+    this._dBusy = true;
+    const uid = this.uid, at = this.draftAt();
+    let failed = false;
+    try {
+      for (const id of [...this._dDirty]) {
+        this._dDirty.delete(id);
+        const ok = await api.saveDraft(uid, id, (this.state.drafts || {})[id] || '', at[id] || Date.now());
+        if (!ok) { this._dDirty.add(id); failed = true; break; }
+      }
+    } catch (e) { failed = true; }
+    this._dBusy = false;
+    // Typed while saving: save again. A failed save is retried at the next check (every 15 s).
+    if (!failed && this._dDirty.size) this._dT = setTimeout(() => this.flushDrafts(), 800);
+  }
+  async pullDrafts() {
+    if (!api.backendOn || !this.uid) return;
+    const rows = await api.loadDrafts();
+    if (!rows || !this.uid) return;
+    const blank = h => !h || !String(h).replace(/<br\s*\/?>|&nbsp;|[\t\n\r ]/g, '');
+    const at = this.draftAt(), dirty = this._dDirty = this._dDirty || new Set(), drafts = { ...(this.state.drafts || {}) };
+    const ed = this.ed, typing = ed && document.activeElement === ed && !blank(ed.innerHTML);
+    const seen = new Set(); let changed = false, push = false;
+    rows.forEach(r => {
+      const id = r.story_id, ra = Number(r.saved_at) || 0; seen.add(id);
+      if (dirty.has(id) || (typing && id === this.edId)) return;
+      const local = drafts[id] || '';
+      if (ra > (at[id] || 0)) { if ((r.html || '') !== local) { drafts[id] = r.html || ''; changed = true; } at[id] = ra; }
+      else if ((at[id] || 0) > ra && local !== (r.html || '')) { dirty.add(id); push = true; }
+    });
+    Object.keys(drafts).forEach(id => { if (!seen.has(id) && !blank(drafts[id])) { if (!at[id]) at[id] = Date.now(); dirty.add(id); push = true; } });
+    this.saveDraftAt();
+    if (changed) {
+      this._pD = drafts;
+      try { localStorage.setItem('tms-drafts', JSON.stringify(drafts)); } catch (e) {}
+      this.setState({ drafts }, () => { const e = this.ed; if (e && this.edId && (document.activeElement !== e || blank(e.innerHTML)) && e.innerHTML !== (drafts[this.edId] || '')) e.innerHTML = drafts[this.edId] || ''; });
+    }
+    if (push || dirty.size) this.flushDrafts();
   }
 
   useSuggestion(text) {
@@ -779,6 +838,7 @@ class Component extends DCLogic {
   }
   componentWillUnmount() {
     clearInterval(this.pullT); if (this._onFocus) window.removeEventListener('focus', this._onFocus);
+    if (this._onHide) document.removeEventListener('visibilitychange', this._onHide); clearTimeout(this._dT);
     if (this._rdScroll) window.removeEventListener('scroll', this._rdScroll);
     clearTimeout(this.chFoldT); clearInterval(this.timer); clearTimeout(this.toastT); clearTimeout(this.saveT);
     window.removeEventListener('scroll', this.onScroll);
@@ -1373,9 +1433,12 @@ class Component extends DCLogic {
       return { hasAccount: true, acct, acctVia: null, stories: [...local, ...views], ...(stay ? {} : { view: { name: 'dash' } }) };
     }, res));
     if (keepLocal) this.state.stories.forEach(s => { if (!this.sync.known(s.id) && !s._public && !s._invite) this.sync.schedule(s); });
+    await this.pullDrafts();
+    this.flushDrafts();
     clearInterval(this.pullT);
-    this.pullT = setInterval(() => this.sync && this.sync.pull(), 15000);
-    if (!this._onFocus) { this._onFocus = () => this.sync && this.sync.pull(); window.addEventListener('focus', this._onFocus); }
+    this.pullT = setInterval(() => { if (this.sync) { this.sync.pull(); this.pullDrafts(); } }, 15000);
+    if (!this._onFocus) { this._onFocus = () => { if (this.sync) { this.sync.pull(); this.pullDrafts(); } }; window.addEventListener('focus', this._onFocus); }
+    if (!this._onHide) { this._onHide = () => { if (document.visibilityState === 'hidden') this.flushDrafts(); }; document.addEventListener('visibilitychange', this._onHide); }
   }
 
   // Changes saved by the co-author (or on another device) arrive here.
@@ -1436,6 +1499,13 @@ class Component extends DCLogic {
 
   async signOutNow() {
     clearInterval(this.pullT);
+    try { await this.flushDrafts(); } catch (e) {}
+    if (api.backendOn && !(this._dDirty && this._dDirty.size)) {
+      // Drafts are safe in the account: don't leave them on this device for the next person.
+      this._pD = {}; this._dAt = {}; this.saveDraftAt();
+      try { localStorage.setItem('tms-drafts', '{}'); } catch (e) {}
+      this.setState({ drafts: {} });
+    }
     this.sync = null; this.uid = null;
     try { await api.signOut(); } catch (e) {}
     this.setState({ accountOpen: false, hasAccount: false, acctVia: null, acct: null, stories: [], view: { name: 'welcome' } });

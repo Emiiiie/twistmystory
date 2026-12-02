@@ -184,6 +184,19 @@ export async function saveProfile(uid, first, last) {
   await sb.auth.updateUser({ data: { first_name: first } });
 }
 
+// ───────── Drafts: private to their writer (the co-author never sees them) ─────────
+
+export async function loadDrafts() {
+  const { data, error } = await sb.from("drafts").select("story_id, html, saved_at");
+  return error ? null : data;
+}
+
+// An emptied draft is kept as an empty row, so other devices know it was cleared.
+export async function saveDraft(uid, id, html, at) {
+  const { error } = await sb.from("drafts").upsert({ user_id: uid, story_id: id, html: html || "", saved_at: at });
+  return !error;
+}
+
 // ───────── Invitations and public pages ─────────
 
 export async function getInvite(id) {

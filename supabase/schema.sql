@@ -103,7 +103,7 @@ begin
 end $$;
 
 -- ───────────── Public reading page (/r/<id>) ─────────────
--- Only validated passages are stored here (drafts stay on the writer's device).
+-- Only validated passages are stored in a story (drafts live in the private drafts table below).
 create or replace function public.get_public_story(p_id text) returns jsonb
 language sql stable security definer set search_path = public as $$
   select data #- '{partner,uid}' #- '{owner,uid}' from public.stories where id = p_id;
@@ -153,3 +153,18 @@ alter table public.notifications enable row level security;
 -- The server (secret key) reads stories and profiles and writes the e-mail log.
 grant usage on schema public to service_role;
 grant select, insert, update, delete on public.profiles, public.stories, public.notifications to service_role;
+
+-- ───────────── Drafts: private to their writer ─────────────
+-- A passage being written but not yet validated. Only its writer can read it (never the co-author),
+-- so it follows them on every device. An emptied draft stays as an empty row.
+create table if not exists public.drafts (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  story_id text not null check (char_length(story_id) between 1 and 64),
+  html text not null default '' check (char_length(html) <= 200000),
+  saved_at bigint not null default 0,
+  primary key (user_id, story_id)
+);
+alter table public.drafts enable row level security;
+drop policy if exists "own drafts" on public.drafts;
+create policy "own drafts" on public.drafts for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update, delete on public.drafts to authenticated;
