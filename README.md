@@ -9,8 +9,8 @@ This is the `beta` branch, served at **beta.twistmystory.com**. The live market 
 - **Step 2 (done): Supabase.** Real accounts (sign-up, sign-in, forgotten password, profile), stories saved in the database and shared between the two authors (refreshed every 15 s and when the tab comes back), invitation links `/j/<id>` and public reading pages `/r/<id>`. The database structure is in `supabase/schema.sql` (run it in Supabase → SQL Editor). Google / Apple sign-in buttons are hidden until set up.
 - **Step 3: Resend (e-mails).** Account e-mails (password reset, e-mail change…) are sent by Supabase through Resend SMTP, with the templates in `supabase/emails/`. App e-mails are sent by the server (`lib/emails.ts` for the content, `lib/server.ts` for who gets what):
   - `POST /api/welcome` — called by the app right after sign-up: welcome e-mail (accounts less than an hour old only);
-  - `POST /api/notify` — called by the app after a save or when an invitation is accepted: invitation of a past co-author, invitation accepted, "your turn", "story finished";
-  - `GET /api/cron/reminders` — called every hour by Supabase (pg_cron): 2-day reminder, then "last reminder" when the turn runs out;
+  - `POST /api/notify` — called by the app after a save or when an invitation is accepted: invitation of a past co-author, invitation accepted, "your turn", story woken up, "story finished";
+  - `GET /api/cron/reminders` — called every hour by Supabase (pg_cron): 2-day reminder, then "last reminder" when the turn runs out, then "story asleep" (to both authors);
   - `GET /api/unsubscribe` — "stop reminders" link.
   Each e-mail is sent once (table `notifications`). Server variables (Vercel, Sensitive, beta): `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `CRON_SECRET`.
 

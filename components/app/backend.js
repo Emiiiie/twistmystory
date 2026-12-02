@@ -283,7 +283,7 @@ export class StorySync {
         this.rows.set(view.id, out[0]);
         const before = row.data || {}, after = out[0].data || {};
         const invited = (x) => !!(x.partner && x.partner.invited);
-        if ((after.chapters || []).length !== (before.chapters || []).length || after.status !== before.status || invited(after) !== invited(before)) notify(view.id);
+        if ((after.chapters || []).length !== (before.chapters || []).length || after.status !== before.status || invited(after) !== invited(before) || after.wokeAt !== before.wokeAt) notify(view.id);
         return;
       }
       // Someone else saved in between: merge both changes, then try again.

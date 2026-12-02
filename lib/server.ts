@@ -3,7 +3,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { excerpt, welcomeMail, acceptedMail, inviteMail, turnMail, reminderMail, lastCallMail, endedMail, type Lang, type Mail } from "./emails";
+import { excerpt, welcomeMail, acceptedMail, asleepMail, wokenMail, inviteMail, turnMail, reminderMail, lastCallMail, endedMail, type Lang, type Mail } from "./emails";
 
 const FROM = "Twist My Story <hello@twistmystory.com>";
 const DAY = 864e5, HOUR = 36e5;
@@ -121,6 +121,14 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
     })));
   }
 
+  // Someone woke the story up (in the last 30 minutes): tell the other author, once.
+  if (d.wokeAt && d.status === "active" && now - d.wokeAt < 30 * 60 * 1000) {
+    const [to, from] = await Promise.all([person(otherId(row, callerId)), person(callerId)]);
+    if (to && from) await once(row.id, "woken", String(d.wokeAt), () => send(to.email, wokenMail({
+      lang: to.lang, from: from.first, story: realTitle(row), url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+    })));
+  }
+
   if (d.status === "ended") {
     const to = await person(otherId(row, callerId)), from = await person(callerId);
     if (to && from) await once(row.id, "ended", to.id, () => send(to.email, endedMail({
@@ -151,6 +159,7 @@ export async function sendReminders(base: string) {
   let sent = 0;
   for (const row of rows as StoryRow[]) {
     const d = row.data || {};
+    if (await notifyAsleep(row, now, base)) continue;
     if (d.status !== "active" || d.leftBy || (d.partner && (d.partner.invited || d.partner.declined)) || !d.deadline) continue;
     const toId = holderId(row);
     if (!toId) continue;
@@ -171,6 +180,23 @@ export async function sendReminders(base: string) {
     });
   }
   return { checked: rows.length, sent };
+}
+
+// Nobody wrote in time (deadline + 24 h + one more turn, as on the site), or the story was put to sleep:
+// tells both authors once that the first one to wake it takes the pen. Returns true if the story is asleep.
+async function notifyAsleep(row: StoryRow, now: number, base: string): Promise<boolean> {
+  const d = row.data || {};
+  if (!d.deadline || d.leftBy || (d.partner && (d.partner.invited || d.partner.declined))) return false;
+  const timedOut = d.status === "active" && now >= d.deadline + DAY + (Number(d.period) || 7) * DAY;
+  if (!timedOut && d.status !== "asleep") return false;
+  const [a, b] = await Promise.all([person(row.owner_id), person(row.coauthor_id)]);
+  for (const [to, other] of [[a, b], [b, a]] as const) {
+    if (!to) continue;
+    await once(row.id, "asleep", `${d.deadline}:${to.id}`, () => send(to.email, asleepMail({
+      lang: to.lang, other: (other && other.first) || "", story: realTitle(row), url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+    })));
+  }
+  return true;
 }
 
 // Right after sign-up: the welcome e-mail, once per account (logged under "user:<id>" in the e-mail log).

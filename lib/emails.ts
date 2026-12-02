@@ -249,6 +249,48 @@ export function endedMail(o: { lang: Lang; other: string; story: string; url: st
   };
 }
 
+// 09 — nobody wrote in time: the story fell asleep (sent to both authors). o.story: own title, empty when it has none.
+export function asleepMail(o: { lang: Lang; other: string; story: string; url: string; manage: Layout["manage"] }): Mail {
+  const fr = o.lang === "fr";
+  const subject = fr ? "Votre histoire s’est endormie" : "Your story has fallen asleep";
+  const ref = storyRef(o.lang, o.story, o.other);
+  return {
+    subject,
+    html: layout({
+      lang: o.lang, title: subject,
+      preheader: fr ? "Personne n’a écrit la suite à temps. La première personne qui la réveille reprend la plume." : "Nobody wrote what comes next in time. The first one to wake it takes the pen.",
+      kicker: fr ? "Endormie" : "Asleep",
+      heading: fr ? "Votre histoire s’est endormie…" : "Your story has fallen asleep…",
+      body: fr
+        ? `Personne n’a écrit la suite de ${ref} à temps. Pas de panique, rien n’est perdu&nbsp;! La première personne qui la réveille reprend la plume.`
+        : `Nobody wrote what comes next in ${ref} in time. Don’t worry, nothing is lost! The first one to wake it takes the pen.`,
+      cta: { label: fr ? "Réveiller l’histoire" : "Wake the story", url: o.url },
+      manage: o.manage,
+    }),
+  };
+}
+
+// 10 — the other author woke the story up and took the pen. o.story: own title, empty when it has none.
+export function wokenMail(o: { lang: Lang; from: string; story: string; url: string; manage: Layout["manage"] }): Mail {
+  const fr = o.lang === "fr";
+  const subject = fr ? `${o.from} a réveillé votre histoire !` : `${o.from} woke your story up!`;
+  const ref = storyRef(o.lang, o.story);
+  return {
+    subject,
+    html: layout({
+      lang: o.lang, title: subject,
+      preheader: fr ? `${o.from} a repris la plume. Vous recevrez un e-mail dès que ce sera à vous !` : `${o.from} picked the pen back up. You’ll get an e-mail as soon as it’s your turn!`,
+      kicker: fr ? "Réveillée" : "Awake again",
+      heading: subject,
+      body: fr
+        ? `${esc(o.from)} a repris la plume de ${ref}. Vous recevrez un e-mail dès que ce sera à vous&nbsp;!`
+        : `${esc(o.from)} picked the pen back up in ${ref}. You’ll get an e-mail as soon as it’s your turn!`,
+      cta: { label: fr ? "Voir l’histoire" : "See the story", url: o.url },
+      manage: o.manage,
+    }),
+  };
+}
+
 // Supabase account e-mails (pasted in Supabase → Authentication → Emails). {{ .ConfirmationURL }} is filled by Supabase.
 export function authTemplate(kind: "reset" | "confirm" | "email_change" | "magic", lang: Lang): Mail {
   const fr = lang === "fr";
