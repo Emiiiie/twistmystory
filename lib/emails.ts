@@ -167,18 +167,19 @@ export function lastCallMail(o: { lang: Lang; story: string; until: number; url:
 // 08 — the story is finished
 export function endedMail(o: { lang: Lang; other: string; story: string; url: string; manage: Layout["manage"] }): Mail {
   const fr = o.lang === "fr";
-  const subject = fr ? "Votre histoire est terminée" : "Your story is finished";
+  const subject = fr ? "Histoire terminée !" : "Story complete!";
+  const text = fr
+    ? "Félicitations ! Vous pouvez désormais retrouver votre histoire dans votre bibliothèque et la relire autant de fois que vous voulez !"
+    : "Congratulations! You can now find your story in your library and read it again as many times as you like!";
   return {
     subject,
     html: layout({
       lang: o.lang, title: subject,
-      preheader: fr ? `${o.other} et vous avez écrit le mot « fin ». Relisez-la d’une traite.` : `You and ${o.other} wrote “the end”. Read it all in one go.`,
+      preheader: text,
       kicker: fr ? "Fin" : "The end",
-      heading: fr ? "Votre histoire est terminée." : "Your story is finished.",
+      heading: fr ? "Histoire terminée !" : "Story complete!",
       story: o.story,
-      body: esc(fr
-        ? `${o.other} et vous avez écrit le dernier mot. Relisez-la d’une traite, gardez-la dans votre bibliothèque, et partagez-la avec qui vous voulez.`
-        : `You and ${o.other} wrote the last word. Read it in one go, keep it in your library, and share it with anyone you like.`),
+      body: esc(text),
       cta: { label: fr ? "Lire l’histoire complète" : "Read the whole story", url: o.url },
       why: whyNote(fr), manage: o.manage,
     }),
