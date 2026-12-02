@@ -79,7 +79,7 @@ const realTitle = (row: StoryRow): string => {
   const d = row.data || {}, t = String(d.title || "").trim(), m = t.match(/^(?:avec|with)\s+(.+)$/i);
   if (!m) return t;
   const names = [d.owner && d.owner.name, d.partner && d.partner.name].filter(Boolean).map((n: string) => String(n).trim().toLowerCase());
-  return !/\s/.test(m[1].trim()) || names.includes(m[1].trim().toLowerCase()) ? "" : t;
+  return names.includes(m[1].trim().toLowerCase()) ? "" : t;
 };
 
 const titleFor = (row: StoryRow, other: string, lang: Lang) =>

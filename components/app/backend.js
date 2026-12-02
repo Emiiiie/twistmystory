@@ -40,7 +40,7 @@ export function isAutoTitle(title, doc) {
   const t = String(title || "").trim(), m = t.match(/^(?:avec|with)\s+(.+)$/i);
   if (!m) return false;
   const names = [doc && doc.owner && doc.owner.name, doc && doc.partner && doc.partner.name].filter(Boolean).map((n) => String(n).trim().toLowerCase());
-  return !/\s/.test(m[1].trim()) || names.includes(m[1].trim().toLowerCase());
+  return names.includes(m[1].trim().toLowerCase());
 }
 
 export function toView(row, uid) {
