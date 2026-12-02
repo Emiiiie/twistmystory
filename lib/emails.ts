@@ -169,8 +169,8 @@ export function endedMail(o: { lang: Lang; other: string; story: string; url: st
   const fr = o.lang === "fr";
   const subject = fr ? "Histoire terminée !" : "Story complete!";
   const text = fr
-    ? "Félicitations ! Vous pouvez désormais retrouver votre histoire dans votre bibliothèque et la relire autant de fois que vous voulez !"
-    : "Congratulations! You can now find your story in your library and read it again as many times as you like!";
+    ? "Félicitations ! Vous pouvez dès maintenant la retrouver dans votre bibliothèque et la partager à des amis si vous le souhaitez !"
+    : "Congratulations! You can now find it in your library and share it with friends if you like!";
   return {
     subject,
     html: layout({
