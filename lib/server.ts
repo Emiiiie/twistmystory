@@ -148,7 +148,7 @@ export async function sendReminders(base: string) {
     await once(row.id, kind, String(d.deadline), async () => {
       const ok = await send(to.email, kind === "reminder"
         ? reminderMail({ lang: to.lang, from: other, story, deadline: d.deadline, url, manage })
-        : lastCallMail({ lang: to.lang, story, until: d.deadline + 24 * HOUR, url, manage }));
+        : lastCallMail({ lang: to.lang, from: other, story, until: d.deadline + 24 * HOUR, url, manage }));
       if (ok) sent++;
       return ok;
     });
