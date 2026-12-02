@@ -1438,7 +1438,7 @@ class Component extends DCLogic {
     clearInterval(this.pullT);
     this.pullT = setInterval(() => { if (this.sync) { this.sync.pull(); this.pullDrafts(); } }, 15000);
     if (!this._onFocus) { this._onFocus = () => { if (this.sync) { this.sync.pull(); this.pullDrafts(); } }; window.addEventListener('focus', this._onFocus); }
-    if (!this._onHide) { this._onHide = () => { if (document.visibilityState === 'hidden') this.flushDrafts(); }; document.addEventListener('visibilitychange', this._onHide); }
+    if (!this._onHide) { this._onHide = () => { if (document.visibilityState === 'hidden') this.flushDrafts(); else if (this.sync) { this.sync.pull(); this.pullDrafts(); } }; document.addEventListener('visibilitychange', this._onHide); }
   }
 
   // Changes saved by the co-author (or on another device) arrive here.
