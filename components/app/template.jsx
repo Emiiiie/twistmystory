@@ -618,7 +618,7 @@ export default function render(v) {
                   {v.wLoginErr ? (
                     <>
                       <p style={sx("margin:0;font-size:14px;color:#9a3b2f")}>
-                        {v.W.pwMinErr}
+                        {v.wLoginErrText}
                       </p>
                     </>
                   ) : null}
