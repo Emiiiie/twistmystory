@@ -86,7 +86,9 @@ export function inviteMail(o: { lang: Lang; from: string; story: string; quote?:
     subject,
     html: layout({
       lang: o.lang, title: subject,
-      preheader: fr ? `${o.from} a commencé une histoire et vous passe la plume.` : `${o.from} started a story and is handing you the pen.`,
+      preheader: o.quote
+        ? (fr ? `${o.from} a commencé une histoire et vous passe la plume.` : `${o.from} started a story and is handing you the pen.`)
+        : (fr ? `Ce sera à ${o.from} de commencer à écrire, acceptez-vous l’invitation ?` : `${o.from} will write the beginning. Will you accept the invitation?`),
       kicker: "Invitation",
       heading: o.quote
         ? (fr ? `${o.from} vous invite à écrire une histoire à deux.` : `${o.from} invites you to write a story together.`)
@@ -94,7 +96,7 @@ export function inviteMail(o: { lang: Lang; from: string; story: string; quote?:
       story: o.story, quote: o.quote,
       body: o.quote
         ? esc(fr ? `${o.from} a écrit le début d’une histoire et vous confie la suite. Vous écrirez chacun à votre tour, un passage après l’autre. Qui sait où cela vous mènera ?` : `${o.from} wrote the beginning of a story and is handing you what comes next. You’ll take turns, one passage after the other. Who knows where it will take you?`)
-        : esc(fr ? `C’est à ${o.from} de commencer à écrire, acceptez-vous l’invitation ?` : `${o.from} will write the beginning. Will you accept the invitation?`),
+        : esc(fr ? `Ce sera à ${o.from} de commencer à écrire, acceptez-vous l’invitation ?` : `${o.from} will write the beginning. Will you accept the invitation?`),
       cta: { label: o.quote ? (fr ? "Lire le début et écrire la suite" : "Read the beginning and write on") : (fr ? `Répondre à ${o.from}` : `Reply to ${o.from}`), url: o.url },
       why: fr ? `Vous recevez cet e-mail parce que ${o.from} vous propose d’écrire une histoire sur Twist My Story.` : `You’re getting this e-mail because ${o.from} invited you to write on Twist My Story.`,
     }),
