@@ -3,6 +3,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { dueFor } from "./schedule";
 import { excerpt, welcomeMail, acceptedMail, asleepMail, wokenMail, inviteMail, turnMail, reminderMail, lateMail, chooseMail, grantedMail, claimedMail, endedMail, type Lang, type Mail } from "./emails";
 
 const FROM = "Twist My Story <hello@twistmystory.com>";
@@ -171,66 +172,39 @@ export async function sendReminders(base: string) {
   if (error || !rows) return { checked: 0 };
   const now = Date.now();
   let sent = 0;
+  const count = (ok: boolean) => { if (ok) sent++; return ok; };
   for (const row of rows as StoryRow[]) {
-    const d = row.data || {};
-    if (await notifyAsleep(row, now, base)) continue;
-    if (d.status !== "active" || d.leftBy || (d.partner && (d.partner.invited || d.partner.declined)) || !d.deadline) continue;
+    const d = row.data || {}, due = dueFor(d, now);
+    if (!due) continue;
+    if (due.kind === "asleep") { await notifyAsleep(row, due.key, base); continue; }
     const toId = holderId(row);
     if (!toId) continue;
     const url = `${base}/j/${row.id}`, story = realTitle(row);
-
-    // Reminder to the author who holds the pen (unless they turned reminders off): 2 days before the deadline,
-    // 1 day before for 3-day turns. None after extra time was given: that e-mail already says the new deadline.
-    const days = (Number(d.period) || 7) <= 3 ? 1 : 2;
-    const period = (Number(d.period) || 7) * DAY;
-    const extended = !!d.timeGivenAt && d.deadline - d.timeGivenAt <= Math.max(DAY, Math.floor(period / 2 / DAY) * DAY) + 60 * 1000;
-    if (now >= d.deadline - days * DAY && now < d.deadline) {
-      if (extended) continue;
-      const to = await person(toId);
-      if (!to || to.noReminders) continue;
-      const from = await person(otherId(row, toId));
-      await once(row.id, "reminder", String(d.deadline), async () => {
-        const ok = await send(to.email, reminderMail({ lang: to.lang, from: (from && from.first) || "", story, deadline: d.deadline, days, url, manage: manageFor(base, to.id) }));
-        if (ok) sent++;
-        return ok;
-      });
+    const [holder, other] = await Promise.all([person(toId), person(otherId(row, toId))]);
+    if (!holder || !other) continue;
+    if (due.kind === "reminder") {
+      if (holder.noReminders) continue;
+      await once(row.id, "reminder", due.key, async () => count(await send(holder.email, reminderMail({
+        lang: holder.lang, from: other.first, story, deadline: d.deadline, days: due.days, url, manage: manageFor(base, holder.id),
+      }))));
       continue;
     }
-
-    // Deadline passed (before the story falls asleep): the late author is told, the other one chooses.
-    if (now >= d.deadline && now < d.deadline + (Number(d.period) || 7) * DAY) {
-      const [late, other] = await Promise.all([person(toId), person(otherId(row, toId))]);
-      if (!late || !other) continue;
-      await once(row.id, "late", String(d.deadline), async () => {
-        const ok = await send(late.email, lateMail({ lang: late.lang, from: other.first, story, url, manage: manageFor(base, late.id) }));
-        if (ok) sent++;
-        return ok;
-      });
-      await once(row.id, "choose", String(d.deadline), async () => {
-        const ok = await send(other.email, chooseMail({ lang: other.lang, from: late.first, story, url, manage: manageFor(base, other.id) }));
-        if (ok) sent++;
-        return ok;
-      });
-    }
+    // Deadline passed: the late author is told, the other one chooses.
+    await once(row.id, "late", due.key, async () => count(await send(holder.email, lateMail({ lang: holder.lang, from: other.first, story, url, manage: manageFor(base, holder.id) }))));
+    await once(row.id, "choose", due.key, async () => count(await send(other.email, chooseMail({ lang: other.lang, from: holder.first, story, url, manage: manageFor(base, other.id) }))));
   }
   return { checked: rows.length, sent };
 }
 
-// Nobody wrote in time (deadline + one more turn, as on the site), or the story was put to sleep:
-// tells both authors once that the first one to wake it takes the pen. Returns true if the story is asleep.
-async function notifyAsleep(row: StoryRow, now: number, base: string): Promise<boolean> {
-  const d = row.data || {};
-  if (!d.deadline || d.leftBy || (d.partner && (d.partner.invited || d.partner.declined))) return false;
-  const timedOut = d.status === "active" && now >= d.deadline + (Number(d.period) || 7) * DAY;
-  if (!timedOut && d.status !== "asleep") return false;
+// The story fell asleep: tells both authors once that the first one to wake it takes the pen.
+async function notifyAsleep(row: StoryRow, key: string, base: string) {
   const [a, b] = await Promise.all([person(row.owner_id), person(row.coauthor_id)]);
   for (const [to, other] of [[a, b], [b, a]] as const) {
     if (!to) continue;
-    await once(row.id, "asleep", `${d.deadline}:${to.id}`, () => send(to.email, asleepMail({
+    await once(row.id, "asleep", `${key}:${to.id}`, () => send(to.email, asleepMail({
       lang: to.lang, other: (other && other.first) || "", story: realTitle(row), url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
     })));
   }
-  return true;
 }
 
 // Right after sign-up: the welcome e-mail, once per account (logged under "user:<id>" in the e-mail log).
