@@ -41,7 +41,7 @@ type Layout = {
   quote?: string; // excerpt with a purple bar
   body: string; // HTML allowed (already escaped)
   cta?: { label: string; url: string };
-  why: string; // "You're getting this e-mail because…"
+  why?: string; // "You're getting this e-mail because…" (only the Supabase account e-mails have one)
   manage?: { url: string; stopUrl: string }; // notification links
 };
 
@@ -67,7 +67,7 @@ ${px("28px 48px 0", "font-size:18px;line-height:28px;mso-line-height-rule:exactl
 ${o.cta ? `<tr><td class="px" style="padding:28px 48px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#5d5294" style="background:#5d5294;border-radius:999px;mso-padding-alt:14px 30px;"><a href="${esc(o.cta.url)}" style="display:block;padding:14px 30px;font-family:${FONT};font-size:18px;line-height:22px;color:#fffdf8;text-decoration:none;border-radius:999px;">${esc(o.cta.label)} &rarr;</a></td></tr></table></td></tr>` : ""}
 <tr><td style="padding:44px 0 0;font-size:0;line-height:0;">&nbsp;</td></tr>
 </table></td></tr>
-${px("24px 48px 0", "font-size:13px;line-height:20px;color:#6d6860;", esc(o.why) + (o.manage ? `<br><a href="${esc(o.manage.url)}" style="color:#5d5294;text-decoration:underline;">${M.manage}</a> &middot; <a href="${esc(o.manage.stopUrl)}" style="color:#5d5294;text-decoration:underline;">${M.stop}</a>` : ""))}
+${px("24px 48px 0", "font-size:13px;line-height:20px;color:#6d6860;", [o.why ? esc(o.why) : "", o.manage ? `<a href="${esc(o.manage.url)}" style="color:#5d5294;text-decoration:underline;">${M.manage}</a> &middot; <a href="${esc(o.manage.stopUrl)}" style="color:#5d5294;text-decoration:underline;">${M.stop}</a>` : ""].filter(Boolean).join("<br>"))}
 ${px("8px 48px 0", "font-size:13px;line-height:20px;color:#8a857c;", "Twist My Story")}
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
@@ -88,7 +88,7 @@ export function inviteMail(o: { lang: Lang; from: string; story: string; quote?:
       lang: o.lang, title: subject,
       preheader: o.quote
         ? (fr ? `${o.from} a commencé une histoire et vous passe la plume.` : `${o.from} started a story and is handing you the pen.`)
-        : (fr ? `Ce sera à ${o.from} de commencer à écrire. Acceptez-vous l’invitation ?` : `${o.from} will write the beginning. Will you accept the invitation?`),
+        : (fr ? `Ce sera à ${o.from} de commencer à écrire. Acceptez-vous l’invitation\u00a0?` : `${o.from} will write the beginning. Will you accept the invitation?`),
       kicker: "Invitation",
       heading: o.quote
         ? (fr ? `${o.from} vous invite à écrire une histoire à deux.` : `${o.from} invites you to write a story together.`)
@@ -96,14 +96,11 @@ export function inviteMail(o: { lang: Lang; from: string; story: string; quote?:
       story: o.story, quote: o.quote,
       body: o.quote
         ? esc(fr ? `${o.from} a écrit le début d’une histoire et vous confie la suite. Vous écrirez chacun à votre tour, un passage après l’autre. Qui sait où cela vous mènera ?` : `${o.from} wrote the beginning of a story and is handing you what comes next. You’ll take turns, one passage after the other. Who knows where it will take you?`)
-        : esc(fr ? `Ce sera à ${o.from} de commencer à écrire. Acceptez-vous l’invitation ?` : `${o.from} will write the beginning. Will you accept the invitation?`),
+        : esc(fr ? `Ce sera à ${o.from} de commencer à écrire. Acceptez-vous l’invitation\u00a0?` : `${o.from} will write the beginning. Will you accept the invitation?`),
       cta: { label: o.quote ? (fr ? "Lire le début et écrire la suite" : "Read the beginning and write on") : (fr ? `Répondre à ${o.from}` : `Reply to ${o.from}`), url: o.url },
-      why: fr ? `Vous recevez cet e-mail parce que ${o.from} vous propose d’écrire une histoire sur Twist My Story.` : `You’re getting this e-mail because ${o.from} invited you to write on Twist My Story.`,
     }),
   };
 }
-
-const whyNote = (fr: boolean) => fr ? "Vous recevez ce petit mot parce qu’une histoire s’écrit à deux avec vous sur Twist My Story." : "You’re getting this note because a story is being written with you on Twist My Story.";
 
 // 05 — the co-author committed their turn
 export function turnMail(o: { lang: Lang; from: string; story: string; quote: string; deadline: number; url: string; manage: Layout["manage"] }): Mail {
@@ -121,7 +118,7 @@ export function turnMail(o: { lang: Lang; from: string; story: string; quote: st
         ? `À vous de jouer&nbsp;! Vous avez jusqu’au ${b(when(o.deadline, "fr"))}.`
         : `Your turn! You have until ${b(when(o.deadline, "en"))}.`,
       cta: { label: fr ? "Écrire la suite" : "Write what comes next", url: o.url },
-      why: whyNote(fr), manage: o.manage,
+      manage: o.manage,
     }),
   };
 }
@@ -142,7 +139,7 @@ export function reminderMail(o: { lang: Lang; from: string; story: string; deadl
         ? `Il vous reste 2 jours pour écrire la suite de l’histoire. Attention, votre tour se termine ${b(when(o.deadline, "fr"))}&nbsp;!`
         : `You have 2 days left to write what comes next. Heads up, your turn ends ${b(when(o.deadline, "en"))}!`,
       cta: { label: fr ? "Reprendre l’histoire" : "Back to the story", url: o.url },
-      why: whyNote(fr), manage: o.manage,
+      manage: o.manage,
     }),
   };
 }
@@ -163,7 +160,7 @@ export function lastCallMail(o: { lang: Lang; story: string; until: number; url:
         ? `Vous avez exceptionnellement 24&nbsp;heures supplémentaires, ne tardez pas&nbsp;! Vous avez jusqu’au ${b(when(o.until, "fr"))}.`
         : `You have 24 extra hours, just this once, so don’t wait! You have until ${b(when(o.until, "en"))}.`,
       cta: { label: fr ? "Écrire la suite" : "Write what comes next", url: o.url },
-      why: whyNote(fr), manage: o.manage,
+      manage: o.manage,
     }),
   };
 }
@@ -185,7 +182,7 @@ export function endedMail(o: { lang: Lang; other: string; story: string; url: st
       story: o.story,
       body: esc(text),
       cta: { label: fr ? "Lire l’histoire complète" : "Read the whole story", url: o.url },
-      why: whyNote(fr), manage: o.manage,
+      manage: o.manage,
     }),
   };
 }
