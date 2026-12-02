@@ -130,13 +130,13 @@ export function reminderMail(o: { lang: Lang; from: string; story: string; deadl
     subject,
     html: layout({
       lang: o.lang, title: subject,
-      preheader: fr ? `${o.from} a hâte de lire votre suite. Votre tour se termine ${when(o.deadline, "fr")}.` : `${o.from} can’t wait to read your part. Your turn ends ${when(o.deadline, "en")}.`,
+      preheader: fr ? `Plus que 2 jours pour valider votre suite, votre tour se termine ${when(o.deadline, "fr")}\u00a0!` : `Only 2 days left to commit your part: your turn ends ${when(o.deadline, "en")}!`,
       kicker: fr ? "Plus que 2 jours" : "2 days left",
-      heading: fr ? `${o.from} attend la suite.` : `${o.from} is waiting for what comes next.`,
+      heading: fr ? "Délai bientôt écoulé !" : "Time is almost up!",
       story: o.story,
       body: fr
-        ? `La suite de l’histoire n’attend plus que vous. Attention, votre tour se termine ${b(when(o.deadline, "fr"))}&nbsp;!`
-        : `The story is only waiting for you. Heads up, your turn ends ${b(when(o.deadline, "en"))}!`,
+        ? `Il vous reste 2 jours pour écrire la suite de l’histoire. Attention, votre tour se termine ${b(when(o.deadline, "fr"))}&nbsp;!`
+        : `You have 2 days left to write what comes next. Heads up, your turn ends ${b(when(o.deadline, "en"))}!`,
       cta: { label: fr ? "Reprendre l’histoire" : "Back to the story", url: o.url },
       why: whyNote(fr), manage: o.manage,
     }),
