@@ -117,7 +117,7 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
   if (callerId === row.coauthor_id && !d.partner?.declined && d.status === "active" && !chapters.some((c: any) => c && c.author === "partner")) {
     const [to, from] = await Promise.all([person(row.owner_id), person(row.coauthor_id)]);
     if (to && from) await once(row.id, "accepted", row.coauthor_id, () => send(to.email, acceptedMail({
-      lang: to.lang, from: from.first, story: realTitle(row), ownerTurn: d.turn === "me", url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+      lang: to.lang, from: from.first, story: realTitle(row), ownerTurn: d.turn === "me", deadline: d.deadline, url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
     })));
   }
 

@@ -143,7 +143,7 @@ export function inviteMail(o: { lang: Lang; from: string; story: string; quote?:
 
 // 04b — the co-author accepted the invitation (sent to the person who invited). ownerTurn: the inviter writes the beginning.
 // o.story is the story's own title, empty when it has none.
-export function acceptedMail(o: { lang: Lang; from: string; story: string; ownerTurn: boolean; url: string; manage: Layout["manage"] }): Mail {
+export function acceptedMail(o: { lang: Lang; from: string; story: string; ownerTurn: boolean; deadline: number; url: string; manage: Layout["manage"] }): Mail {
   const fr = o.lang === "fr";
   const subject = fr ? `${o.from} a accepté votre invitation !` : `${o.from} accepted your invitation!`;
   const ref = storyRef(o.lang, o.story);
@@ -152,12 +152,12 @@ export function acceptedMail(o: { lang: Lang; from: string; story: string; owner
     html: layout({
       lang: o.lang, title: subject,
       preheader: o.ownerTurn
-        ? (fr ? `${o.from} vous attend : à vous d’écrire le début !` : `${o.from} is waiting: it’s your turn to write the beginning!`)
+        ? (fr ? `C’est à vous d’écrire le début. Ne tardez pas, le décompte est lancé ! Vous avez jusqu’au ${when(o.deadline, "fr")}.` : `It’s your turn to write the beginning. Don’t wait, the clock is running! You have until ${when(o.deadline, "en")}.`)
         : (fr ? `C’est maintenant à ${o.from} d’écrire la suite. Vous recevrez un e-mail dès que ce sera à vous !` : `It’s now ${o.from}’s turn to write what comes next. You’ll get an e-mail as soon as it’s your turn!`),
       kicker: fr ? "Invitation acceptée" : "Invitation accepted",
       heading: subject,
       body: o.ownerTurn
-        ? (fr ? `${esc(o.from)} vous attend&nbsp;: à vous d’écrire le début de ${ref}&nbsp;!` : `${esc(o.from)} is waiting: it’s your turn to write the beginning of ${ref}!`)
+        ? (fr ? `C’est à vous d’écrire le début de ${ref}. Ne tardez pas, le décompte est lancé&nbsp;! Vous avez jusqu’au ${b(when(o.deadline, "fr"))} pour valider votre texte.` : `It’s your turn to write the beginning of ${ref}. Don’t wait, the clock is running! You have until ${b(when(o.deadline, "en"))} to commit your text.`)
         : (fr ? `C’est maintenant à ${esc(o.from)} d’écrire la suite de ${ref}. Vous recevrez un e-mail dès que ce sera à vous&nbsp;!` : `It’s now ${esc(o.from)}’s turn to write what comes next in ${ref}. You’ll get an e-mail as soon as it’s your turn!`),
       cta: { label: o.ownerTurn ? (fr ? "Écrire le début" : "Write the beginning") : (fr ? "Voir l’histoire" : "See the story"), url: o.url },
       manage: o.manage,
