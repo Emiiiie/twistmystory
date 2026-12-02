@@ -45,13 +45,13 @@ type Layout = {
   manage?: { url: string; stopUrl: string }; // notification links
 };
 
-// The story card ("your turn" e-mail): a white box with a purple bar on the left, the story title, who it is written with and an excerpt.
+// The story block ("your turn" e-mail): a thin purple bar on the left, the story title, who it is written with and an excerpt.
 function storyCard(lang: Lang, c: NonNullable<Layout["story"]>): string {
   const withLine = c.with && c.title.toLowerCase() !== ((lang === "fr" ? "avec " : "with ") + c.with).toLowerCase()
     ? `<tr><td style="padding:2px 0 0;font-family:${FONT};font-size:15px;line-height:22px;color:#6d6860;">${lang === "fr" ? "avec" : "with"} ${esc(c.with)}</td></tr>` : "";
   const quote = c.quote
     ? `<tr><td style="padding:14px 0 0;font-family:${FONT};font-size:18px;line-height:29px;mso-line-height-rule:exactly;font-style:italic;color:#3a3632;">${esc(c.quote)}</td></tr>` : "";
-  return `<tr><td class="px" style="padding:28px 48px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#ffffff" style="background:#ffffff;border:1px solid #e3ddd0;border-left:4px solid #5d5294;border-radius:8px;padding:22px 26px;box-shadow:0 2px 10px rgba(43,36,28,0.06);">
+  return `<tr><td class="px" style="padding:28px 48px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="2" bgcolor="#5d5294" style="background:#5d5294;width:2px;font-size:0;line-height:0;">&nbsp;</td><td style="padding:2px 0 2px 20px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr><td style="font-family:${FONT};font-size:22px;line-height:28px;mso-line-height-rule:exactly;font-style:italic;color:#141311;">${esc(c.title)}</td></tr>
 ${withLine}${quote}
