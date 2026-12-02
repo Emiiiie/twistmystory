@@ -51,7 +51,7 @@ function storyCard(lang: Lang, c: NonNullable<Layout["story"]>): string {
   const withPart = c.with && c.title.toLowerCase() !== ((lang === "fr" ? "avec " : "with ") + c.with).toLowerCase()
     ? ` &middot; ${lang === "fr" ? "avec" : "with"} ${esc(c.with)}` : "";
   const quote = c.quote
-    ? `<tr><td style="padding:10px 0 0;font-family:${FONT};font-size:18px;line-height:29px;mso-line-height-rule:exactly;color:#141311;">${esc(c.quote)}</td></tr>` : "";
+    ? `<tr><td style="padding:10px 0 0;font-family:${FONT};font-size:18px;line-height:29px;mso-line-height-rule:exactly;font-style:italic;color:#141311;">${esc(c.quote)}</td></tr>` : "";
   return `<tr><td class="px" style="padding:28px 48px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="2" bgcolor="#5d5294" style="background:#5d5294;width:2px;font-size:0;line-height:0;">&nbsp;</td><td style="padding:2px 0 2px 20px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr><td style="font-family:${FONT};font-size:16px;line-height:22px;mso-line-height-rule:exactly;color:#6d6860;"><i>${esc(c.title)}</i>${withPart}</td></tr>
