@@ -3,7 +3,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { excerpt, welcomeMail, acceptedMail, asleepMail, wokenMail, inviteMail, turnMail, reminderMail, lastCallMail, endedMail, type Lang, type Mail } from "./emails";
+import { excerpt, welcomeMail, acceptedMail, asleepMail, wokenMail, inviteMail, turnMail, reminderMail, lateMail, chooseMail, grantedMail, claimedMail, endedMail, type Lang, type Mail } from "./emails";
 
 const FROM = "Twist My Story <hello@twistmystory.com>";
 const DAY = 864e5, HOUR = 36e5;
@@ -121,6 +121,20 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
     })));
   }
 
+  // After the deadline, the other author took the pen or gave more time (in the last 30 minutes): tell the late author, once.
+  if (d.status === "active" && d.penTakenAt && now - d.penTakenAt < 30 * 60 * 1000) {
+    const [to, from] = await Promise.all([person(otherId(row, callerId)), person(callerId)]);
+    if (to && from) await once(row.id, "claimed", String(d.penTakenAt), () => send(to.email, claimedMail({
+      lang: to.lang, from: from.first, story: realTitle(row), url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+    })));
+  }
+  if (d.status === "active" && d.timeGivenAt && now - d.timeGivenAt < 30 * 60 * 1000) {
+    const [to, from] = await Promise.all([person(otherId(row, callerId)), person(callerId)]);
+    if (to && from) await once(row.id, "granted", String(d.timeGivenAt), () => send(to.email, grantedMail({
+      lang: to.lang, from: from.first, story: realTitle(row), deadline: d.deadline, url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+    })));
+  }
+
   // Someone woke the story up (in the last 30 minutes): tell the other author, once.
   if (d.wokeAt && d.status === "active" && now - d.wokeAt < 30 * 60 * 1000) {
     const [to, from] = await Promise.all([person(otherId(row, callerId)), person(callerId)]);
@@ -151,7 +165,7 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
   }
 }
 
-// Every hour: 2-day reminder before the deadline, then the "last call" when the turn runs out (24 h grace).
+// Every hour: 2-day reminder before the deadline; when it passes, "time's up" to the late author and "your call" to the other; then "asleep".
 export async function sendReminders(base: string) {
   const { data: rows, error } = await db().from("stories").select("id,owner_id,coauthor_id,data").not("coauthor_id", "is", null);
   if (error || !rows) return { checked: 0 };
@@ -163,31 +177,46 @@ export async function sendReminders(base: string) {
     if (d.status !== "active" || d.leftBy || (d.partner && (d.partner.invited || d.partner.declined)) || !d.deadline) continue;
     const toId = holderId(row);
     if (!toId) continue;
-    const kind = now >= d.deadline - 2 * DAY && now < d.deadline && d.period > 2 ? "reminder"
-      : now >= d.deadline && now < d.deadline + 24 * HOUR ? "lastcall" : null;
-    if (!kind) continue;
-    const to = await person(toId);
-    if (!to || to.noReminders) continue;
-    const from = await person(otherId(row, toId));
-    const other = (from && from.first) || "";
-    const url = `${base}/j/${row.id}`, story = realTitle(row), manage = manageFor(base, to.id);
-    await once(row.id, kind, String(d.deadline), async () => {
-      const ok = await send(to.email, kind === "reminder"
-        ? reminderMail({ lang: to.lang, from: other, story, deadline: d.deadline, url, manage })
-        : lastCallMail({ lang: to.lang, from: other, story, until: d.deadline + 24 * HOUR, url, manage }));
-      if (ok) sent++;
-      return ok;
-    });
+    const url = `${base}/j/${row.id}`, story = realTitle(row);
+
+    // 2 days before the deadline: reminder to the author who holds the pen (unless they turned reminders off).
+    if (now >= d.deadline - 2 * DAY && now < d.deadline && d.period > 2) {
+      const to = await person(toId);
+      if (!to || to.noReminders) continue;
+      const from = await person(otherId(row, toId));
+      await once(row.id, "reminder", String(d.deadline), async () => {
+        const ok = await send(to.email, reminderMail({ lang: to.lang, from: (from && from.first) || "", story, deadline: d.deadline, url, manage: manageFor(base, to.id) }));
+        if (ok) sent++;
+        return ok;
+      });
+      continue;
+    }
+
+    // Deadline passed (before the story falls asleep): the late author is told, the other one chooses.
+    if (now >= d.deadline && now < d.deadline + (Number(d.period) || 7) * DAY) {
+      const [late, other] = await Promise.all([person(toId), person(otherId(row, toId))]);
+      if (!late || !other) continue;
+      await once(row.id, "late", String(d.deadline), async () => {
+        const ok = await send(late.email, lateMail({ lang: late.lang, from: other.first, story, url, manage: manageFor(base, late.id) }));
+        if (ok) sent++;
+        return ok;
+      });
+      await once(row.id, "choose", String(d.deadline), async () => {
+        const ok = await send(other.email, chooseMail({ lang: other.lang, from: late.first, story, url, manage: manageFor(base, other.id) }));
+        if (ok) sent++;
+        return ok;
+      });
+    }
   }
   return { checked: rows.length, sent };
 }
 
-// Nobody wrote in time (deadline + 24 h + one more turn, as on the site), or the story was put to sleep:
+// Nobody wrote in time (deadline + one more turn, as on the site), or the story was put to sleep:
 // tells both authors once that the first one to wake it takes the pen. Returns true if the story is asleep.
 async function notifyAsleep(row: StoryRow, now: number, base: string): Promise<boolean> {
   const d = row.data || {};
   if (!d.deadline || d.leftBy || (d.partner && (d.partner.invited || d.partner.declined))) return false;
-  const timedOut = d.status === "active" && now >= d.deadline + DAY + (Number(d.period) || 7) * DAY;
+  const timedOut = d.status === "active" && now >= d.deadline + (Number(d.period) || 7) * DAY;
   if (!timedOut && d.status !== "asleep") return false;
   const [a, b] = await Promise.all([person(row.owner_id), person(row.coauthor_id)]);
   for (const [to, other] of [[a, b], [b, a]] as const) {

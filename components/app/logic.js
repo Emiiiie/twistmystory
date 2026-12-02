@@ -55,7 +55,7 @@ const STR = {
     graceTheirsLine: (n, dur) => 'This extra time is granted once per person. In ' + dur + ', if ' + cap(n) + ' has still not written, you may either take the pen and write the next chapter yourself, or grant more time. Either way the ball comes back to you.',
     graceTheirsNote: n => cap(n) + '\u2019s turn ran out. A 24-hour bonus has been granted.',
     graceExpired: 'Turn ran out',
-    graceTag: 'Last call', openTag: 'Last call', openDirectTag: 'Pen passed on', claimTag: 'Yours now', claimCta: 'Take the pen or give extra time \u2192', claimAgainCta: 'Take the pen \u2192', claimAgainTitle: n => cap(n) + '\u2019s turn ran out again.', claimTitle: n => cap(n) + '\u2019s turn ran out.', beforePenPlain: 'before the pen is up for grabs', beforeSleepPlain: n => 'before it sleeps: ' + cap(n) + ' may take the pen at any moment', beforeSleep: t => t + ' before it sleeps', beforePen: t => t + ' before the pen is up for grabs',
+    graceTag: 'Last call', openTag: 'Time\u2019s up', openDirectTag: 'Pen passed on', claimTag: 'Yours now', claimCta: 'Take the pen or give extra time \u2192', claimAgainCta: 'Take the pen \u2192', claimAgainTitle: n => cap(n) + '\u2019s turn ran out again.', claimTitle: n => cap(n) + '\u2019s turn ran out.', beforePenPlain: 'before the pen is up for grabs', beforeSleepPlain: n => 'before it sleeps: ' + cap(n) + ' may take the pen at any moment', beforeSleep: t => t + ' before it sleeps', beforePen: t => t + ' before the pen is up for grabs',
     openKicker: t => 'Turn ran out',
     openOfferTitle: n => cap(n) + '\u2019s turn ran out. The ball is back in your court.',
     openOfferLine: (n, per) => 'You can either take the pen and write what happens next, or give ' + cap(n) + ' some extra time.',
@@ -185,7 +185,7 @@ const STR = {
     graceTheirsLine: (n, dur) => 'Ce d\u00E9lai suppl\u00E9mentaire n\u2019est offert qu\u2019une fois par personne. Dans ' + dur + ', si ' + cap(n) + ' n\u2019a pas \u00E9crit, vous pourrez soit r\u00E9cup\u00E9rer la plume et \u00E9crire la suite de l\u2019histoire, soit lui accorder du temps suppl\u00E9mentaire. Dans tous les cas, la balle revient dans votre camp.',
     graceTheirsNote: n => 'Le d\u00E9lai de ' + cap(n) + ' s\u2019est \u00E9coul\u00E9. Un bonus de 24 h lui a \u00E9t\u00E9 accord\u00E9.',
     graceExpired: 'D\u00E9lai \u00E9coul\u00E9',
-    graceTag: 'Dernier rappel', openTag: 'Dernier rappel', openDirectTag: 'Plume pass\u00E9e', claimTag: '\u00C0 vous', claimCta: 'Prendre la plume ou laisser du temps suppl\u00E9mentaire \u2192', claimAgainCta: 'Prendre la plume \u2192', claimAgainTitle: n => 'Le d\u00E9lai de ' + cap(n) + ' s\u2019est de nouveau \u00E9coul\u00E9.', claimTitle: n => 'Le d\u00E9lai de ' + cap(n) + ' s\u2019est \u00E9coul\u00E9.', beforePenPlain: 'avant que la plume soit \u00E0 prendre', beforeSleepPlain: n => 'avant le sommeil\u00A0: ' + cap(n) + ' peut prendre la plume \u00E0 tout moment', beforeSleep: t => t + ' avant le sommeil', beforePen: t => t + ' avant que la plume soit \u00E0 prendre',
+    graceTag: 'Dernier rappel', openTag: 'D\u00E9lai \u00E9coul\u00E9', openDirectTag: 'Plume pass\u00E9e', claimTag: '\u00C0 vous', claimCta: 'Prendre la plume ou laisser du temps suppl\u00E9mentaire \u2192', claimAgainCta: 'Prendre la plume \u2192', claimAgainTitle: n => 'Le d\u00E9lai de ' + cap(n) + ' s\u2019est de nouveau \u00E9coul\u00E9.', claimTitle: n => 'Le d\u00E9lai de ' + cap(n) + ' s\u2019est \u00E9coul\u00E9.', beforePenPlain: 'avant que la plume soit \u00E0 prendre', beforeSleepPlain: n => 'avant le sommeil\u00A0: ' + cap(n) + ' peut prendre la plume \u00E0 tout moment', beforeSleep: t => t + ' avant le sommeil', beforePen: t => t + ' avant que la plume soit \u00E0 prendre',
     openKicker: t => 'D\u00E9lai \u00E9coul\u00E9',
     openOfferTitle: n => 'Le d\u00E9lai de ' + cap(n) + ' s\u2019est \u00E9coul\u00E9. La balle revient dans votre camp.',
     openOfferLine: (n, per) => 'Vous pouvez soit prendre la plume et \u00E9crire la suite de l\u2019histoire, soit lui accorder du temps suppl\u00E9mentaire.',
@@ -872,24 +872,14 @@ class Component extends DCLogic {
     const now = Date.now(); if (!this.state.stories.some(s => this.silentStranger(s, now))) return;
     this.setState(st => ({ stories: st.stories.map(s => this.silentStranger(s, now) ? { ...s, rematchFrom: s.partner.name, rematchG: s.partner.g, partner: { name: '', pending: true }, deadline: null, matchedNew: false, invitedAt: now } : s) }));
   }
-  spendGrace() {
-    const now = Date.now(); const add = {}; const used = this.state.graceUsed || {};
-    this.state.stories.forEach(s => {
-      if (s.status !== 'active' || now < s.deadline || this.silentStranger(s, now)) return;
-      const k = this.graceKey(s), e = used[k];
-      if (!e || (now - e.at > 180 * DAY)) add[k] = { at: now, deadline: s.deadline };
-    });
-    if (Object.keys(add).length) this.setState(st => ({ graceUsed: { ...st.graceUsed, ...add } }));
-  }
+  spendGrace() {}
+
 
   graceKey(s) { return s.turn === 'me' ? 'me' : 'p:' + String((s.partner && s.partner.name) || '').toLowerCase(); }
 
-  hasGrace(s) {
-    const e = (this.state.graceUsed || {})[this.graceKey(s)];
-    if (!e || s.graceDemo) return true;
-    if (e.deadline === s.deadline) return true;
-    return (this.state.now - e.at) > 180 * DAY;
-  }
+  // No 24-hour grace any more: when the deadline passes, the other author takes the pen or gives more time.
+  hasGrace(s) { return false; }
+
 
   view(s) {
     const { now } = this.state, { meKey, themKey } = this.keys();
@@ -1046,7 +1036,7 @@ class Component extends DCLogic {
     const editTitle = e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dialog: 'title', titleEdit: { id: s.id, text: s.title } }); };
     return { id: s.id, title: v.title, sub, clock, group, series: s.series || '', volume: s.volume || 1, volLabel: L.volume(s.volume || 1), isEndedCard: iLeft || v.eff === 'ended', notEndedCard: !iLeft && v.eff !== 'ended', canEditTitle: !iLeft && v.eff !== 'ended' && !s.endProposal && !this.state.proposals[s.id], canShare: s.chapters.length > 0, showPencil: !(s.chapters.length > 0) && !iLeft && v.eff !== 'ended' && !s.endProposal && !this.state.proposals[s.id], share: e => { e.stopPropagation(); this.setState({ dialog: 'libShare', libShareId: s.id, shareCopied: false }); }, shareKey: e => e.stopPropagation(), left: v.left, isUrgent: v.myTurn && (v.eff === 'grace' || (v.eff === 'open' && v.hasGrace)), isClaim: v.eff === 'open' && !v.myTurn,
       notGrace: (v.eff !== 'grace' && v.eff !== 'open') || (v.eff === 'grace' && !v.myTurn) || (v.eff === 'open' && v.myTurn && !v.hasGrace), withLine: withPart,
-      graceTag: v.eff === 'open' ? (v.hasGrace ? L.openTag : L.openDirectTag) : L.graceTag,
+      graceTag: v.eff === 'open' ? (v.myTurn ? L.openDirectTag : L.openTag) : L.graceTag,
       bigLeft: durLeft(v.eff === 'grace' ? v.graceLeft : v.sleepLeft),
       graceLeftText: v.eff === 'open' ? L.beforeSleep(durLeft(v.sleepLeft)) : L.beforePen(durLeft(v.graceLeft)),
       urgentLine: v.eff === 'grace' ? L.beforePenPlain : L.beforeSleepPlain(tn),
@@ -1815,8 +1805,8 @@ class Component extends DCLogic {
           sqCtaOff: !(sf.later || sf.title.trim()), sqCtaOp: (sf.later || sf.title.trim()) ? 1 : 0.45, sqCtaCur: (sf.later || sf.title.trim()) ? 'pointer' : 'default',
           sqPeriods: PERIODS.map(p => { const sel = sf.period === p.days; return { label: periodLabel(p.days), bd: sel ? 'var(--color-accent)' : 'var(--color-divider)', bg: sel ? 'var(--color-accent-900)' : 'var(--color-surface)', pick: () => this.setState(st => ({ sequelForm: { ...st.sequelForm, period: p.days } })) }; }),
           sqCta: L.sqCta(nm), sqFoot: L.sqFoot(nm), submitSequel: () => (sf.later || sf.title.trim()) && this.createSequel(src, sf.title, sf.period) }; })(),
-      takePen: () => { const { meKey } = this.keys(); this.patch(id, st => ({ turn: meKey, deadline: Date.now() + st.period * DAY, leaves: 0 })); this.toast(L.toastTookPen(story.per)); },
-      leavePen: () => { this.patch(id, st => ({ deadline: Date.now() + Math.max(DAY, Math.floor(st.period / 2) * DAY), leaves: (st.leaves || 0) + 1 })); this.toast(L.toastLeft(story.theirName, story.openDur)); },
+      takePen: () => { const { meKey } = this.keys(); this.patch(id, st => ({ turn: meKey, deadline: Date.now() + st.period * DAY, leaves: 0, penTakenAt: Date.now() })); this.toast(L.toastTookPen(story.per)); },
+      leavePen: () => { this.patch(id, st => ({ deadline: Date.now() + Math.max(DAY, Math.floor(st.period / 2) * DAY), leaves: (st.leaves || 0) + 1, timeGivenAt: Date.now() })); this.toast(L.toastLeft(story.theirName, story.openDur)); },
       sleepNow: () => { this.patch(id, () => ({ status: 'asleep' })); this.setState({ view: { name: 'dash' } }); this.toast(L.toastSlept); },
       openSettings: () => this.setState({ dialog: 'settings' }),
       suggestNote: story.myProposal ? 'Your ending proposal rides along with your next commit \u2014 or is already with ' + story.theirName + '.' : 'Flags your next commit as \u201Cthis could be the end.\u201D ' + cap(story.theirName || 'Your co-author') + ' agrees, or writes on.',

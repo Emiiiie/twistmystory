@@ -198,29 +198,97 @@ export function reminderMail(o: { lang: Lang; from: string; story: string; deadl
       kicker: fr ? "Plus que 2 jours" : "2 days left",
       heading: fr ? "Délai bientôt écoulé !" : "Time is almost up!",
       body: fr
-        ? `Il vous reste 2 jours pour écrire la suite de ${storyRef("fr", o.story, o.from)}. Attention, votre tour se termine ${b(when(o.deadline, "fr"))}&nbsp;!`
-        : `You have 2 days left to write what comes next in ${storyRef("en", o.story, o.from)}. Heads up, your turn ends ${b(when(o.deadline, "en"))}!`,
+        ? `Il vous reste 2 jours pour écrire la suite de ${storyRef("fr", o.story, o.from)}. Attention, votre tour se termine ${b(when(o.deadline, "fr"))}&nbsp;! Passé ce délai, c’est à ${esc(o.from)} de décider&nbsp;: écrire la suite ou vous laisser du temps supplémentaire.`
+        : `You have 2 days left to write what comes next in ${storyRef("en", o.story, o.from)}. Heads up, your turn ends ${b(when(o.deadline, "en"))}! After that, it’s up to ${esc(o.from)}: write what comes next, or give you extra time.`,
       cta: { label: fr ? "Reprendre l’histoire" : "Back to the story", url: o.url },
       manage: o.manage,
     }),
   };
 }
 
-// 07 — the turn is over, 24 h of grace (o.story: same as above)
-export function lastCallMail(o: { lang: Lang; from?: string; story: string; until: number; url: string; manage: Layout["manage"] }): Mail {
+// " de <i>Title</i>" / " in <i>Title</i>", or "" when the story has no title (the sentence then stays short).
+const ofTitle = (lang: Lang, title: string, en = "in") => (title ? ` ${lang === "fr" ? "de" : en} <i>${esc(title)}</i>` : "");
+const ofTitlePlain = (lang: Lang, title: string, en = "in") => (title ? ` ${lang === "fr" ? "de" : en} ${title}` : "");
+// "de Mimi" / "d’Emie" (French elision before a vowel).
+const deName = (n: string) => (/^[aeiouyàâäéèêëîïôöùûü]/i.test(n) ? "d’" : "de ") + n;
+
+// 07a — the deadline passed (sent to the late author). o.from: the other author. o.story: own title, empty when none.
+export function lateMail(o: { lang: Lang; from: string; story: string; url: string; manage: Layout["manage"] }): Mail {
   const fr = o.lang === "fr";
-  const subject = fr ? "Dernier rappel : 24 heures pour garder la plume" : "Last reminder: 24 hours to keep the pen";
+  const subject = fr ? "Votre délai est écoulé" : "Your time is up";
+  const text = (h: (s: string) => string, t: string) => fr
+    ? `Vous n’avez pas validé votre suite${t} à temps. ${h(o.from)} peut maintenant écrire la suite ou vous laisser plus de temps. Vous recevrez un e-mail dès que ${h(o.from)} aura choisi.`
+    : `You didn’t commit your part${t} in time. ${h(o.from)} can now write what comes next or give you more time. You’ll get an e-mail as soon as ${h(o.from)} has chosen.`;
   return {
     subject,
     html: layout({
       lang: o.lang, title: subject,
-      preheader: fr ? "Votre délai est écoulé. L’histoire vous attend encore 24 heures." : "Your time is up. The story will wait 24 more hours.",
-      kicker: fr ? "Dernier rappel" : "Last reminder",
-      heading: fr ? "Votre délai s’est écoulé !" : "Your time is up!",
+      preheader: text((x) => x, ofTitlePlain(o.lang, o.story, "of")),
+      kicker: fr ? "Délai écoulé" : "Time’s up",
+      heading: fr ? "Votre délai s’est écoulé !" : "Your time is up!",
+      body: text(esc, ofTitle(o.lang, o.story, "of")),
+      cta: { label: fr ? "Voir l’histoire" : "See the story", url: o.url },
+      manage: o.manage,
+    }),
+  };
+}
+
+// 07b — the deadline passed (sent to the other author, who now chooses). o.from: the late author.
+export function chooseMail(o: { lang: Lang; from: string; story: string; url: string; manage: Layout["manage"] }): Mail {
+  const fr = o.lang === "fr";
+  const subject = fr ? "À vous de choisir !" : "Your call!";
+  return {
+    subject,
+    html: layout({
+      lang: o.lang, title: subject,
+      preheader: fr ? `Le délai ${deName(o.from)} est écoulé : écrivez la suite à sa place ou laissez-lui plus de temps.` : `${o.from}’s time is up: write what comes next yourself or give them more time.`,
+      kicker: fr ? "À vous de choisir" : "Your call",
+      heading: fr ? `Le délai ${deName(o.from)} s’est écoulé !` : `${o.from}’s time is up!`,
       body: fr
-        ? `Vous avez exceptionnellement 24&nbsp;heures supplémentaires pour écrire la suite de ${storyRef("fr", o.story, o.from)}, ne tardez pas&nbsp;! Vous avez jusqu’au ${b(when(o.until, "fr"))}.`
-        : `You have 24 extra hours to write what comes next in ${storyRef("en", o.story, o.from)}, just this once, so don’t wait! You have until ${b(when(o.until, "en"))}.`,
+        ? `${esc(o.from)} n’a pas validé sa suite${ofTitle("fr", o.story)} à temps. À vous de choisir&nbsp;: écrire la suite de l’histoire, ou lui laisser plus de temps.`
+        : `${esc(o.from)} didn’t commit their part${ofTitle("en", o.story, "of")} in time. It’s your call: write what comes next, or give them more time.`,
+      cta: { label: fr ? "Choisir" : "Choose", url: o.url },
+      manage: o.manage,
+    }),
+  };
+}
+
+// 07c — the other author gave more time (sent to the late author). o.from: the one who gave time.
+export function grantedMail(o: { lang: Lang; from: string; story: string; deadline: number; url: string; manage: Layout["manage"] }): Mail {
+  const fr = o.lang === "fr";
+  const subject = fr ? `${o.from} vous laisse plus de temps !` : `${o.from} is giving you more time!`;
+  return {
+    subject,
+    html: layout({
+      lang: o.lang, title: subject,
+      preheader: fr ? `Vous avez jusqu’au ${when(o.deadline, "fr")} pour écrire la suite.` : `You have until ${when(o.deadline, "en")} to write what comes next.`,
+      kicker: fr ? "Temps accordé" : "More time",
+      heading: subject,
+      body: fr
+        ? `Bonne nouvelle&nbsp;: vous avez jusqu’au ${b(when(o.deadline, "fr"))} pour écrire la suite${ofTitle("fr", o.story)}.`
+        : `Good news: you have until ${b(when(o.deadline, "en"))} to write what comes next${ofTitle("en", o.story)}.`,
       cta: { label: fr ? "Écrire la suite" : "Write what comes next", url: o.url },
+      manage: o.manage,
+    }),
+  };
+}
+
+// 07d — the other author took the pen (sent to the late author). o.from: the one who took it.
+export function claimedMail(o: { lang: Lang; from: string; story: string; url: string; manage: Layout["manage"] }): Mail {
+  const fr = o.lang === "fr";
+  const subject = fr ? `${o.from} a repris la plume` : `${o.from} took the pen back`;
+  const text = (h: (s: string) => string, t: string) => fr
+    ? `${h(o.from)} a choisi d’écrire la suite${t}. Vous recevrez un e-mail dès que ce sera de nouveau à vous !`
+    : `${h(o.from)} chose to write what comes next${t}. You’ll get an e-mail as soon as it’s your turn again!`;
+  return {
+    subject,
+    html: layout({
+      lang: o.lang, title: subject,
+      preheader: text((x) => x, ofTitlePlain(o.lang, o.story)),
+      kicker: fr ? "Plume reprise" : "Pen taken",
+      heading: fr ? `${o.from} a repris la plume !` : `${o.from} took the pen back!`,
+      body: text(esc, ofTitle(o.lang, o.story)).replace(/ !$/, "&nbsp;!"),
+      cta: { label: fr ? "Voir l’histoire" : "See the story", url: o.url },
       manage: o.manage,
     }),
   };
