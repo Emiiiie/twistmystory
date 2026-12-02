@@ -165,7 +165,7 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
   }
 }
 
-// Every hour: 2-day reminder before the deadline; when it passes, "time's up" to the late author and "your call" to the other; then "asleep".
+// Every hour: reminder before the deadline (2 days, or 1 day for 3-day turns, none after extra time); when it passes, "time's up" to the late author and "your call" to the other; then "asleep".
 export async function sendReminders(base: string) {
   const { data: rows, error } = await db().from("stories").select("id,owner_id,coauthor_id,data").not("coauthor_id", "is", null);
   if (error || !rows) return { checked: 0 };
@@ -179,13 +179,18 @@ export async function sendReminders(base: string) {
     if (!toId) continue;
     const url = `${base}/j/${row.id}`, story = realTitle(row);
 
-    // 2 days before the deadline: reminder to the author who holds the pen (unless they turned reminders off).
-    if (now >= d.deadline - 2 * DAY && now < d.deadline && d.period > 2) {
+    // Reminder to the author who holds the pen (unless they turned reminders off): 2 days before the deadline,
+    // 1 day before for 3-day turns. None after extra time was given: that e-mail already says the new deadline.
+    const days = (Number(d.period) || 7) <= 3 ? 1 : 2;
+    const period = (Number(d.period) || 7) * DAY;
+    const extended = !!d.timeGivenAt && d.deadline - d.timeGivenAt <= Math.max(DAY, Math.floor(period / 2 / DAY) * DAY) + 60 * 1000;
+    if (now >= d.deadline - days * DAY && now < d.deadline) {
+      if (extended) continue;
       const to = await person(toId);
       if (!to || to.noReminders) continue;
       const from = await person(otherId(row, toId));
       await once(row.id, "reminder", String(d.deadline), async () => {
-        const ok = await send(to.email, reminderMail({ lang: to.lang, from: (from && from.first) || "", story, deadline: d.deadline, url, manage: manageFor(base, to.id) }));
+        const ok = await send(to.email, reminderMail({ lang: to.lang, from: (from && from.first) || "", story, deadline: d.deadline, days, url, manage: manageFor(base, to.id) }));
         if (ok) sent++;
         return ok;
       });

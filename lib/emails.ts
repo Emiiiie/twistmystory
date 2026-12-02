@@ -186,20 +186,22 @@ export function turnMail(o: { lang: Lang; from: string; story: string; quote: st
   };
 }
 
-// 06 — 2 days before the end of the turn (o.story is the story's own title, empty when it has none)
-export function reminderMail(o: { lang: Lang; from: string; story: string; deadline: number; url: string; manage: Layout["manage"] }): Mail {
-  const fr = o.lang === "fr";
-  const subject = fr ? "Plus que 2 jours pour écrire la suite" : "Only 2 days left to write what comes next";
+// 06 — reminder before the end of the turn: 2 days before, or 1 day before for 3-day turns (o.days).
+// o.story is the story's own title, empty when it has none.
+export function reminderMail(o: { lang: Lang; from: string; story: string; deadline: number; days: 1 | 2; url: string; manage: Layout["manage"] }): Mail {
+  const fr = o.lang === "fr", one = o.days === 1;
+  const left = fr ? (one ? "Plus qu’un jour" : "Plus que 2 jours") : (one ? "Only 1 day left" : "Only 2 days left");
+  const subject = fr ? `${left} pour écrire la suite` : `${left} to write what comes next`;
   return {
     subject,
     html: layout({
       lang: o.lang, title: subject,
-      preheader: fr ? `Plus que 2 jours pour valider votre suite, votre tour se termine ${when(o.deadline, "fr")}\u00a0!` : `Only 2 days left to commit your part: your turn ends ${when(o.deadline, "en")}!`,
-      kicker: fr ? "Plus que 2 jours" : "2 days left",
+      preheader: fr ? `${left} pour valider votre suite, votre tour se termine ${when(o.deadline, "fr")}\u00a0!` : `${left} to commit your part: your turn ends ${when(o.deadline, "en")}!`,
+      kicker: fr ? left : (one ? "1 day left" : "2 days left"),
       heading: fr ? "Délai bientôt écoulé !" : "Time is almost up!",
       body: fr
-        ? `Il vous reste 2 jours pour écrire la suite de ${storyRef("fr", o.story, o.from)}. Attention, votre tour se termine ${b(when(o.deadline, "fr"))}&nbsp;! Passé ce délai, c’est à ${esc(o.from)} de décider&nbsp;: écrire la suite ou vous laisser du temps supplémentaire.`
-        : `You have 2 days left to write what comes next in ${storyRef("en", o.story, o.from)}. Heads up, your turn ends ${b(when(o.deadline, "en"))}! After that, it’s up to ${esc(o.from)}: write what comes next, or give you extra time.`,
+        ? `Il vous reste ${one ? "un jour" : "2 jours"} pour écrire la suite de ${storyRef("fr", o.story, o.from)}. Attention, votre tour se termine ${b(when(o.deadline, "fr"))}&nbsp;! Passé ce délai, c’est à ${esc(o.from)} de décider&nbsp;: écrire la suite ou vous laisser du temps supplémentaire.`
+        : `You have ${one ? "1 day" : "2 days"} left to write what comes next in ${storyRef("en", o.story, o.from)}. Heads up, your turn ends ${b(when(o.deadline, "en"))}! After that, it’s up to ${esc(o.from)}: write what comes next, or give you extra time.`,
       cta: { label: fr ? "Reprendre l’histoire" : "Back to the story", url: o.url },
       manage: o.manage,
     }),

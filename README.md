@@ -10,7 +10,7 @@ This is the `beta` branch, served at **beta.twistmystory.com**. The live market 
 - **Step 3: Resend (e-mails).** Account e-mails (password reset, e-mail change…) are sent by Supabase through Resend SMTP, with the templates in `supabase/emails/`. App e-mails are sent by the server (`lib/emails.ts` for the content, `lib/server.ts` for who gets what):
   - `POST /api/welcome` — called by the app right after sign-up: welcome e-mail (accounts less than an hour old only);
   - `POST /api/notify` — called by the app after a save or when an invitation is accepted: invitation of a past co-author, invitation accepted, "your turn", pen taken / more time given, story woken up, "story finished";
-  - `GET /api/cron/reminders` — called every hour by Supabase (pg_cron): 2-day reminder; when the deadline passes, "time's up" to the late author and "your call" to the other; then "story asleep" (to both authors);
+  - `GET /api/cron/reminders` — called every hour by Supabase (pg_cron): reminder 2 days before the deadline (1 day for 3-day turns, none after extra time was given); when the deadline passes, "time's up" to the late author and "your call" to the other; then "story asleep" (to both authors);
   - `GET /api/unsubscribe` — "stop reminders" link.
   Each e-mail is sent once (table `notifications`). Server variables (Vercel, Sensitive, beta): `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `CRON_SECRET`.
 
