@@ -1476,6 +1476,7 @@ class Component extends DCLogic {
   async finishJoin(id, name) {
     const r = await api.acceptInvite(id, name);
     if (!r || !r.ok) { if (r && r.reason === 'taken') this.setState({ view: { name: 'join', id }, joinMode: 'taken', joinStep: null }); else this.notice(T().inviteMissing); return; }
+    api.notify(id);
     const inv = this.state.stories.find(x => x.id === id), from = inv && inv.owner ? inv.owner.name : '';
     const views = await this.sync.loadAll();
     views.forEach(v => this.fromServer.add(v));

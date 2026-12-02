@@ -3,7 +3,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { excerpt, welcomeMail, inviteMail, turnMail, reminderMail, lastCallMail, endedMail, type Lang, type Mail } from "./emails";
+import { excerpt, welcomeMail, acceptedMail, inviteMail, turnMail, reminderMail, lastCallMail, endedMail, type Lang, type Mail } from "./emails";
 
 const FROM = "Twist My Story <hello@twistmystory.com>";
 const DAY = 864e5, HOUR = 36e5;
@@ -91,7 +91,7 @@ const manageFor = (base: string, uid: string) => ({ url: `${base}/?account=1`, s
 const holderId = (row: StoryRow) => (row.data.turn === "me" ? row.owner_id : row.coauthor_id);
 const otherId = (row: StoryRow, id: string | null) => (id === row.owner_id ? row.coauthor_id : row.owner_id);
 
-// After a save: invitation of a past co-author, "your turn", "story finished".
+// After a save: invitation of a past co-author, invitation accepted, "your turn", "story finished".
 export async function notifyStory(row: StoryRow, callerId: string, base: string): Promise<string[]> {
   trail = [];
   await notifyInner(row, callerId, base);
@@ -112,6 +112,14 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
   }
 
   if (!row.coauthor_id || d.partner?.invited) return;
+
+  // The co-author just accepted (they haven't written anything yet): tell the person who invited them, once.
+  if (callerId === row.coauthor_id && !d.partner?.declined && d.status === "active" && !chapters.some((c: any) => c && c.author === "partner")) {
+    const [to, from] = await Promise.all([person(row.owner_id), person(row.coauthor_id)]);
+    if (to && from) await once(row.id, "accepted", row.coauthor_id, () => send(to.email, acceptedMail({
+      lang: to.lang, from: from.first, story: realTitle(row), ownerTurn: d.turn === "me", url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+    })));
+  }
 
   if (d.status === "ended") {
     const to = await person(otherId(row, callerId)), from = await person(callerId);
