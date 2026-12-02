@@ -45,18 +45,15 @@ type Layout = {
   manage?: { url: string; stopUrl: string }; // notification links
 };
 
-// The story card: a soft lilac box with the story title, who it is written with and, in the "your turn" e-mail, an excerpt.
+// The story card ("your turn" e-mail): a white box with a purple bar on the left, the story title, who it is written with and an excerpt.
 function storyCard(lang: Lang, c: NonNullable<Layout["story"]>): string {
   const withLine = c.with && c.title.toLowerCase() !== ((lang === "fr" ? "avec " : "with ") + c.with).toLowerCase()
-    ? `<tr><td style="padding:4px 0 0;font-family:${FONT};font-size:15px;line-height:22px;color:#6d6860;">${lang === "fr" ? "avec" : "with"} ${esc(c.with)}</td></tr>` : "";
+    ? `<tr><td style="padding:2px 0 0;font-family:${FONT};font-size:15px;line-height:22px;color:#6d6860;">${lang === "fr" ? "avec" : "with"} ${esc(c.with)}</td></tr>` : "";
   const quote = c.quote
-    ? `<tr><td style="padding:20px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid #ddd5ec;font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>
-<tr><td style="padding:16px 0 0;font-family:${FONT};font-size:44px;line-height:36px;mso-line-height-rule:exactly;color:#5d5294;height:24px;overflow:hidden;">&ldquo;</td></tr>
-<tr><td style="padding:0;font-family:${FONT};font-size:18px;line-height:29px;mso-line-height-rule:exactly;font-style:italic;color:#3a3632;">${esc(c.quote)}</td></tr>` : "";
-  return `<tr><td class="px" style="padding:28px 48px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f5f2fa" style="background:#f5f2fa;border:1px solid #e6e0f2;border-radius:8px;padding:24px 28px;">
+    ? `<tr><td style="padding:14px 0 0;font-family:${FONT};font-size:18px;line-height:29px;mso-line-height-rule:exactly;font-style:italic;color:#3a3632;">${esc(c.quote)}</td></tr>` : "";
+  return `<tr><td class="px" style="padding:28px 48px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#ffffff" style="background:#ffffff;border:1px solid #e3ddd0;border-left:4px solid #5d5294;border-radius:8px;padding:22px 26px;box-shadow:0 2px 10px rgba(43,36,28,0.06);">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td style="font-family:${FONT};font-size:12px;line-height:16px;letter-spacing:2px;text-transform:uppercase;color:#8a80b8;">${lang === "fr" ? "Votre histoire" : "Your story"}</td></tr>
-<tr><td style="padding:6px 0 0;font-family:${FONT};font-size:24px;line-height:30px;mso-line-height-rule:exactly;font-style:italic;color:#141311;">${esc(c.title)}</td></tr>
+<tr><td style="font-family:${FONT};font-size:22px;line-height:28px;mso-line-height-rule:exactly;font-style:italic;color:#141311;">${esc(c.title)}</td></tr>
 ${withLine}${quote}
 </table></td></tr></table></td></tr>`;
 }
@@ -89,6 +86,10 @@ ${px("8px 48px 0", "font-size:13px;line-height:20px;color:#8a857c;", "Twist My S
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table></body></html>`;
 }
+
+// The story, named inside a sentence: its title in italics, or "votre histoire avec Camille" when it has no title.
+const storyRef = (lang: Lang, title: string, other?: string) =>
+  title ? `<i>${esc(title)}</i>` : (lang === "fr" ? "votre histoire" : "your story") + (other ? (lang === "fr" ? " avec " : " with ") + esc(other) : "");
 
 const b = (s: string) => `<b style="font-weight:600;">${esc(s)}</b>`;
 
@@ -139,7 +140,7 @@ export function turnMail(o: { lang: Lang; from: string; story: string; quote: st
   };
 }
 
-// 06 — 2 days before the end of the turn
+// 06 — 2 days before the end of the turn (o.story is the story's own title, empty when it has none)
 export function reminderMail(o: { lang: Lang; from: string; story: string; deadline: number; url: string; manage: Layout["manage"] }): Mail {
   const fr = o.lang === "fr";
   const subject = fr ? "Plus que 2 jours pour écrire la suite" : "Only 2 days left to write what comes next";
@@ -150,17 +151,16 @@ export function reminderMail(o: { lang: Lang; from: string; story: string; deadl
       preheader: fr ? `Plus que 2 jours pour valider votre suite, votre tour se termine ${when(o.deadline, "fr")}\u00a0!` : `Only 2 days left to commit your part: your turn ends ${when(o.deadline, "en")}!`,
       kicker: fr ? "Plus que 2 jours" : "2 days left",
       heading: fr ? "Délai bientôt écoulé !" : "Time is almost up!",
-      story: { title: o.story, with: o.from },
       body: fr
-        ? `Il vous reste 2 jours pour écrire la suite de l’histoire. Attention, votre tour se termine ${b(when(o.deadline, "fr"))}&nbsp;!`
-        : `You have 2 days left to write what comes next. Heads up, your turn ends ${b(when(o.deadline, "en"))}!`,
+        ? `Il vous reste 2 jours pour écrire la suite de ${storyRef("fr", o.story, o.from)}. Attention, votre tour se termine ${b(when(o.deadline, "fr"))}&nbsp;!`
+        : `You have 2 days left to write what comes next in ${storyRef("en", o.story, o.from)}. Heads up, your turn ends ${b(when(o.deadline, "en"))}!`,
       cta: { label: fr ? "Reprendre l’histoire" : "Back to the story", url: o.url },
       manage: o.manage,
     }),
   };
 }
 
-// 07 — the turn is over, 24 h of grace
+// 07 — the turn is over, 24 h of grace (o.story: same as above)
 export function lastCallMail(o: { lang: Lang; from?: string; story: string; until: number; url: string; manage: Layout["manage"] }): Mail {
   const fr = o.lang === "fr";
   const subject = fr ? "Dernier rappel : 24 heures pour garder la plume" : "Last reminder: 24 hours to keep the pen";
@@ -171,17 +171,16 @@ export function lastCallMail(o: { lang: Lang; from?: string; story: string; unti
       preheader: fr ? "Votre délai est écoulé. L’histoire vous attend encore 24 heures." : "Your time is up. The story will wait 24 more hours.",
       kicker: fr ? "Dernier rappel" : "Last reminder",
       heading: fr ? "Votre délai s’est écoulé !" : "Your time is up!",
-      story: { title: o.story, with: o.from },
       body: fr
-        ? `Vous avez exceptionnellement 24&nbsp;heures supplémentaires, ne tardez pas&nbsp;! Vous avez jusqu’au ${b(when(o.until, "fr"))}.`
-        : `You have 24 extra hours, just this once, so don’t wait! You have until ${b(when(o.until, "en"))}.`,
+        ? `Vous avez exceptionnellement 24&nbsp;heures supplémentaires pour écrire la suite de ${storyRef("fr", o.story, o.from)}, ne tardez pas&nbsp;! Vous avez jusqu’au ${b(when(o.until, "fr"))}.`
+        : `You have 24 extra hours to write what comes next in ${storyRef("en", o.story, o.from)}, just this once, so don’t wait! You have until ${b(when(o.until, "en"))}.`,
       cta: { label: fr ? "Écrire la suite" : "Write what comes next", url: o.url },
       manage: o.manage,
     }),
   };
 }
 
-// 08 — the story is finished
+// 08 — the story is finished (o.story is the story's own title, empty when it has none)
 export function endedMail(o: { lang: Lang; other: string; story: string; url: string; manage: Layout["manage"] }): Mail {
   const fr = o.lang === "fr";
   const subject = fr ? "Histoire terminée !" : "Story complete!";
@@ -195,8 +194,9 @@ export function endedMail(o: { lang: Lang; other: string; story: string; url: st
       preheader: text,
       kicker: fr ? "Fin" : "The end",
       heading: fr ? "Histoire terminée !" : "Story complete!",
-      story: { title: o.story, with: o.other },
-      body: esc(text),
+      body: fr
+        ? `Félicitations&nbsp;! Vous pouvez dès maintenant retrouver ${storyRef("fr", o.story, o.other)} dans votre bibliothèque et la partager à des amis si vous le souhaitez&nbsp;!`
+        : `Congratulations! You can now find ${storyRef("en", o.story, o.other)} in your library and share it with friends if you like!`,
       cta: { label: fr ? "Lire l’histoire complète" : "Read the whole story", url: o.url },
       manage: o.manage,
     }),

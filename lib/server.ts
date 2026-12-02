@@ -107,7 +107,7 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
   if (d.status === "ended") {
     const to = await person(otherId(row, callerId)), from = await person(callerId);
     if (to && from) await once(row.id, "ended", to.id, () => send(to.email, endedMail({
-      lang: to.lang, other: from.first, story: titleFor(row, from.first, to.lang), url: `${base}/r/${row.id}`, manage: manageFor(base, to.id),
+      lang: to.lang, other: from.first, story: (row.data && row.data.title) || "", url: `${base}/r/${row.id}`, manage: manageFor(base, to.id),
     })));
     return;
   }
@@ -144,7 +144,7 @@ export async function sendReminders(base: string) {
     if (!to || to.noReminders) continue;
     const from = await person(otherId(row, toId));
     const other = (from && from.first) || "";
-    const url = `${base}/j/${row.id}`, story = titleFor(row, other, to.lang), manage = manageFor(base, to.id);
+    const url = `${base}/j/${row.id}`, story = (row.data && row.data.title) || "", manage = manageFor(base, to.id);
     await once(row.id, kind, String(d.deadline), async () => {
       const ok = await send(to.email, kind === "reminder"
         ? reminderMail({ lang: to.lang, from: other, story, deadline: d.deadline, url, manage })
