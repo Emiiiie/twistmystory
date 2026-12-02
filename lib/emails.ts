@@ -96,6 +96,27 @@ const b = (s: string) => `<b style="font-weight:600;">${esc(s)}</b>`;
 
 export type Mail = { subject: string; html: string };
 
+// 03 — welcome, right after sign-up
+export function welcomeMail(o: { lang: Lang; url: string; manage: Layout["manage"] }): Mail {
+  const fr = o.lang === "fr";
+  const subject = fr ? "Bienvenue sur Twist My Story !" : "Welcome to Twist My Story!";
+  const text = fr
+    ? "Votre compte a bien été créé et vous recevrez un e-mail à chaque fois que ce sera à vous d’écrire. Nous vous souhaitons une belle aventure !"
+    : "Your account has been created, and you’ll get an e-mail every time it’s your turn to write. We wish you a wonderful adventure!";
+  return {
+    subject,
+    html: layout({
+      lang: o.lang, title: subject,
+      preheader: text,
+      kicker: fr ? "Bienvenue" : "Welcome",
+      heading: subject,
+      body: esc(text).replace(/ !/g, "&nbsp;!"),
+      cta: { label: fr ? "Accéder à mon compte" : "Go to my account", url: o.url },
+      manage: o.manage,
+    }),
+  };
+}
+
 // 04 — a past co-author is invited to a new story
 export function inviteMail(o: { lang: Lang; from: string; story: string; quote?: string; url: string }): Mail {
   const fr = o.lang === "fr";

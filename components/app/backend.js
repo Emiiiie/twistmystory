@@ -160,6 +160,16 @@ export async function saveLang(uid, lang) {
 }
 
 // Asks the server to send the e-mails this change calls for ("your turn", invitation, end).
+// Right after sign-up: asks the server to send the welcome e-mail.
+export async function welcome() {
+  try {
+    const { data } = await sb.auth.getSession();
+    const token = data && data.session && data.session.access_token;
+    if (!token) return;
+    await fetch("/api/welcome", { method: "POST", headers: { Authorization: "Bearer " + token } });
+  } catch (e) {}
+}
+
 export async function notify(id) {
   try {
     const { data } = await sb.auth.getSession();

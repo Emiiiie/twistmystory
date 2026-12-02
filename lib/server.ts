@@ -3,7 +3,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { excerpt, inviteMail, turnMail, reminderMail, lastCallMail, endedMail, type Lang, type Mail } from "./emails";
+import { excerpt, welcomeMail, inviteMail, turnMail, reminderMail, lastCallMail, endedMail, type Lang, type Mail } from "./emails";
 
 const FROM = "Twist My Story <hello@twistmystory.com>";
 const DAY = 864e5, HOUR = 36e5;
@@ -163,4 +163,13 @@ export async function sendReminders(base: string) {
     });
   }
   return { checked: rows.length, sent };
+}
+
+// Right after sign-up: the welcome e-mail, once per account (logged under "user:<id>" in the e-mail log).
+export async function sendWelcome(uid: string, base: string): Promise<string[]> {
+  trail = [];
+  const to = await person(uid);
+  if (!to) { note("welcome: person missing"); return trail; }
+  await once("user:" + uid, "welcome", uid, () => send(to.email, welcomeMail({ lang: to.lang, url: `${base}/`, manage: manageFor(base, uid) })));
+  return trail;
 }

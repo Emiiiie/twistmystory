@@ -1418,6 +1418,7 @@ class Component extends DCLogic {
       if (r.error === 'taken') { taken(); return; }
       if (r.error) { this.notice(T().netErr); return; }
       if (!r.session) { this.notice(T().checkEmail(email)); return; }
+      api.welcome();
       ME.name = first;
       await this.startSession(r.user, { keepLocal: true, stay: true });
       this.setState({ acct: { first, last: '', email } });
