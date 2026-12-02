@@ -104,18 +104,18 @@ const whyNote = (fr: boolean) => fr ? "Vous recevez ce petit mot parce qu’une 
 // 05 — the co-author committed their turn
 export function turnMail(o: { lang: Lang; from: string; story: string; quote: string; deadline: number; url: string; manage: Layout["manage"] }): Mail {
   const fr = o.lang === "fr";
-  const subject = fr ? `${o.from} a écrit la suite. À vous de jouer.` : `${o.from} wrote what comes next. Your turn.`;
+  const subject = fr ? `${o.from} a écrit la suite. À vous de jouer !` : `${o.from} wrote what comes next. Your turn!`;
   return {
     subject,
     html: layout({
       lang: o.lang, title: subject,
-      preheader: fr ? `${o.from} a validé son tour et vous confie la suite.` : `${o.from} committed their turn and is handing you what comes next.`,
+      preheader: fr ? `À vous de jouer ! Vous avez jusqu’au ${when(o.deadline, "fr")}.` : `Your turn! You have until ${when(o.deadline, "en")}.`,
       kicker: fr ? "À vous" : "Your turn",
-      heading: fr ? `${o.from} a validé son tour.` : `${o.from} committed their turn.`,
+      heading: fr ? "La suite est là !" : "The next part is here!",
       story: o.story, quote: o.quote,
       body: fr
-        ? `${esc(o.from)} vous a confié la suite de l’histoire. Prenez le temps qu’il vous faut&nbsp;: vous avez jusqu’au ${b(when(o.deadline, "fr"))}.`
-        : `${esc(o.from)} has handed you what comes next. Take the time you need: you have until ${b(when(o.deadline, "en"))}.`,
+        ? `À vous de jouer&nbsp;! Vous avez jusqu’au ${b(when(o.deadline, "fr"))}.`
+        : `Your turn! You have until ${b(when(o.deadline, "en"))}.`,
       cta: { label: fr ? "Écrire la suite" : "Write what comes next", url: o.url },
       why: whyNote(fr), manage: o.manage,
     }),
