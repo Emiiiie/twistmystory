@@ -1468,7 +1468,7 @@ class Component extends DCLogic {
     const inv = await api.getInvite(id);
     if (!inv || !inv.data) { this.notice(T().inviteMissing); return; }
     if (inv.mine || inv.joined) { if (this.uid) { this.setState({ view: { name: 'story', id } }); return; } this.setState({ pendingJoin: id, view: { name: 'wlogin' }, loginBack: { name: 'welcome' } }); return; }
-    const s = { ...inv.data, id, _invite: true };
+    const s = { ...inv.data, id, _invite: true }; if (api.isAutoTitle(s.title, inv.data)) s.title = '';
     this.setState(st => ({ stories: [...st.stories.filter(x => x.id !== id), s], view: { name: 'join', id }, joinMode: inv.taken ? 'taken' : 'open', joinStep: null }));
   }
 
@@ -1494,7 +1494,7 @@ class Component extends DCLogic {
     if (!data) { this.notice(T().storyMissing); return; }
     const own = this.state.stories.find(x => x.id === id);
     if (own) { this.setState({ view: { name: 'read', id } }); return; }
-    const s = { ...data, id, _public: true };
+    const s = { ...data, id, _public: true }; if (api.isAutoTitle(s.title, data)) s.title = '';
     this.setState(st => ({ stories: [...st.stories, s], view: { name: 'read', id, back: this.uid ? { name: 'dash' } : { name: 'welcome' } } }));
   }
 

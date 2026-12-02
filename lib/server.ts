@@ -73,8 +73,17 @@ async function once(storyId: string, kind: string, key: string, go: () => Promis
 
 export type StoryRow = { id: string; owner_id: string | null; coauthor_id: string | null; data: any };
 
+// The story's own title, or "" when it has none. Old stories saved the automatic "Avec Mimi" / "With Mimi"
+// as a real title: that counts as no title (same rule as isAutoTitle in components/app/backend.js).
+const realTitle = (row: StoryRow): string => {
+  const d = row.data || {}, t = String(d.title || "").trim(), m = t.match(/^(?:avec|with)\s+(.+)$/i);
+  if (!m) return t;
+  const names = [d.owner && d.owner.name, d.partner && d.partner.name].filter(Boolean).map((n: string) => String(n).trim().toLowerCase());
+  return !/\s/.test(m[1].trim()) || names.includes(m[1].trim().toLowerCase()) ? "" : t;
+};
+
 const titleFor = (row: StoryRow, other: string, lang: Lang) =>
-  (row.data && row.data.title) || (lang === "fr" ? "Avec " : "With ") + other;
+  realTitle(row) || (lang === "fr" ? "Avec " : "With ") + other;
 
 const manageFor = (base: string, uid: string) => ({ url: `${base}/?account=1`, stopUrl: `${base}/api/unsubscribe?u=${uid}&t=${sign(uid)}` });
 
@@ -107,7 +116,7 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
   if (d.status === "ended") {
     const to = await person(otherId(row, callerId)), from = await person(callerId);
     if (to && from) await once(row.id, "ended", to.id, () => send(to.email, endedMail({
-      lang: to.lang, other: from.first, story: (row.data && row.data.title) || "", url: `${base}/r/${row.id}`, manage: manageFor(base, to.id),
+      lang: to.lang, other: from.first, story: realTitle(row), url: `${base}/r/${row.id}`, manage: manageFor(base, to.id),
     })));
     return;
   }
@@ -144,7 +153,7 @@ export async function sendReminders(base: string) {
     if (!to || to.noReminders) continue;
     const from = await person(otherId(row, toId));
     const other = (from && from.first) || "";
-    const url = `${base}/j/${row.id}`, story = (row.data && row.data.title) || "", manage = manageFor(base, to.id);
+    const url = `${base}/j/${row.id}`, story = realTitle(row), manage = manageFor(base, to.id);
     await once(row.id, kind, String(d.deadline), async () => {
       const ok = await send(to.email, kind === "reminder"
         ? reminderMail({ lang: to.lang, from: other, story, deadline: d.deadline, url, manage })

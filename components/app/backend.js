@@ -34,8 +34,18 @@ export function roleOf(row, uid) {
   return row.owner_id === uid ? "owner" : "coauthor";
 }
 
+// Old stories saved the automatic title ("Avec Mimi" / "With Mimi") as if it were a real title, so both
+// authors saw the same name. Treat it as "no title": each author then sees "Avec <the other one>".
+export function isAutoTitle(title, doc) {
+  const t = String(title || "").trim(), m = t.match(/^(?:avec|with)\s+(.+)$/i);
+  if (!m) return false;
+  const names = [doc && doc.owner && doc.owner.name, doc && doc.partner && doc.partner.name].filter(Boolean).map((n) => String(n).trim().toLowerCase());
+  return !/\s/.test(m[1].trim()) || names.includes(m[1].trim().toLowerCase());
+}
+
 export function toView(row, uid) {
-  const doc = row.data || {};
+  const doc0 = row.data || {};
+  const doc = isAutoTitle(doc0.title, doc0) ? { ...doc0, title: "" } : doc0;
   if (roleOf(row, uid) === "owner") {
     const v = { ...doc, id: row.id, joinedNew: false };
     if (v.partner && row.coauthor_id) v.partner = { ...v.partner, uid: row.coauthor_id };
