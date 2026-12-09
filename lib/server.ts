@@ -175,7 +175,7 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
     if (!to || !from) note(`turn: person missing (${!to ? "recipient" : "sender"})`);
     if (to && from) await once(row.id, "turn", String(chapters.length), () => send(to.email, turnMail({
       lang: to.lang, from: from.first, story: titleFor(row, from.first, to.lang), quote: excerpt(last.text),
-      deadline: d.deadline, url: `${base}/j/${row.id}`, manage: manageFor(base, to.id), endProposed: !!d.endProposal,
+      deadline: d.deadline, url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
     })));
   }
 }
