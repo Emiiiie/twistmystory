@@ -358,7 +358,7 @@ export function inactiveMail(o: { lang: Lang; date: number; url: string }): Mail
       lang: o.lang, title: subject,
       preheader: fr ? `Connectez-vous avant le ${day} pour le garder.` : `Sign in before ${day} to keep it.`,
       kicker: fr ? "Votre compte" : "Your account",
-      heading: fr ? "Vous nous manquez" : "We miss you",
+      heading: fr ? "Compte bientôt supprimé" : "Account soon deleted",
       body: fr
         ? `Vous ne vous êtes pas connecté à Twist My Story depuis 3 ans. Pour protéger vos données, votre compte sera supprimé le ${b(day)}.<br><br>Pour le garder, il suffit de vous connecter une fois d’ici là. Sinon, vos passages validés resteront dans les histoires de vos coauteurs, signés « Ancien auteur ».`
         : `You haven’t signed in to Twist My Story for 3 years. To protect your data, your account will be deleted on ${b(day)}.<br><br>To keep it, just sign in once before then. Otherwise, the passages you committed will stay in your co-authors’ stories, signed “Former author”.`,
