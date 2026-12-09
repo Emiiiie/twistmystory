@@ -1513,6 +1513,11 @@ export default function render(v) {
                 </section>
               </>
             ) : null}
+            <section style={sx("margin-top:48px;padding-top:28px;border-top:1px solid rgba(28,30,42,.15)")}>
+              <H tag="button" type="button" onClick={v.askDelAcct} style={sx("font:inherit;font-size:15px;min-height:44px;padding:0 4px;border:0;background:none;color:#9a3b2f;cursor:pointer")} sHover={sx("text-decoration:underline")}>
+                {v.L.acct.delLink}
+              </H>
+            </section>
             {false ? (
               <>
                 <section style={sx("margin-top:48px;display:flex;flex-direction:column;gap:18px")}>
@@ -4710,6 +4715,34 @@ export default function render(v) {
                 </button>
                 <button type="button" className="btn btn-primary" onClick={v.confirmCancelInvite} style={sx("white-space:nowrap")}>
                   {v.cancelCta}
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      ) : null}
+      {v.dlgDelAcct ? (
+        <>
+          <div className="dialog-backdrop" onClick={v.closeDelAcct} style={sx("z-index:40")}>
+            <div className="dialog" role="dialog" aria-label={v.L.acct.delHead} onClick={v.stop} style={sx("gap:14px")}>
+              <div className="dialog-title">
+                {v.L.acct.delHead}
+              </div>
+              <p className="dialog-body" style={sx("margin:0")}>
+                {v.L.acct.delBody}
+              </p>
+              <label style={sx("display:flex;align-items:center;gap:10px;font-size:16px;cursor:pointer;padding:4px 0")}>
+                <input type="checkbox" checked={v.delAcctOk} onChange={v.onDelAcctOk} disabled={v.delAcctBusy} style={sx("width:18px;height:18px;margin:0;flex:none;accent-color:var(--color-accent-400);cursor:pointer")} />
+                <span>
+                  {v.L.acct.delCheck}
+                </span>
+              </label>
+              <div className="dialog-actions">
+                <button type="button" className="btn btn-ghost" onClick={v.closeDelAcct} disabled={v.delAcctBusy}>
+                  {v.L.acct.delCancel}
+                </button>
+                <button type="button" className="btn btn-primary" onClick={v.confirmDelAcct} disabled={v.delAcctOff} style={sx("background:#9a3b2f;border-color:#9a3b2f;color:#fffdf8;opacity:" + v.delAcctOp)}>
+                  {v.delAcctCtaLabel}
                 </button>
               </div>
             </div>

@@ -229,3 +229,75 @@ export async function sendWelcome(uid: string, base: string): Promise<string[]> 
   await once("user:" + uid, "welcome", uid, () => send(to.email, welcomeMail({ lang: to.lang, url: `${base}/`, manage: manageFor(base, uid) })));
   return trail;
 }
+
+// ───────── Account deletion (My account → Delete my account) ─────────
+// Committed passages stay in the co-authors' stories, signed "Ancien auteur" / "Former author".
+// A story under way is treated as if the person had left it. Stories nobody else joined are deleted.
+
+const flipWord = (v: any) => (v === "me" ? "partner" : v === "partner" ? "me" : v);
+// Same as swap() in components/app/backend.js: "me" ⇄ "partner" in keys and values.
+function swap(x: any): any {
+  if (Array.isArray(x)) return x.map(swap);
+  if (x && typeof x === "object") {
+    const o: any = {};
+    for (const k of Object.keys(x)) o[flipWord(k)] = swap(x[k]);
+    return o;
+  }
+  return typeof x === "string" ? flipWord(x) : x;
+}
+
+const formerName = (lang: Lang) => (lang === "en" ? "Former author" : "Ancien auteur");
+
+export async function deleteAccount(uid: string): Promise<{ ok: boolean; stories: number; removed: number }> {
+  const { data: rows, error } = await db().from("stories").select("id,owner_id,coauthor_id,version,data").or(`owner_id.eq.${uid},coauthor_id.eq.${uid}`);
+  if (error) throw new Error("stories: " + error.message);
+  let kept = 0, removed = 0;
+  for (const row of (rows || []) as (StoryRow & { version: number })[]) {
+    const d = row.data || {};
+    const isOwner = row.owner_id === uid;
+    const otherUid = isOwner ? row.coauthor_id : row.owner_id;
+    const joined = !!otherUid && !(d.partner && d.partner.invited);
+    const done = d.status === "ended" || d.status === "asleep";
+
+    // Nobody else in it (no co-author, or the invitation was never accepted).
+    if (isOwner && !joined) {
+      await db().from("notifications").delete().eq("story_id", row.id);
+      const { error: e } = await db().from("stories").delete().eq("id", row.id);
+      if (e) throw new Error("delete story: " + e.message);
+      removed++;
+      continue;
+    }
+    const other = otherUid ? await person(otherUid) : null;
+    const label = formerName(other ? other.lang : "fr");
+    let data: any, owner_id: string | null, coauthor_id: string | null;
+
+    if (!isOwner && d.partner && d.partner.invited) {
+      // Invited but never accepted: like declining the invitation.
+      const { invited, uid: _u, ...p } = d.partner;
+      data = { ...d, partner: { ...p, name: label, declined: true } };
+      owner_id = row.owner_id; coauthor_id = null;
+    } else if (!isOwner) {
+      // The co-author leaves: the owner keeps the story and can invite someone else.
+      const { uid: _u, ...p } = d.partner || {};
+      data = { ...d, partner: { ...p, name: label }, ...(done ? {} : { leftBy: "partner", leftAt: Date.now() }) };
+      owner_id = row.owner_id; coauthor_id = null;
+    } else {
+      // The owner leaves: the co-author becomes the owner (the story is stored as seen by its owner).
+      const { partner, owner, acceptedNew, joinedNew, matchedNew, ...rest } = d;
+      data = swap(rest);
+      data.owner = { name: (partner && partner.name) || "", g: (partner && partner.g) || "f" };
+      data.partner = { name: label, g: (owner && owner.g) || "f" };
+      data.acceptedNew = false; data.joinedNew = false;
+      if (!done) { data.leftBy = "partner"; data.leftAt = Date.now(); }
+      owner_id = otherUid; coauthor_id = null;
+    }
+    const { error: e } = await db().from("stories").update({ data, owner_id, coauthor_id, version: (row.version || 0) + 1 }).eq("id", row.id);
+    if (e) throw new Error("update story: " + e.message);
+    kept++;
+  }
+  await db().from("notifications").delete().eq("story_id", "user:" + uid);
+  // Removes the account itself; the profile and the drafts go with it (on delete cascade).
+  const { error: e } = await db().auth.admin.deleteUser(uid);
+  if (e) throw new Error("delete user: " + e.message);
+  return { ok: true, stories: kept, removed };
+}

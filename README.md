@@ -15,6 +15,14 @@ This is the `beta` branch, served at **beta.twistmystory.com**. The live market 
   - "Manage notifications" link (`/?account=notifications`): opens My account → Notifications (after signing in if needed), where the "Reminders before the deadline" switch saves `profiles.no_reminders`.
   Each e-mail is sent once (table `notifications`). Server variables (Vercel, Sensitive, beta): `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `CRON_SECRET`.
 
+## Account deletion
+
+My account → "Supprimer mon compte" / "Delete my account" opens a confirmation (tick "this is permanent", then "Delete permanently"). `POST /api/account/delete` (`deleteAccount` in `lib/server.ts`) then, for each of the person's stories:
+- nobody else joined it (no co-author, or invitation never accepted): the story is deleted;
+- invited but never accepted: treated as a declined invitation;
+- otherwise the story stays with the co-author, as if the person had left it (`leftBy`), and their name becomes "Ancien auteur" / "Former author" (in the co-author's language). When the owner leaves, the co-author becomes the owner.
+Finally the account is removed from Supabase Auth; the profile and drafts go with it.
+
 ## Updates
 
 When the app comes back to the screen, it asks `/api/version` which version is online. If it runs an older one, it reloads itself, but only when nothing can be lost: no dialog open, no story, draft or form waiting to be saved. It then reopens the story or page the person was on.

@@ -186,6 +186,17 @@ export async function saveReminders(uid, on) {
   return !error && Array.isArray(data) && data.length === 1;
 }
 
+// Deletes the signed-in person's account on the server (see app/api/account/delete). True when done.
+export async function deleteAccount() {
+  const { data } = await sb.auth.getSession();
+  const token = data && data.session && data.session.access_token;
+  if (!token) return false;
+  const r = await fetch("/api/account/delete", { method: "POST", headers: { Authorization: "Bearer " + token } });
+  if (!r.ok) return false;
+  try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+  return true;
+}
+
 export async function saveProfile(uid, first, last) {
   await sb.from("profiles").update({ first_name: first, last_name: last }).eq("id", uid);
   await sb.auth.updateUser({ data: { first_name: first } });
