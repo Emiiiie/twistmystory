@@ -265,6 +265,9 @@ export class StorySync {
     if (changed.length && this.onRemote) this.onRemote(changed);
   }
 
+  // True while a change is waiting to be saved or being saved.
+  get saving() { return this.pending.size > 0 || this.busy.size > 0; }
+
   schedule(view) {
     this.pending.set(view.id, view);
     clearTimeout(this.timers.get(view.id));

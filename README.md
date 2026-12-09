@@ -15,6 +15,10 @@ This is the `beta` branch, served at **beta.twistmystory.com**. The live market 
   - "Manage notifications" link (`/?account=notifications`): opens My account → Notifications (after signing in if needed), where the "Reminders before the deadline" switch saves `profiles.no_reminders`.
   Each e-mail is sent once (table `notifications`). Server variables (Vercel, Sensitive, beta): `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `CRON_SECRET`.
 
+## Updates
+
+When the app comes back to the screen, it asks `/api/version` which version is online. If it runs an older one, it reloads itself, but only when nothing can be lost: no dialog open, no story, draft or form waiting to be saved. It then reopens the story or page the person was on.
+
 ## Structure
 
 - `app/layout.tsx`: fonts, icons, `noindex` outside production.

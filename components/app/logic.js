@@ -707,6 +707,26 @@ class Component extends DCLogic {
     this.saveDraftAt();
     clearTimeout(this._dT); this._dT = setTimeout(() => this.flushDrafts(), 800);
   }
+  // A newer version of the app is online: reload, but only when nothing can be lost (no dialog open,
+  // no story or draft waiting to be saved). Called when the app comes back to the screen.
+  async checkVersion() {
+    const mine = process.env.NEXT_PUBLIC_BUILD_ID;
+    if (!mine || mine === 'dev' || Date.now() - (this._verAt || 0) < 60000) return;
+    this._verAt = Date.now();
+    let v = null;
+    try { const r = await fetch('/api/version', { cache: 'no-store' }); if (r.ok) v = (await r.json()).v; } catch (e) {}
+    if (!v || v === 'dev' || v === mine) return;
+    // Already reloaded once for this version and still on the old one (browser cache): don't loop.
+    try { if (sessionStorage.getItem('tms-reloaded-for') === v) return; } catch (e) {}
+    try { await this.flushDrafts(); } catch (e) {}
+    const typing = this.state.acctEditing || this.state.acctPw || this.state.retouchEdit || Object.values(this.state.chapterDrafts || {}).some(x => x != null);
+    if (typing || this.state.dialog || this.state.booting || (this.sync && this.sync.saving) || (this._dDirty && this._dDirty.size) || this._dBusy || this._busy) { this._verAt = 0; return; }
+    const vw = this.state.view || {};
+    try { sessionStorage.setItem('tms-resume', JSON.stringify(['story', 'account', 'archive'].includes(vw.name) ? { name: vw.name, id: vw.id } : null)); } catch (e) {}
+    try { sessionStorage.setItem('tms-reloaded-for', v); } catch (e) {}
+    window.location.reload();
+  }
+
   async flushDrafts() {
     clearTimeout(this._dT);
     if (!api.backendOn || !this.uid || !this._dDirty || !this._dDirty.size || this._dBusy) return;
@@ -795,6 +815,10 @@ class Component extends DCLogic {
 
   componentDidMount() {
     this.boot();
+    // Back on the screen: reload if a newer version of the app is online (see checkVersion).
+    this._verCheck = () => { if (document.visibilityState !== 'hidden') this.checkVersion(); };
+    window.addEventListener('focus', this._verCheck);
+    document.addEventListener('visibilitychange', this._verCheck);
     this._rdScroll = () => { if (this.state.view.name !== 'read' || this._rdRestoring) return; clearTimeout(this._rdT); const rid = this.state.view.id, y = window.scrollY; this._rdT = setTimeout(() => { try { const k = 'tms-readpos', d = JSON.parse(localStorage.getItem(k) || '{}'); d[rid] = y; localStorage.setItem(k, JSON.stringify(d)); } catch (e) {} }, 250); };
     window.addEventListener('scroll', this._rdScroll, { passive: true });
     this._invOut = e => { if (this.state.invPop && this._invPopRef && this._invPopRef.current && !this._invPopRef.current.contains(e.target)) this.vfCloseInv(); };
@@ -839,6 +863,7 @@ class Component extends DCLogic {
   componentWillUnmount() {
     clearInterval(this.pullT); if (this._onFocus) window.removeEventListener('focus', this._onFocus);
     if (this._onHide) document.removeEventListener('visibilitychange', this._onHide); clearTimeout(this._dT);
+    if (this._verCheck) { window.removeEventListener('focus', this._verCheck); document.removeEventListener('visibilitychange', this._verCheck); }
     if (this._rdScroll) window.removeEventListener('scroll', this._rdScroll);
     clearTimeout(this.chFoldT); clearInterval(this.timer); clearTimeout(this.toastT); clearTimeout(this.saveT);
     window.removeEventListener('scroll', this.onScroll);
@@ -1419,6 +1444,11 @@ class Component extends DCLogic {
     else if (q.has('account') && user) this.openNotifications();
     else if (q.has('account')) this.setState({ pendingAcct: true, view: { name: 'wlogin' }, loginBack: { name: 'welcome' }, forgotSent: false, loginErr: false });
     else if (q.has('reset') && user) { this.setState({ view: { name: 'account' }, recovery: true, acctPw: { cur: '********', nw: '' } }); this.notice(T().resetDone); }
+    // After an automatic reload (newer version): back to the screen the person was on.
+    try {
+      const r = JSON.parse(sessionStorage.getItem('tms-resume') || 'null'); sessionStorage.removeItem('tms-resume');
+      if (r && user && !route && !q.toString() && (r.name !== 'story' || this.state.stories.some(s => s.id === r.id))) this.setState({ view: r.name === 'story' ? { name: 'story', id: r.id } : { name: r.name } });
+    } catch (e) {}
     this.setState({ booting: false });
   }
 
