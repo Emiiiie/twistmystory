@@ -116,12 +116,13 @@ export async function currentUser() {
 }
 
 export async function loadProfile(user) {
-  const { data } = await sb.from("profiles").select("first_name,last_name").eq("id", user.id).maybeSingle();
+  const { data } = await sb.from("profiles").select("first_name,last_name,no_reminders").eq("id", user.id).maybeSingle();
   const meta = user.user_metadata || {};
   return {
     first: (data && data.first_name) || meta.first_name || "",
     last: (data && data.last_name) || "",
     email: user.email || "",
+    reminders: !(data && data.no_reminders),
   };
 }
 
@@ -177,6 +178,12 @@ export async function notify(id) {
     if (!token) return;
     await fetch("/api/notify", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ id }) });
   } catch (e) {}
+}
+
+// "Reminders before the deadline" switch (My account → Notifications). Same column as the e-mail "stop reminders" link.
+export async function saveReminders(uid, on) {
+  const { data, error } = await sb.from("profiles").update({ no_reminders: !on }).eq("id", uid).select("no_reminders");
+  return !error && Array.isArray(data) && data.length === 1;
 }
 
 export async function saveProfile(uid, first, last) {

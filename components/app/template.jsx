@@ -1382,6 +1382,25 @@ export default function render(v) {
                 </>
               ) : null}
             </section>
+            <section id="notifications" style={sx("display:flex;flex-direction:column;gap:18px;margin-top:48px;padding-top:28px;border-top:1px solid rgba(28,30,42,.15);scroll-margin-top:24px")}>
+              <h2 style={sx("margin:0;font-family:'IM Fell English',Georgia,serif;font-weight:400;font-size:24px;color:#2b241c")}>
+                {v.L.acct.ntHead}
+              </h2>
+              <label style={sx("display:flex;align-items:flex-start;gap:12px;cursor:pointer;padding:4px 0")}>
+                <input type="checkbox" checked={v.ntRemOn} onChange={v.onNtRem} style={sx("width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--color-accent-400);cursor:pointer")} />
+                <span style={sx("display:flex;flex-direction:column;gap:4px")}>
+                  <span style={sx("font-size:17px;color:#141311")}>
+                    {v.L.acct.ntRem}
+                  </span>
+                  <span style={sx("font-size:15px;line-height:1.45;color:#5c5750;text-wrap:pretty")}>
+                    {v.L.acct.ntRemDesc}
+                  </span>
+                </span>
+              </label>
+              <p style={sx("margin:0;font-size:15px;line-height:1.45;color:#5c5750;font-style:italic;text-wrap:pretty")}>
+                {v.L.acct.ntAlways}
+              </p>
+            </section>
             {v.acHasPw ? (
               <>
                 <section style={sx("display:flex;flex-direction:column;gap:18px;margin-top:48px;padding-top:28px;border-top:1px solid rgba(28,30,42,.15)")}>

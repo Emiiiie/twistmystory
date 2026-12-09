@@ -86,7 +86,7 @@ const realTitle = (row: StoryRow): string => {
 const titleFor = (row: StoryRow, other: string, lang: Lang) =>
   realTitle(row) || (lang === "fr" ? "Avec " : "With ") + other;
 
-const manageFor = (base: string, uid: string) => ({ url: `${base}/?account=1`, stopUrl: `${base}/api/unsubscribe?u=${uid}&t=${sign(uid)}` });
+const manageFor = (base: string, uid: string) => ({ url: `${base}/?account=notifications`, stopUrl: `${base}/api/unsubscribe?u=${uid}&t=${sign(uid)}` });
 
 // Who holds the pen: "me" = owner, "partner" = co-author.
 const holderId = (row: StoryRow) => (row.data.turn === "me" ? row.owner_id : row.coauthor_id);

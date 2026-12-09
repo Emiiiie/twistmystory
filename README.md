@@ -11,7 +11,8 @@ This is the `beta` branch, served at **beta.twistmystory.com**. The live market 
   - `POST /api/welcome` — called by the app right after sign-up: welcome e-mail (accounts less than an hour old only);
   - `POST /api/notify` — called by the app after a save or when an invitation is accepted: invitation of a past co-author, invitation accepted, "your turn", pen taken / more time given, story woken up, "story finished";
   - `GET /api/cron/reminders` — called every hour by Supabase (pg_cron): reminder 2 days before the deadline (1 day for 3-day turns, none after extra time was given); when the deadline passes, "time's up" to the late author and "your call" to the other; then "story asleep" (to both authors);
-  - `GET /api/unsubscribe` — "stop reminders" link.
+  - `/api/unsubscribe` — "stop reminders" link: the page asks for a click on a button first (`GET`), then turns reminders off (`POST`), because e-mail security scanners open links on their own.
+  - "Manage notifications" link (`/?account=notifications`): opens My account → Notifications (after signing in if needed), where the "Reminders before the deadline" switch saves `profiles.no_reminders`.
   Each e-mail is sent once (table `notifications`). Server variables (Vercel, Sensitive, beta): `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `CRON_SECRET`.
 
 ## Structure
