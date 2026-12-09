@@ -38,8 +38,8 @@ async function send(to: string, mail: Mail): Promise<boolean> {
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: FROM, to: [to], subject: mail.subject, html: mail.html }),
   });
-  if (!r.ok) { const t = (await r.text()).slice(0, 200); console.error("Resend refused the e-mail", r.status, t); note(`resend: ${r.status} ${t}`); }
-  else note("resend: sent");
+  if (!r.ok) { const t = (await r.text()).slice(0, 200); console.error("Resend refused the e-mail", r.status, t); note(`resend: ${r.status} (to @${to.split("@")[1] || "?"}) ${t}`); }
+  else note(`resend: sent to @${to.split("@")[1] || "?"}`);
   return r.ok;
 }
 
