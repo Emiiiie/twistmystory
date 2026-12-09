@@ -140,6 +140,11 @@ begin
   return new;
 end $$;
 
+-- Inactive accounts: last time the person opened the app, and when they were warned that their account
+-- would be deleted (after 3 years without any visit, 30 days after the warning). See sweepInactive in lib/server.ts.
+alter table public.profiles add column if not exists last_seen_at timestamptz not null default now();
+alter table public.profiles add column if not exists inactivity_warned_at timestamptz;
+
 -- Each e-mail is sent once: this log is only read and written by the server (secret key).
 create table if not exists public.notifications (
   story_id text not null,

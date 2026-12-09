@@ -6,11 +6,12 @@
 // While a field is empty, the page shows "à compléter" / "to be completed".
 // When a business is created (micro-entreprise…), fill in `business` with its legal form and SIRET number.
 export const OWNER = {
-  name: "", // first and last name of the person who publishes the app
-  address: "", // postal address
+  name: "Emie Malaval", // first and last name of the person who publishes the app
+  address: "", // postal address: not required while the publisher is a private individual; required once a business exists
   email: "hello@twistmystory.com", // contact address (must receive e-mail)
   business: "", // e.g. "Micro-entreprise, SIRET 123 456 789 00012" (empty while there is none)
-  dataRegion: "", // Supabase region where the database is hosted, e.g. "Union européenne (Francfort, Allemagne)"
+  // Supabase region where the database is hosted (eu-west-1 = Ireland).
+  dataRegion: { fr: "Union européenne (Irlande)", en: "European Union (Ireland)" },
 };
 
 export const UPDATED = { fr: "9 décembre 2026", en: "9 December 2026" };
@@ -37,13 +38,13 @@ function mentions(lang: Lang): Section[] {
   if (lang === "en") return [
     { h: "Publisher", p: [
       `Twist My Story is published by ${v(OWNER.name, lang)}, an individual${OWNER.business ? ` (${OWNER.business})` : ""}.`,
-      `Address: ${v(OWNER.address, lang)}.`,
+      ...(OWNER.address ? [`Address: ${OWNER.address}.`] : []),
       `Contact: ${mail()}.`,
       `Publication director: ${v(OWNER.name, lang)}.`,
     ] },
     { h: "Hosting", p: [
       `The site is hosted by <b>Vercel Inc.</b>, 440 N Barranca Ave #4133, Covina, CA 91723, United States (<a href="https://vercel.com">vercel.com</a>).`,
-      `Accounts and stories are stored by <b>Supabase, Inc.</b> (<a href="https://supabase.com">supabase.com</a>)${OWNER.dataRegion ? `, in the region: ${OWNER.dataRegion}` : ""}.`,
+      `Accounts and stories are stored by <b>Supabase, Inc.</b> (<a href="https://supabase.com">supabase.com</a>)${OWNER.dataRegion.en ? `, in the region: ${OWNER.dataRegion.en}` : ""}.`,
     ] },
     { h: "Intellectual property", p: [
       `The name Twist My Story, the logo, the design and the texts of the site belong to the publisher. They may not be reused without permission.`,
@@ -54,13 +55,13 @@ function mentions(lang: Lang): Section[] {
   return [
     { h: "Éditeur", p: [
       `Twist My Story est édité par ${v(OWNER.name, lang)}, particulier${OWNER.business ? ` (${OWNER.business})` : ""}.`,
-      `Adresse : ${v(OWNER.address, lang)}.`,
+      ...(OWNER.address ? [`Adresse : ${OWNER.address}.`] : []),
       `Contact : ${mail()}.`,
       `Directeur ou directrice de la publication : ${v(OWNER.name, lang)}.`,
     ] },
     { h: "Hébergement", p: [
       `Le site est hébergé par <b>Vercel Inc.</b>, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis (<a href="https://vercel.com">vercel.com</a>).`,
-      `Les comptes et les histoires sont stockés par <b>Supabase, Inc.</b> (<a href="https://supabase.com">supabase.com</a>)${OWNER.dataRegion ? `, dans la région : ${OWNER.dataRegion}` : ""}.`,
+      `Les comptes et les histoires sont stockés par <b>Supabase, Inc.</b> (<a href="https://supabase.com">supabase.com</a>)${OWNER.dataRegion.fr ? `, dans la région : ${OWNER.dataRegion.fr}` : ""}.`,
     ] },
     { h: "Propriété intellectuelle", p: [
       `Le nom Twist My Story, le logo, le design et les textes du site appartiennent à l’éditeur. Ils ne peuvent pas être réutilisés sans autorisation.`,
@@ -81,7 +82,7 @@ function conditions(lang: Lang): Section[] {
     { h: "Your account", p: [
       `You need an account to write. You must be at least <b>15 years old</b>, or have the permission of a parent or guardian.`,
       `Give a real e-mail address and keep your password to yourself: you are responsible for what is done with your account.`,
-      `You can delete your account at any time from <b>My account → Delete my account</b>.`,
+      `You can delete your account at any time from <b>My account → Delete my account</b>. An account unused for 3 years is deleted, after an e-mail warning 30 days before.`,
     ] },
     { h: "What you write", p: [
       `<b>Your passages belong to you.</b> A story written together is a joint work of its two authors.`,
@@ -118,7 +119,7 @@ function conditions(lang: Lang): Section[] {
     { h: "Votre compte", p: [
       `Il faut un compte pour écrire. Vous devez avoir au moins <b>15 ans</b>, ou l’accord d’un parent ou d’un tuteur.`,
       `Donnez une vraie adresse e-mail et gardez votre mot de passe pour vous : vous êtes responsable de ce qui est fait avec votre compte.`,
-      `Vous pouvez supprimer votre compte à tout moment dans <b>Mon compte → Supprimer mon compte</b>.`,
+      `Vous pouvez supprimer votre compte à tout moment dans <b>Mon compte → Supprimer mon compte</b>. Un compte inutilisé pendant 3 ans est supprimé, après un e-mail d’avertissement 30 jours avant.`,
     ] },
     { h: "Ce que vous écrivez", p: [
       `<b>Vos passages vous appartiennent.</b> Une histoire écrite à deux est une œuvre commune à ses deux auteurs.`,
@@ -167,13 +168,13 @@ function confidentialite(lang: Lang): Section[] {
       `<ul>
 <li><b>Your co-author</b> sees your first name and the passages you commit, never your e-mail address or your drafts.</li>
 <li><b>Anyone with a story’s reading link</b> can read it, with both authors’ first names.</li>
-<li><b>Our providers</b>, only to make the app work: Vercel (hosting), Supabase (accounts and database${OWNER.dataRegion ? `, region: ${OWNER.dataRegion}` : ""}), Resend (sending e-mails).</li>
+<li><b>Our providers</b>, only to make the app work: Vercel (hosting), Supabase (accounts and database${OWNER.dataRegion.en ? `, region: ${OWNER.dataRegion.en}` : ""}), Resend (sending e-mails).</li>
 </ul>`,
-      `Vercel and Resend are based in the United States, Supabase’s company too. Transfers of data outside the European Union are covered by the safeguards provided by the GDPR (European Commission standard contractual clauses and/or the EU-US Data Privacy Framework).`,
+      `Accounts and stories are stored in the European Union (Ireland). Vercel, Resend and the company Supabase are based in the United States: transfers of data outside the European Union are covered by the safeguards provided by the GDPR (European Commission standard contractual clauses and/or the EU-US Data Privacy Framework).`,
     ] },
     { h: "How long we keep it", p: [
       `<ul>
-<li>Your account and your drafts: until you delete your account.</li>
+<li>Your account and your drafts: as long as you use the app, until you delete your account. An account unused for <b>3 years</b> is deleted: you get an e-mail 30 days before, and signing in once is enough to keep it.</li>
 <li>Your committed passages: as long as the story exists for your co-author. If you delete your account, they stay in your co-authors’ stories, signed “Former author”, without your name.</li>
 <li>Technical logs: a few days at most, at our providers.</li>
 </ul>`,
@@ -206,13 +207,13 @@ function confidentialite(lang: Lang): Section[] {
       `<ul>
 <li><b>Votre coauteur</b> voit votre prénom et les passages que vous validez, jamais votre adresse e-mail ni vos brouillons.</li>
 <li><b>Toute personne qui a le lien de lecture</b> d’une histoire peut la lire, avec les prénoms des deux auteurs.</li>
-<li><b>Nos prestataires</b>, uniquement pour faire fonctionner l’app : Vercel (hébergement), Supabase (comptes et base de données${OWNER.dataRegion ? `, région : ${OWNER.dataRegion}` : ""}), Resend (envoi des e-mails).</li>
+<li><b>Nos prestataires</b>, uniquement pour faire fonctionner l’app : Vercel (hébergement), Supabase (comptes et base de données${OWNER.dataRegion.fr ? `, région : ${OWNER.dataRegion.fr}` : ""}), Resend (envoi des e-mails).</li>
 </ul>`,
-      `Vercel et Resend sont établis aux États-Unis, la société Supabase aussi. Les transferts de données hors de l’Union européenne sont encadrés par les garanties prévues par le RGPD (clauses contractuelles types de la Commission européenne et/ou Data Privacy Framework UE–États-Unis).`,
+      `Les comptes et les histoires sont stockés dans l’Union européenne (Irlande). Vercel, Resend et la société Supabase sont établis aux États-Unis : les transferts de données hors de l’Union européenne sont encadrés par les garanties prévues par le RGPD (clauses contractuelles types de la Commission européenne et/ou Data Privacy Framework UE–États-Unis).`,
     ] },
     { h: "Combien de temps", p: [
       `<ul>
-<li>Votre compte et vos brouillons : jusqu’à la suppression de votre compte.</li>
+<li>Votre compte et vos brouillons : tant que vous utilisez l’app, jusqu’à la suppression de votre compte. Un compte inutilisé pendant <b>3 ans</b> est supprimé : vous recevez un e-mail 30 jours avant, et il suffit de vous connecter une fois pour le garder.</li>
 <li>Vos passages validés : tant que l’histoire existe chez votre coauteur. Si vous supprimez votre compte, ils restent dans ses histoires, signés « Ancien auteur », sans votre nom.</li>
 <li>Les journaux techniques : quelques jours au plus, chez nos prestataires.</li>
 </ul>`,

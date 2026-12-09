@@ -1481,6 +1481,7 @@ class Component extends DCLogic {
 
   async startSession(user, { keepLocal = false, stay = false } = {}) {
     this.uid = user.id;
+    api.touchSeen(user.id).catch(() => {});
     const acct = await api.loadProfile(user);
     if (acct.first) ME.name = acct.first;
     this.sync = new api.StorySync(user.id, ME);

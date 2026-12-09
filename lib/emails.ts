@@ -347,6 +347,26 @@ export function titleMail(o: { lang: Lang; from: string; title: string; counter:
   };
 }
 
+// Account unused for 3 years: it will be deleted on o.date unless the person signs in.
+export function inactiveMail(o: { lang: Lang; date: number; url: string }): Mail {
+  const fr = o.lang === "fr";
+  const day = new Intl.DateTimeFormat(fr ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).format(new Date(o.date));
+  const subject = fr ? "Votre compte Twist My Story va être supprimé" : "Your Twist My Story account will be deleted";
+  return {
+    subject,
+    html: layout({
+      lang: o.lang, title: subject,
+      preheader: fr ? `Connectez-vous avant le ${day} pour le garder.` : `Sign in before ${day} to keep it.`,
+      kicker: fr ? "Votre compte" : "Your account",
+      heading: fr ? "Vous nous manquez" : "We miss you",
+      body: fr
+        ? `Vous ne vous êtes pas connecté à Twist My Story depuis 3 ans. Pour protéger vos données, votre compte sera supprimé le ${b(day)}.<br><br>Pour le garder, il suffit de vous connecter une fois d’ici là. Sinon, vos passages validés resteront dans les histoires de vos coauteurs, signés « Ancien auteur ».`
+        : `You haven’t signed in to Twist My Story for 3 years. To protect your data, your account will be deleted on ${b(day)}.<br><br>To keep it, just sign in once before then. Otherwise, the passages you committed will stay in your co-authors’ stories, signed “Former author”.`,
+      cta: { label: fr ? "Garder mon compte" : "Keep my account", url: o.url },
+    }),
+  };
+}
+
 // 09 — nobody wrote in time: the story fell asleep (sent to both authors). o.story: own title, empty when it has none.
 export function asleepMail(o: { lang: Lang; other: string; story: string; url: string; manage: Layout["manage"] }): Mail {
   const fr = o.lang === "fr";

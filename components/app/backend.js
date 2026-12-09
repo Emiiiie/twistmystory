@@ -156,6 +156,11 @@ export async function checkPassword(email, password) {
 export const setPassword = (password) => sb.auth.updateUser({ password });
 export const setEmail = (email) => sb.auth.updateUser({ email }, { emailRedirectTo: window.location.origin + "/" });
 
+// The person opened the app: they are active (an account is deleted only after 3 years without any visit).
+export async function touchSeen(uid) {
+  await sb.from("profiles").update({ last_seen_at: new Date().toISOString(), inactivity_warned_at: null }).eq("id", uid);
+}
+
 export async function saveLang(uid, lang) {
   await sb.from("profiles").update({ lang }).eq("id", uid);
 }

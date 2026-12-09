@@ -15,6 +15,10 @@ This is the `beta` branch, served at **beta.twistmystory.com**. The live market 
   - "Manage notifications" link (`/?account=notifications`): opens My account → Notifications (after signing in if needed), where the "Reminders before the deadline" switch saves `profiles.no_reminders`.
   Each e-mail is sent once (table `notifications`). Server variables (Vercel, Sensitive, beta): `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `CRON_SECRET`.
 
+## Inactive accounts
+
+The app writes `profiles.last_seen_at` each time it opens. The hourly job (`/api/cron/reminders` → `sweepInactive` in `lib/server.ts`) e-mails accounts unused for 3 years ("your account will be deleted on …"), then deletes them 30 days later (same as "Delete my account") unless the person came back. Needs the two `profiles` columns from `supabase/schema.sql`.
+
 ## Legal pages
 
 `/mentions-legales`, `/conditions`, `/confidentialite` (English with `?lang=en`), content in `lib/legal.ts`. The publisher's details are in `OWNER` at the top of that file: empty fields show "à compléter". Discreet links at the bottom of the home page, My stories, the library, My account and the reading page, and at sign-up. Update the pages whenever data, e-mails, providers or payment change. Fonts are self-hosted (`@fontsource`, imported in `app/layout.tsx`): no request goes to Google.

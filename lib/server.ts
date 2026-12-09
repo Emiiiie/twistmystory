@@ -4,7 +4,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { dueFor } from "./schedule";
-import { excerpt, titleMail, welcomeMail, acceptedMail, asleepMail, wokenMail, inviteMail, turnMail, reminderMail, lateMail, chooseMail, grantedMail, claimedMail, endedMail, type Lang, type Mail } from "./emails";
+import { excerpt, inactiveMail, titleMail, welcomeMail, acceptedMail, asleepMail, wokenMail, inviteMail, turnMail, reminderMail, lateMail, chooseMail, grantedMail, claimedMail, endedMail, type Lang, type Mail } from "./emails";
 
 const FROM = "Twist My Story <hello@twistmystory.com>";
 const DAY = 864e5, HOUR = 36e5;
@@ -300,4 +300,31 @@ export async function deleteAccount(uid: string): Promise<{ ok: boolean; stories
   const { error: e } = await db().auth.admin.deleteUser(uid);
   if (e) throw new Error("delete user: " + e.message);
   return { ok: true, stories: kept, removed };
+}
+
+// ───────── Inactive accounts (called by the hourly job) ─────────
+// 3 years without opening the app: a warning e-mail. 30 days later, still no visit: the account is deleted
+// (same as "Delete my account"). Opening the app resets both (touchSeen in components/app/backend.js).
+const INACTIVE_AFTER = 3 * 365 * DAY, NOTICE = 30 * DAY;
+
+export async function sweepInactive(base: string): Promise<{ warned: number; deleted: number }> {
+  const now = Date.now();
+  let warned = 0, deleted = 0;
+  const { data: toWarn } = await db().from("profiles").select("id").is("inactivity_warned_at", null)
+    .lt("last_seen_at", new Date(now - INACTIVE_AFTER).toISOString()).limit(50);
+  for (const { id } of toWarn || []) {
+    const p = await person(id);
+    if (!p) continue;
+    const { error } = await db().from("profiles").update({ inactivity_warned_at: new Date(now).toISOString() }).eq("id", id).is("inactivity_warned_at", null);
+    if (error) continue;
+    if (await send(p.email, inactiveMail({ lang: p.lang, date: now + NOTICE, url: `${base}/` }))) warned++;
+    else await db().from("profiles").update({ inactivity_warned_at: null }).eq("id", id);
+  }
+  const { data: toDelete } = await db().from("profiles").select("id,last_seen_at,inactivity_warned_at")
+    .lt("inactivity_warned_at", new Date(now - NOTICE).toISOString()).limit(20);
+  for (const r of toDelete || []) {
+    if (new Date(r.last_seen_at).getTime() > new Date(r.inactivity_warned_at).getTime()) continue; // came back
+    try { await deleteAccount(r.id); deleted++; } catch (e) { console.error("inactive deletion failed", e instanceof Error ? e.message : e); }
+  }
+  return { warned, deleted };
 }
