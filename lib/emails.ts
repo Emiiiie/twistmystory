@@ -168,7 +168,6 @@ export function acceptedMail(o: { lang: Lang; from: string; story: string; owner
 // 05 — the co-author committed their turn
 export function turnMail(o: { lang: Lang; from: string; story: string; quote: string; deadline: number; url: string; manage: Layout["manage"] }): Mail {
   const fr = o.lang === "fr";
-
   const subject = fr ? `${o.from} a écrit la suite. À vous de jouer !` : `${o.from} wrote what comes next. Your turn!`;
   return {
     subject,
