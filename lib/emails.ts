@@ -336,7 +336,7 @@ export function titleMail(o: { lang: Lang; from: string; title: string; counter:
       heading: subject,
       quote: fr ? `« ${o.title} »` : `“${o.title}”`,
       body: (o.counter
-        ? (fr ? `${esc(o.from)} préfère ce titre pour votre histoire.` : `${esc(o.from)} would rather call your story this.`)
+        ? (fr ? `${esc(o.from)} propose ce titre pour votre histoire.` : `${esc(o.from)} proposes this title for your story.`)
         : (fr ? `${esc(o.from)} propose d’appeler votre histoire ainsi${instead}.` : `${esc(o.from)} proposes to call your story this${instead}.`))
         + (fr
           ? ` L’histoire est terminée dans tous les cas&nbsp;: il ne reste qu’à trancher le titre. Acceptez-le, ou proposez-en un autre. Une fois choisi, il se fige.`
