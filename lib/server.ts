@@ -4,7 +4,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { dueFor } from "./schedule";
-import { excerpt, welcomeMail, acceptedMail, asleepMail, wokenMail, inviteMail, turnMail, reminderMail, lateMail, chooseMail, grantedMail, claimedMail, endedMail, type Lang, type Mail } from "./emails";
+import { excerpt, titleMail, welcomeMail, acceptedMail, asleepMail, wokenMail, inviteMail, turnMail, reminderMail, lateMail, chooseMail, grantedMail, claimedMail, endedMail, type Lang, type Mail } from "./emails";
 
 const FROM = "Twist My Story <hello@twistmystory.com>";
 const DAY = 864e5, HOUR = 36e5;
@@ -144,6 +144,19 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
     })));
   }
 
+  // Ended with a title proposal: the other author is asked to accept it or propose another one.
+  // "Story complete!" only goes out once the title is settled.
+  if (d.status === "ended" && d.titleProposal && d.titleProposal.title) {
+    const p = d.titleProposal, fromId = p.by === "partner" ? row.coauthor_id : row.owner_id;
+    if (fromId !== callerId) return;
+    const [to, from] = await Promise.all([person(otherId(row, fromId)), person(fromId)]);
+    if (to && from) await once(row.id, "title", String(p.at || p.title), () => send(to.email, titleMail({
+      lang: to.lang, from: from.first, title: String(p.title), counter: !!p.counter, current: realTitle(row), url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+    })));
+    return;
+  }
+
+  // Story finished (title settled): "Story complete!" to the other author, once.
   if (d.status === "ended") {
     const to = await person(otherId(row, callerId)), from = await person(callerId);
     if (to && from) await once(row.id, "ended", to.id, () => send(to.email, endedMail({

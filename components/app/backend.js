@@ -303,7 +303,7 @@ export class StorySync {
         this.rows.set(view.id, out[0]);
         const before = row.data || {}, after = out[0].data || {};
         const invited = (x) => !!(x.partner && x.partner.invited);
-        if ((after.chapters || []).length !== (before.chapters || []).length || after.status !== before.status || invited(after) !== invited(before) || after.wokeAt !== before.wokeAt || after.penTakenAt !== before.penTakenAt || after.timeGivenAt !== before.timeGivenAt) notify(view.id);
+        if ((after.chapters || []).length !== (before.chapters || []).length || after.status !== before.status || invited(after) !== invited(before) || after.wokeAt !== before.wokeAt || after.penTakenAt !== before.penTakenAt || after.timeGivenAt !== before.timeGivenAt || same(after.titleProposal || null, before.titleProposal || null) === false) notify(view.id);
         return;
       }
       // Someone else saved in between: merge both changes, then try again.

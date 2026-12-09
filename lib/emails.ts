@@ -319,6 +319,34 @@ export function endedMail(o: { lang: Lang; other: string; story: string; url: st
   };
 }
 
+// 08b — the story ended with a title proposal (or a counter-proposal): the other author accepts it or proposes another one.
+// o.current: the story's own title, empty when it has none. "Story complete!" is sent once the title is settled.
+export function titleMail(o: { lang: Lang; from: string; title: string; counter: boolean; current: string; url: string; manage: Layout["manage"] }): Mail {
+  const fr = o.lang === "fr";
+  const subject = o.counter
+    ? (fr ? `${o.from} propose un autre titre` : `${o.from} proposes another title`)
+    : (fr ? `${o.from} accepte la fin et propose un titre` : `${o.from} accepted the ending and proposes a title`);
+  const instead = o.current && !o.counter ? (fr ? ` au lieu de <i>${esc(o.current)}</i>` : ` instead of <i>${esc(o.current)}</i>`) : "";
+  return {
+    subject,
+    html: layout({
+      lang: o.lang, title: subject,
+      preheader: fr ? `Il ne reste qu’à choisir le titre : acceptez « ${o.title} » ou proposez-en un autre.` : `Only the title is left to settle: accept “${o.title}” or propose another one.`,
+      kicker: fr ? "Un titre à choisir" : "A title to settle",
+      heading: subject,
+      quote: fr ? `« ${o.title} »` : `“${o.title}”`,
+      body: (o.counter
+        ? (fr ? `${esc(o.from)} préfère ce titre pour votre histoire.` : `${esc(o.from)} would rather call your story this.`)
+        : (fr ? `${esc(o.from)} propose d’appeler votre histoire ainsi${instead}.` : `${esc(o.from)} proposes to call your story this${instead}.`))
+        + (fr
+          ? ` L’histoire est terminée dans tous les cas&nbsp;: il ne reste qu’à trancher le titre. Acceptez-le, ou proposez-en un autre. Une fois choisi, il se fige.`
+          : ` The story is finished either way: only the title is left to settle. Accept it, or propose another one. Once chosen, it’s sealed.`),
+      cta: { label: fr ? "Choisir le titre" : "Settle the title", url: o.url },
+      manage: o.manage,
+    }),
+  };
+}
+
 // 09 — nobody wrote in time: the story fell asleep (sent to both authors). o.story: own title, empty when it has none.
 export function asleepMail(o: { lang: Lang; other: string; story: string; url: string; manage: Layout["manage"] }): Mail {
   const fr = o.lang === "fr";
