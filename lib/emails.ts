@@ -165,9 +165,27 @@ export function acceptedMail(o: { lang: Lang; from: string; story: string; owner
   };
 }
 
-// 05 — the co-author committed their turn
-export function turnMail(o: { lang: Lang; from: string; story: string; quote: string; deadline: number; url: string; manage: Layout["manage"] }): Mail {
+// 05 — the co-author committed their turn. endProposed: with it, they propose that the story ends here.
+export function turnMail(o: { lang: Lang; from: string; story: string; quote: string; deadline: number; url: string; manage: Layout["manage"]; endProposed?: boolean }): Mail {
   const fr = o.lang === "fr";
+  if (o.endProposed) {
+    const subject = fr ? `${o.from} propose que l’histoire se termine ici` : `${o.from} proposes that the story ends here`;
+    return {
+      subject,
+      html: layout({
+        lang: o.lang, title: subject,
+        preheader: fr ? `Acceptez la fin, ou écrivez la suite. Vous avez jusqu’au ${when(o.deadline, "fr")}.` : `Accept the ending, or write on. You have until ${when(o.deadline, "en")}.`,
+        kicker: fr ? `${o.from} propose la fin` : `${o.from} proposes the end`,
+        heading: subject,
+        story: { title: o.story, with: o.from, quote: excerpt(o.quote, 220) },
+        body: fr
+          ? `Vous pouvez accepter la proposition de fin ou écrire la suite. En acceptant la fin, vous pouvez aussi proposer un autre titre. Vous avez jusqu’au ${b(when(o.deadline, "fr"))} pour répondre.`
+          : `You can accept the ending or write on. When you accept, you can also propose another title. You have until ${b(when(o.deadline, "en"))} to answer.`,
+        cta: { label: fr ? "Répondre" : "Answer", url: o.url },
+        manage: o.manage,
+      }),
+    };
+  }
   const subject = fr ? `${o.from} a écrit la suite. À vous de jouer !` : `${o.from} wrote what comes next. Your turn!`;
   return {
     subject,

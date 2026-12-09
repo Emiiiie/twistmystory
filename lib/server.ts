@@ -148,8 +148,9 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
   // "Story complete!" only goes out once the title is settled.
   if (d.status === "ended" && d.titleProposal && d.titleProposal.title) {
     const p = d.titleProposal, fromId = p.by === "partner" ? row.coauthor_id : row.owner_id;
-    if (fromId !== callerId) return;
+    if (fromId !== callerId) { note("title: waiting for the other author"); return; }
     const [to, from] = await Promise.all([person(otherId(row, fromId)), person(fromId)]);
+    if (!to || !from) note(`title: person missing (${!to ? "recipient" : "sender"})`);
     if (to && from) await once(row.id, "title", String(p.at || p.title), () => send(to.email, titleMail({
       lang: to.lang, from: from.first, title: String(p.title), counter: !!p.counter, current: realTitle(row), url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
     })));
@@ -174,7 +175,7 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
     if (!to || !from) note(`turn: person missing (${!to ? "recipient" : "sender"})`);
     if (to && from) await once(row.id, "turn", String(chapters.length), () => send(to.email, turnMail({
       lang: to.lang, from: from.first, story: titleFor(row, from.first, to.lang), quote: excerpt(last.text),
-      deadline: d.deadline, url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+      deadline: d.deadline, url: `${base}/j/${row.id}`, manage: manageFor(base, to.id), endProposed: !!d.endProposal,
     })));
   }
 }
