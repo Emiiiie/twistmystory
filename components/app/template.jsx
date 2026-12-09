@@ -363,15 +363,15 @@ export default function render(v) {
             </main>
             <footer style={sx("padding:18px 40px;border-top:1px solid rgba(28,30,42,.12);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;font-size:12px")}>
               {" "}
-              <a href="#" style={sx("color:#5c5750")}>
+              <a href={v.lgLegal} target="_blank" rel="noopener" style={sx("color:#5c5750")}>
                 {v.W.legal}
               </a>
               {" "}
-              <a href="#" style={sx("color:#5c5750")}>
+              <a href={v.lgTerms} target="_blank" rel="noopener" style={sx("color:#5c5750")}>
                 {v.W.terms}
               </a>
               {" "}
-              <a href="#" style={sx("color:#5c5750")}>
+              <a href={v.lgPrivacy} target="_blank" rel="noopener" style={sx("color:#5c5750")}>
                 {v.W.privacy}
               </a>
               {" "}
@@ -498,8 +498,12 @@ export default function render(v) {
               {" "}
               <span style={sx("font-size:12px;color:#6d7180")}>
                 {v.W.agree}{" "}
-                <a href="#" style={sx("color:#5c5750")}>
+                <a href={v.lgTerms} target="_blank" rel="noopener" style={sx("color:#5c5750")}>
                   {v.W.terms}
+                </a>
+                {" "}{v.W.agreeAnd}{" "}
+                <a href={v.lgPrivacy} target="_blank" rel="noopener" style={sx("color:#5c5750")}>
+                  {v.W.privacyPolicy}
                 </a>
                 .
               </span>
@@ -1137,6 +1141,11 @@ export default function render(v) {
               </>
             ) : null}
           </main>
+          <footer style={sx("padding:28px 20px 32px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;font-size:12px")}>
+            <a href={v.lgLegal} target="_blank" rel="noopener" style={sx("color:#8a857c")}>{v.W.legal}</a>
+            <a href={v.lgTerms} target="_blank" rel="noopener" style={sx("color:#8a857c")}>{v.W.terms}</a>
+            <a href={v.lgPrivacy} target="_blank" rel="noopener" style={sx("color:#8a857c")}>{v.W.privacy}</a>
+          </footer>
         </>
       ) : null}
       {v.isSub ? (
@@ -1616,6 +1625,11 @@ export default function render(v) {
               {" "}
             </section>
           </main>
+          <footer style={sx("padding:28px 20px 32px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;font-size:12px")}>
+            <a href={v.lgLegal} target="_blank" rel="noopener" style={sx("color:#8a857c")}>{v.W.legal}</a>
+            <a href={v.lgTerms} target="_blank" rel="noopener" style={sx("color:#8a857c")}>{v.W.terms}</a>
+            <a href={v.lgPrivacy} target="_blank" rel="noopener" style={sx("color:#8a857c")}>{v.W.privacy}</a>
+          </footer>
         </>
       ) : null}
       {v.isArchive ? (
@@ -1709,6 +1723,11 @@ export default function render(v) {
               ))}
             </div>
           </main>
+          <footer style={sx("padding:28px 20px 32px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;font-size:12px")}>
+            <a href={v.lgLegal} target="_blank" rel="noopener" style={sx("color:#8a857c")}>{v.W.legal}</a>
+            <a href={v.lgTerms} target="_blank" rel="noopener" style={sx("color:#8a857c")}>{v.W.terms}</a>
+            <a href={v.lgPrivacy} target="_blank" rel="noopener" style={sx("color:#8a857c")}>{v.W.privacy}</a>
+          </footer>
         </>
       ) : null}
       {v.isSeriesView ? (
@@ -2148,8 +2167,12 @@ export default function render(v) {
                   {" "}
                   <span style={sx("margin-top:8px;font-size:12px;color:#6d7180")}>
                     {v.W.agree}{" "}
-                    <a href="#" style={sx("color:#5c5750")}>
+                    <a href={v.lgTerms} target="_blank" rel="noopener" style={sx("color:#5c5750")}>
                       {v.W.terms}
+                    </a>
+                    {" "}{v.W.agreeAnd}{" "}
+                    <a href={v.lgPrivacy} target="_blank" rel="noopener" style={sx("color:#5c5750")}>
+                      {v.W.privacyPolicy}
                     </a>
                     .
                   </span>
@@ -2478,6 +2501,11 @@ export default function render(v) {
               </div>
             </section>
           </main>
+          <footer style={sx("padding:28px 20px 32px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;font-size:12px")}>
+            <a href={v.lgLegal} target="_blank" rel="noopener" style={sx("color:#8a857c")}>{v.W.legal}</a>
+            <a href={v.lgTerms} target="_blank" rel="noopener" style={sx("color:#8a857c")}>{v.W.terms}</a>
+            <a href={v.lgPrivacy} target="_blank" rel="noopener" style={sx("color:#8a857c")}>{v.W.privacy}</a>
+          </footer>
         </>
       ) : null}
       {v.isStory ? (
@@ -3932,8 +3960,12 @@ export default function render(v) {
                           {" "}
                           <span style={sx("font-size:12px;color:var(--color-neutral-500);text-align:center")}>
                             {v.W.agree}{" "}
-                            <a href="#" style={sx("color:var(--color-neutral-400)")}>
+                            <a href={v.lgTerms} target="_blank" rel="noopener" style={sx("color:var(--color-neutral-400)")}>
                               {v.W.terms}
+                            </a>
+                            {" "}{v.W.agreeAnd}{" "}
+                            <a href={v.lgPrivacy} target="_blank" rel="noopener" style={sx("color:var(--color-neutral-400)")}>
+                              {v.W.privacyPolicy}
                             </a>
                             .
                           </span>
@@ -3982,8 +4014,12 @@ export default function render(v) {
                           {" "}
                           <span style={sx("font-size:12px;color:var(--color-neutral-500);text-align:center")}>
                             {v.W.agree}{" "}
-                            <a href="#" style={sx("color:var(--color-neutral-400)")}>
+                            <a href={v.lgTerms} target="_blank" rel="noopener" style={sx("color:var(--color-neutral-400)")}>
                               {v.W.terms}
+                            </a>
+                            {" "}{v.W.agreeAnd}{" "}
+                            <a href={v.lgPrivacy} target="_blank" rel="noopener" style={sx("color:var(--color-neutral-400)")}>
+                              {v.W.privacyPolicy}
                             </a>
                             .
                           </span>

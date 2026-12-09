@@ -9,6 +9,9 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/eb-garamond": "^5.3.1",
+    "@fontsource/im-fell-english": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
     "@supabase/supabase-js": "2.120.0",
     "next": "16.4.5",
     "react": "19.2.0",
