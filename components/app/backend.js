@@ -191,6 +191,17 @@ export async function saveReminders(uid, on) {
   return !error && Array.isArray(data) && data.length === 1;
 }
 
+// Deletes one story for good on the server (see app/api/story/delete), and this person's draft of it. True when done.
+export async function deleteStory(id) {
+  const { data } = await sb.auth.getSession();
+  const token = data && data.session && data.session.access_token;
+  if (!token) return false;
+  const r = await fetch("/api/story/delete", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+  if (!r.ok) return false;
+  try { await sb.from("drafts").delete().eq("story_id", id); } catch (e) {}
+  return true;
+}
+
 // Deletes the signed-in person's account on the server (see app/api/account/delete). True when done.
 export async function deleteAccount() {
   const { data } = await sb.auth.getSession();
@@ -253,6 +264,12 @@ export class StorySync {
   }
 
   known(id) { return this.rows.has(id); }
+
+  // A story deleted on the server: forget it here, and drop any save still waiting for it.
+  forget(id) {
+    clearTimeout(this.timers.get(id));
+    this.timers.delete(id); this.pending.delete(id); this.rows.delete(id);
+  }
 
   async loadAll() {
     const { data, error } = await sb.from("stories").select("id,owner_id,coauthor_id,version,data").order("created_at", { ascending: false });

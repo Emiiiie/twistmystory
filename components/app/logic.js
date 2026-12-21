@@ -736,6 +736,7 @@ class Component extends DCLogic {
     try {
       for (const id of [...this._dDirty]) {
         this._dDirty.delete(id);
+        if (this._deleted && this._deleted.has(id)) continue; // Story deleted: its draft is gone too.
         const ok = await api.saveDraft(uid, id, (this.state.drafts || {})[id] || '', at[id] || Date.now());
         if (!ok) { this._dDirty.add(id); failed = true; break; }
       }
@@ -1580,6 +1581,21 @@ class Component extends DCLogic {
     this.notice(T().acct.delDone);
   }
 
+  // "Delete this story": erased on the server first (otherwise it would come back at the next sign-in), then here.
+  async deleteStoryNow(did) {
+    if (!did || this._delBusy) return;
+    if (api.backendOn && this.sync && this.sync.known(did)) {
+      this._delBusy = true;
+      const ok = await api.deleteStory(did).catch(() => false);
+      this._delBusy = false;
+      if (!ok) { this.setState({ dialog: null, delId: null }); this.notice(T().netErr); return; }
+    }
+    if (this.sync) this.sync.forget(did);
+    (this._deleted = this._deleted || new Set()).add(did);
+    this.setState(st => { const drafts = { ...(st.drafts || {}) }; delete drafts[did]; return { stories: st.stories.filter(x => x.id !== did), drafts, dialog: null, delId: null, view: st.view && st.view.id === did ? { name: 'dash' } : st.view }; });
+    window.scrollTo(0, 0);
+  }
+
   async signOutNow() {
     clearInterval(this.pullT);
     try { await this.flushDrafts(); } catch (e) {}
@@ -1922,7 +1938,7 @@ class Component extends DCLogic {
           confirmCancelInvite: () => { if (!s) return; this.patch(s.id, () => ({ partner: { name: k === 'named' ? s.partner.name : '', g: s.partner.g, declined: true, cancelled: true }, pair: 'invite' })); this.setState({ dialog: null }); } }; })(),
       dlgDelStory: dialog === 'delStory', askDelStory: () => { if (s) this.setState({ dialog: 'delStory', delId: s.id }); },
       delBody: (() => { const d = this.state.stories.find(x => x.id === this.state.delId); return d ? L.delBody(d.title || this.view(d).title) : ''; })(),
-      confirmDelStory: () => { const did = this.state.delId; this.setState(st => ({ stories: st.stories.filter(x => x.id !== did), dialog: null, delId: null, view: st.view && st.view.id === did ? { name: 'dash' } : st.view })); },
+      confirmDelStory: () => this.deleteStoryNow(this.state.delId),
       dlgAccept: dialog === 'accept',
       ...(() => { const d = this.state.stories.find(x => x.id === this.state.acceptId), blank = !!d && !d.chapters.length;
         return { acceptHeading: blank ? L.acceptHeadingBlank(d.partner.name) : L.acceptHeading, acceptBody: d ? (blank ? L.acceptBodyBlank(d.partner.name, d.partner.g, periodLabel(d.period)) : L.acceptBody(periodLabel(d.period))) : '', acceptCta: blank ? L.inviteAccept : L.joinAccept }; })(),

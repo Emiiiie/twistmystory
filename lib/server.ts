@@ -302,6 +302,21 @@ export async function deleteAccount(uid: string): Promise<{ ok: boolean; stories
   return { ok: true, stories: kept, removed };
 }
 
+// "Delete this story" (offered once the co-author declined or the invitation was cancelled): only its
+// owner can delete it, and only while nobody else is writing in it. Removes it for good.
+export async function deleteStory(uid: string, id: string): Promise<boolean> {
+  const { data: row, error } = await db().from("stories").select("id,owner_id,coauthor_id,data").eq("id", id).maybeSingle();
+  if (error) throw new Error("story: " + error.message);
+  if (!row) return true; // Already gone.
+  const d = (row as StoryRow).data || {}, p = d.partner || {};
+  if (row.owner_id !== uid) return false;
+  if (row.coauthor_id && !p.invited && !p.declined) return false;
+  await db().from("notifications").delete().eq("story_id", id);
+  const { error: e } = await db().from("stories").delete().eq("id", id);
+  if (e) throw new Error("delete story: " + e.message);
+  return true;
+}
+
 // ───────── Inactive accounts (called by the hourly job) ─────────
 // 3 years without opening the app: a warning e-mail. 30 days later, still no visit: the account is deleted
 // (same as "Delete my account"). Opening the app resets both (touchSeen in components/app/backend.js).
