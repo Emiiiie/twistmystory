@@ -1552,7 +1552,9 @@ class Component extends DCLogic {
       if (r.error) { this.setState({ loginErr: r.error.status === 429 ? 'many' : 'bad' }); return; }
       const join = this.state.pendingJoin, acctLink = this.state.pendingAcct && !join;
       await this.startSession(r.user, { stay: !!join });
-      this.setState({ loginPw: '', loginErr: false, pendingNew: false, pendingAcct: false });
+      // A story started as a guest before signing in is not kept: leave guest mode, or the story's
+      // back button would still say "Home" and lead to the welcome page.
+      this.setState({ loginPw: '', loginErr: false, pendingNew: false, pendingAcct: false, vfGuest: false, vfGuestId: null, vfGuestName: null, vfArrGuest: false });
       window.scrollTo(0, 0);
       if (acctLink) this.openNotifications();
       if (join) await this.finishJoin(join, ME.name);
@@ -1589,7 +1591,7 @@ class Component extends DCLogic {
     }
     this.sync = null; this.uid = null;
     try { await api.signOut(); } catch (e) {}
-    this.setState({ accountOpen: false, hasAccount: false, acctVia: null, acct: null, stories: [], view: { name: 'welcome' } });
+    this.setState({ accountOpen: false, hasAccount: false, acctVia: null, acct: null, stories: [], view: { name: 'welcome' }, vfGuest: false, vfGuestId: null, vfGuestName: null, vfArrGuest: false });
     window.scrollTo(0, 0);
   }
 
@@ -1708,7 +1710,7 @@ class Component extends DCLogic {
       libItems, seriesVols, isSeriesView: view.name === 'series', seriesTitle: sKey || '', seriesCanContinue: seriesOpen, seriesNextCta: seriesLast ? LS.sequelCta(LS.volume((seriesLast.volume || 1) + 1)) : '', seriesNextLabel: seriesLast ? LS.volume((seriesLast.volume || 1) + 1) : '', startSeriesNext: () => this.startSequelFor(seriesLast), seriesWriting: LS.seriesWriting,
       ...this.welcomeVals(L), ...this.joinVals(L), ...this.readVals(L), invites, hasInvites: invites.length + declines.length > 0, declines, hasDeclines: declines.length > 0, declinesHead: declines.length > 1 ? L.declinesHeadN : L.declinesHead1, invitesHead: L.invitesHead(invites.length + declines.length),
       isDash: view.name === 'dash', emptyCtaLabel: (this.state.draftPending || this.state.vfStep) ? L.readCtaResume : L.emptyCta, dashEmpty: !!this.props.emptyLibrary || this.state.stories.length === 0, dashFull: !(this.props.emptyLibrary || this.state.stories.length === 0), isArchive: view.name === 'archive', ...this.accountVals(L), ...this.subVals(L), isStory: !!s, isPartnerView: flip,
-      backLabel: this.state.vfGuest ? L.vfBackWelcome : (s && s.series) ? '\u2190 ' + s.series : (s && view.from === 'dash') ? L.backHome : (s && view.from === 'archive') ? L.backLibrary : (s && s.status === 'ended') ? L.backLibrary : L.backHome,
+      backLabel: (this.state.vfGuest && !this.state.hasAccount) ? L.vfBackWelcome : (s && s.series) ? '\u2190 ' + s.series : (s && view.from === 'dash') ? L.backHome : (s && view.from === 'archive') ? L.backLibrary : (s && s.status === 'ended') ? L.backLibrary : L.backHome,
       navName: s ? story.myName : (flip ? L.partner : ME.name),
       navColor: s ? story.myColor : (flip ? NEUTRAL : css('amber-1')),
       myPenColor: '#2b241c',
@@ -1720,7 +1722,7 @@ class Component extends DCLogic {
       signOut: () => this.signOutNow(),
       goHome: () => { this.setState({ view: { name: 'dash' }, accountOpen: false }); window.scrollTo(0, 0); },
       showBack: !!s && !!((s.series) || view.from === 'archive' || (view.from !== 'dash' && s.status === 'ended')),
-      goBack: () => { if (this.state.vfGuest) { this.setState({ view: { name: 'welcome' } }); window.scrollTo(0, 0); return; } this.setState({ view: (s && s.series) ? { name: 'series', key: s.series } : (s && (view.from === 'dash' || view.from === 'archive')) ? { name: view.from } : { name: (s && s.status === 'ended') ? 'archive' : 'dash' } }); window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0)); },
+      goBack: () => { if (this.state.vfGuest && !this.state.hasAccount) { this.setState({ view: { name: 'welcome' } }); window.scrollTo(0, 0); return; } this.setState({ view: (s && s.series) ? { name: 'series', key: s.series } : (s && (view.from === 'dash' || view.from === 'archive')) ? { name: view.from } : { name: (s && s.status === 'ended') ? 'archive' : 'dash' } }); window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0)); },
       fbackOp: this.state.fbackOn ? 1 : 0, fbackPe: this.state.fbackOn ? 'auto' : 'none',
       goArchive: () => { this.setState({ view: { name: 'archive' } }); window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0)); },
       priceLine: freeAvail ? L.priceFree : L.pricePaid,
