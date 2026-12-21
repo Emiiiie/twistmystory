@@ -1449,7 +1449,7 @@ class Component extends DCLogic {
     try { user = await api.currentUser(); } catch (e) {}
     if (user) { try { await this.startSession(user); } catch (e) { this.notice(T().netErr); } }
     if (route || q.has('reset') || q.has('account')) window.history.replaceState(null, '', '/');
-    if (route && route[1] === 'j') await this.openInvite(route[2]);
+    if (route && route[1] === 'j') await this.openInvite(route[2], q.has('m'));
     else if (route) await this.openPublic(route[2]);
     else if (q.has('account') && user) this.openNotifications();
     else if (q.has('account')) this.setState({ pendingAcct: true, view: { name: 'wlogin' }, loginBack: { name: 'welcome' }, forgotSent: false, loginErr: false });
@@ -1624,15 +1624,22 @@ class Component extends DCLogic {
   }
 
   // Invitation link: /j/<story id>
-  async openInvite(id) {
+  // /j/<story id>: an invitation link, or (with ?m=1) a link from an e-mail sent to one of the story's authors.
+  async openInvite(id, member = false) {
     const inv = await api.getInvite(id);
     if (!inv || !inv.data) { this.notice(T().inviteMissing); return; }
+    // Not signed in: the server can't tell who this is, so a story that already has a co-author looks "taken".
+    // It may well be theirs: sign in first, then open the story (or the "taken" page if it really isn't theirs).
+    if (!this.uid && (member || inv.taken)) { this.setState({ pendingJoin: id, view: { name: 'wlogin' }, loginBack: { name: 'welcome' } }); return; }
     if (inv.mine || inv.joined) { if (this.uid) { this.setState({ view: { name: 'story', id } }); return; } this.setState({ pendingJoin: id, view: { name: 'wlogin' }, loginBack: { name: 'welcome' } }); return; }
     const s = { ...inv.data, id, _invite: true }; if (api.isAutoTitle(s.title, inv.data)) s.title = '';
     this.setState(st => ({ stories: [...st.stories.filter(x => x.id !== id), s], view: { name: 'join', id }, joinMode: inv.taken ? 'taken' : 'open', joinStep: null }));
   }
 
   async finishJoin(id, name) {
+    // Already one of its authors (signed in from an e-mail link): just open the story.
+    const own = this.state.stories.find(x => x.id === id && !x._invite);
+    if (own) { this.setState({ view: { name: 'story', id }, joinStep: null, pendingJoin: null }); window.scrollTo(0, 0); return; }
     const r = await api.acceptInvite(id, name);
     if (!r || !r.ok) { if (r && r.reason === 'taken') this.setState({ view: { name: 'join', id }, joinMode: 'taken', joinStep: null }); else this.notice(T().inviteMissing); return; }
     api.notify(id);

@@ -108,7 +108,7 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
     const [to, from] = await Promise.all([person(row.coauthor_id), person(row.owner_id)]);
     if (to && from) await once(row.id, "invite", row.coauthor_id, () => send(to.email, inviteMail({
       lang: to.lang, from: from.first, story: titleFor(row, from.first, to.lang),
-      quote: chapters[0] ? excerpt(chapters[0].text) : undefined, url: `${base}/j/${row.id}`,
+      quote: chapters[0] ? excerpt(chapters[0].text) : undefined, url: `${base}/j/${row.id}?m=1`,
     })));
   }
 
@@ -118,7 +118,7 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
   if (callerId === row.coauthor_id && !d.partner?.declined && d.status === "active" && !chapters.some((c: any) => c && c.author === "partner")) {
     const [to, from] = await Promise.all([person(row.owner_id), person(row.coauthor_id)]);
     if (to && from) await once(row.id, "accepted", row.coauthor_id, () => send(to.email, acceptedMail({
-      lang: to.lang, from: from.first, story: realTitle(row), ownerTurn: d.turn === "me", deadline: d.deadline, url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+      lang: to.lang, from: from.first, story: realTitle(row), ownerTurn: d.turn === "me", deadline: d.deadline, url: `${base}/j/${row.id}?m=1`, manage: manageFor(base, to.id),
     })));
   }
 
@@ -126,13 +126,13 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
   if (d.status === "active" && d.penTakenAt && now - d.penTakenAt < 30 * 60 * 1000) {
     const [to, from] = await Promise.all([person(otherId(row, callerId)), person(callerId)]);
     if (to && from) await once(row.id, "claimed", String(d.penTakenAt), () => send(to.email, claimedMail({
-      lang: to.lang, from: from.first, story: realTitle(row), url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+      lang: to.lang, from: from.first, story: realTitle(row), url: `${base}/j/${row.id}?m=1`, manage: manageFor(base, to.id),
     })));
   }
   if (d.status === "active" && d.timeGivenAt && now - d.timeGivenAt < 30 * 60 * 1000) {
     const [to, from] = await Promise.all([person(otherId(row, callerId)), person(callerId)]);
     if (to && from) await once(row.id, "granted", String(d.timeGivenAt), () => send(to.email, grantedMail({
-      lang: to.lang, from: from.first, story: realTitle(row), deadline: d.deadline, url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+      lang: to.lang, from: from.first, story: realTitle(row), deadline: d.deadline, url: `${base}/j/${row.id}?m=1`, manage: manageFor(base, to.id),
     })));
   }
 
@@ -140,7 +140,7 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
   if (d.wokeAt && d.status === "active" && now - d.wokeAt < 30 * 60 * 1000) {
     const [to, from] = await Promise.all([person(otherId(row, callerId)), person(callerId)]);
     if (to && from) await once(row.id, "woken", String(d.wokeAt), () => send(to.email, wokenMail({
-      lang: to.lang, from: from.first, story: realTitle(row), url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+      lang: to.lang, from: from.first, story: realTitle(row), url: `${base}/j/${row.id}?m=1`, manage: manageFor(base, to.id),
     })));
   }
 
@@ -152,7 +152,7 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
     const [to, from] = await Promise.all([person(otherId(row, fromId)), person(fromId)]);
     if (!to || !from) note(`title: person missing (${!to ? "recipient" : "sender"})`);
     if (to && from) await once(row.id, "title", String(p.at || p.title), () => send(to.email, titleMail({
-      lang: to.lang, from: from.first, title: String(p.title), counter: !!p.counter, current: realTitle(row), url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+      lang: to.lang, from: from.first, title: String(p.title), counter: !!p.counter, current: realTitle(row), url: `${base}/j/${row.id}?m=1`, manage: manageFor(base, to.id),
     })));
     return;
   }
@@ -175,7 +175,7 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
     if (!to || !from) note(`turn: person missing (${!to ? "recipient" : "sender"})`);
     if (to && from) await once(row.id, "turn", String(chapters.length), () => send(to.email, turnMail({
       lang: to.lang, from: from.first, story: titleFor(row, from.first, to.lang), quote: excerpt(last.text),
-      deadline: d.deadline, url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+      deadline: d.deadline, url: `${base}/j/${row.id}?m=1`, manage: manageFor(base, to.id),
     })));
   }
 }
@@ -193,7 +193,7 @@ export async function sendReminders(base: string) {
     if (due.kind === "asleep") { await notifyAsleep(row, due.key, base); continue; }
     const toId = holderId(row);
     if (!toId) continue;
-    const url = `${base}/j/${row.id}`, story = realTitle(row);
+    const url = `${base}/j/${row.id}?m=1`, story = realTitle(row);
     const [holder, other] = await Promise.all([person(toId), person(otherId(row, toId))]);
     if (!holder || !other) continue;
     if (due.kind === "reminder") {
@@ -216,7 +216,7 @@ async function notifyAsleep(row: StoryRow, key: string, base: string) {
   for (const [to, other] of [[a, b], [b, a]] as const) {
     if (!to) continue;
     await once(row.id, "asleep", `${key}:${to.id}`, () => send(to.email, asleepMail({
-      lang: to.lang, other: (other && other.first) || "", story: realTitle(row), url: `${base}/j/${row.id}`, manage: manageFor(base, to.id),
+      lang: to.lang, other: (other && other.first) || "", story: realTitle(row), url: `${base}/j/${row.id}?m=1`, manage: manageFor(base, to.id),
     })));
   }
 }

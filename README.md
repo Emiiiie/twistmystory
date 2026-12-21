@@ -31,6 +31,10 @@ My account → "Supprimer mon compte" / "Delete my account" opens a confirmation
 - otherwise the story stays with the co-author, as if the person had left it (`leftBy`), and their name becomes "Ancien auteur" / "Former author" (in the co-author's language). When the owner leaves, the co-author becomes the owner.
 Finally the account is removed from Supabase Auth; the profile and drafts go with it.
 
+## Links in e-mails
+
+E-mails to a story's authors link to `/j/<id>?m=1`. Signed out, that link (or any `/j/` link to a story that already has a co-author) opens the sign-in page; once signed in, the person lands on the story itself. Only someone who really isn't one of its authors sees the "pen already taken" page.
+
 ## Story deletion
 
 Once the co-author declined or the invitation was cancelled, the owner can "Supprimer cette histoire" / "Delete this story". `POST /api/story/delete` (`deleteStory` in `lib/server.ts`) deletes the story row and its e-mail log for good (owner only, and only while nobody else is writing in it); the app then deletes the person's draft of it. The story is removed from the screen only once the server confirms, so it never comes back at the next sign-in.
