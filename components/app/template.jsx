@@ -6,63 +6,58 @@ import { Fragment } from "react";
 import { sx } from "./sx";
 import { H } from "./H";
 
-const btnSecondary = "flex:1 1 auto;font:inherit;font-size:14px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;border-radius:999px;border:1px solid var(--color-accent-500);background:transparent;color:var(--color-accent-200);cursor:pointer;text-decoration:none;transition:background .12s ease";
-const btnHover = "background:var(--color-accent-900)";
 const CopyIcon = () => (
   <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
     <path d="M216 32H88a8 8 0 0 0-8 8v40H40a8 8 0 0 0-8 8v128a8 8 0 0 0 8 8h128a8 8 0 0 0 8-8v-40h40a8 8 0 0 0 8-8V40a8 8 0 0 0-8-8Zm-56 176H48V96h112Zm48-48h-32V88a8 8 0 0 0-8-8H96V48h112Z" />
   </svg>
 );
 
-// Invitation link: the ready-made message, then ways to send it (share menu on a phone; e-mail, WhatsApp or copy on a computer).
+// Invitation link: ways to send it (share menu on a phone; Gmail, other e-mail or WhatsApp on a computer),
+// the link itself to copy, and what happens next.
+const tile = (href, icon, label) => (
+  <H tag="a" href={href} target="_blank" rel="noopener noreferrer" style={sx("flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--color-text);font-size:13px")}>
+    <span style={sx("width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb, var(--color-accent) 10%, #fffdf8);border:1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);color:var(--color-accent);transition:background .12s ease")}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
+    </span>
+    {label}
+  </H>
+);
+const smallLbl = "font-size:13px;letter-spacing:.04em;color:var(--color-neutral-300)";
 function SendInvite({ v }) {
   return (
-    <div style={sx("display:flex;flex-direction:column;gap:10px")}>
-      <div style={sx("padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--color-divider);background:var(--color-surface)")}>
-        <div style={sx("font-size:12px;letter-spacing:.04em;color:var(--color-neutral-300);margin-bottom:4px")}>{v.invMsgLbl}</div>
-        <div style={sx("font-size:15px;line-height:1.4;color:var(--color-text);user-select:all;overflow-wrap:anywhere")}>{v.invMsgText}</div>
-      </div>
+    <div style={sx("display:flex;flex-direction:column;gap:12px")}>
       {v.invMobile ? (
         <>
-          <H tag="button" type="button" onClick={v.invShare} style={sx("font:inherit;font-size:15px;width:100%;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:var(--color-accent);color:#fff;cursor:pointer")}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <H tag="button" type="button" onClick={v.invShare} style={sx("font:inherit;font-size:16px;width:100%;min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:999px;background:var(--color-accent);color:#fff;cursor:pointer")}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M4 12l16-8-6 16-2.5-6.5z" />
             </svg>
             {v.L.invShareCta}
           </H>
-          <H tag="button" type="button" onClick={v.invCopyMsg} style={sx(btnSecondary)} sHover={sx(btnHover)}>
+          <H tag="button" type="button" onClick={v.invCopyMsg} style={sx("font:inherit;font-size:15px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;color:var(--color-accent);cursor:pointer")}>
             <CopyIcon />
             {v.invCopyMsgLabel}
           </H>
         </>
       ) : (
-        <div style={sx("display:flex;flex-wrap:wrap;gap:8px")}>
-          <H tag="a" href={v.invGmailHref} target="_blank" rel="noopener noreferrer" style={sx(btnSecondary)} sHover={sx(btnHover)}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="3" y="5" width="18" height="14" rx="2" />
-              <path d="M3.5 6.5l8.5 6.5 8.5-6.5" />
-            </svg>
-            {v.L.invGmail}
-          </H>
-          <H tag="a" href={v.invMailHref} target="_blank" rel="noopener noreferrer" style={sx(btnSecondary)} sHover={sx(btnHover)}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3.5" />
-              <path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 6.7" />
-            </svg>
-            {v.L.invOtherMail}
-          </H>
-          <H tag="a" href={v.invWaHref} target="_blank" rel="noopener noreferrer" style={sx(btnSecondary)} sHover={sx(btnHover)}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z" />
-            </svg>
-            {v.L.invWhatsApp}
-          </H>
-          <H tag="button" type="button" onClick={v.invCopyMsg} style={sx(btnSecondary)} sHover={sx(btnHover)}>
-            <CopyIcon />
-            {v.invCopyMsgLabel}
-          </H>
-        </div>
+        <>
+          <div style={sx(smallLbl)}>{v.L.invSendWith}</div>
+          <div style={sx("display:flex;gap:6px")}>
+            {tile(v.invGmailHref, <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5l8.5 6.5 8.5-6.5" /></>, v.L.invGmail)}
+            {tile(v.invMailHref, <><circle cx="12" cy="12" r="3.5" /><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 6.7" /></>, v.L.invOtherMail)}
+            {tile(v.invWaHref, <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z" />, v.L.invWhatsApp)}
+          </div>
+          <div style={sx(smallLbl + ";margin-top:4px")}>{v.L.invOrCopyLink}</div>
+          <div style={sx("display:flex;align-items:center;gap:8px;padding:5px 5px 5px 14px;border-radius:999px;border:1px solid var(--color-divider);background:#fff")}>
+            <span style={sx("flex:1;min-width:0;font-size:15px;color:var(--color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:all")}>{v.invLinkText}</span>
+            <H tag="button" type="button" onClick={v.invCopyMsg} style={sx("flex:none;font:inherit;font-size:14px;min-height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border:0;border-radius:999px;background:var(--color-accent);color:#fff;cursor:pointer;white-space:nowrap")}>
+              <CopyIcon />
+              {v.invCopyMsgLabel}
+            </H>
+          </div>
+        </>
       )}
+      <p style={sx("margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--color-neutral-300);text-align:center")}>{v.invAcceptNote}</p>
     </div>
   );
 }
@@ -2670,10 +2665,10 @@ export default function render(v) {
                       {v.invPopOpen ? (
                         <>
                           <div className="dialog-backdrop" onClick={v.closeInvPop} style={sx("z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box")}>
-                            <div className="dialog" role="dialog" aria-modal="true" aria-label={v.invHeadT} onClick={v.stopInvPop} style={sx("width:min(440px,100%);box-sizing:border-box;display:flex;flex-direction:column;gap:12px;text-align:left;animation:tms-rise .25s ease-out")}>
+                            <div className="dialog" role="dialog" aria-modal="true" aria-label={v.invHead} onClick={v.stopInvPop} style={sx("width:min(440px,100%);box-sizing:border-box;display:flex;flex-direction:column;gap:12px;text-align:left;animation:tms-rise .25s ease-out")}>
                               <div style={sx("display:flex;align-items:flex-start;justify-content:space-between;gap:12px")}>
                                 <div style={sx("font-family:'IM Fell English',Georgia,serif;font-size:26px;line-height:1.1;color:var(--color-text)")}>
-                                  {v.invHeadT}
+                                  {v.invHead}
                                 </div>
                                 {" "}
                                 {v.invShowX ? (
@@ -2687,9 +2682,6 @@ export default function render(v) {
                                 ) : null}
                                 {" "}
                               </div>
-                              <p style={sx("margin:0;font-size:15px;line-height:1.45;color:var(--color-neutral-300);text-wrap:pretty")}>
-                                {v.invLeadT}
-                              </p>
                               <SendInvite v={v} />
                               {" "}
                               {v.invGotIt ? (
@@ -2702,18 +2694,7 @@ export default function render(v) {
                                 </>
                               ) : null}
                               {" "}
-                              {v.invShowX ? (
-                                <>
-                                  {v.story.canCancel ? (
-                                    <>
-                                      <H tag="button" type="button" onClick={v.askCancelInvite} style={sx(`align-self:${v.invCancelAlign};margin-top:2px;background:none;border:0;padding:2px 0;font:inherit;font-size:13px;color:var(--color-neutral-500);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb, currentColor 40%, transparent)`)} sHover={sx("color:var(--color-neutral-300)")}>
-                                        {v.story.cancelLabel}
-                                      </H>
-                                    </>
-                                  ) : null}
-                                </>
-                              ) : null}
-                              {" "}
+                                                            {" "}
                             </div>
                           </div>
                         </>
