@@ -37,12 +37,19 @@ function SendInvite({ v }) {
         </>
       ) : (
         <div style={sx("display:flex;flex-wrap:wrap;gap:8px")}>
-          <H tag="a" href={v.invMailHref} target="_blank" rel="noopener noreferrer" style={sx(btnSecondary)} sHover={sx(btnHover)}>
+          <H tag="a" href={v.invGmailHref} target="_blank" rel="noopener noreferrer" style={sx(btnSecondary)} sHover={sx(btnHover)}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="5" width="18" height="14" rx="2" />
               <path d="M3.5 6.5l8.5 6.5 8.5-6.5" />
             </svg>
-            {v.L.invByMail}
+            {v.L.invGmail}
+          </H>
+          <H tag="a" href={v.invMailHref} target="_blank" rel="noopener noreferrer" style={sx(btnSecondary)} sHover={sx(btnHover)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.5" />
+              <path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 6.7" />
+            </svg>
+            {v.L.invOtherMail}
           </H>
           <H tag="a" href={v.invWaHref} target="_blank" rel="noopener noreferrer" style={sx(btnSecondary)} sHover={sx(btnHover)}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
