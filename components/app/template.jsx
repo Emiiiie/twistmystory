@@ -6,6 +6,60 @@ import { Fragment } from "react";
 import { sx } from "./sx";
 import { H } from "./H";
 
+const btnSecondary = "flex:1 1 auto;font:inherit;font-size:14px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;border-radius:999px;border:1px solid var(--color-accent-500);background:transparent;color:var(--color-accent-200);cursor:pointer;text-decoration:none;transition:background .12s ease";
+const btnHover = "background:var(--color-accent-900)";
+const CopyIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+    <path d="M216 32H88a8 8 0 0 0-8 8v40H40a8 8 0 0 0-8 8v128a8 8 0 0 0 8 8h128a8 8 0 0 0 8-8v-40h40a8 8 0 0 0 8-8V40a8 8 0 0 0-8-8Zm-56 176H48V96h112Zm48-48h-32V88a8 8 0 0 0-8-8H96V48h112Z" />
+  </svg>
+);
+
+// Invitation link: the ready-made message, then ways to send it (share menu on a phone; e-mail, WhatsApp or copy on a computer).
+function SendInvite({ v }) {
+  return (
+    <div style={sx("display:flex;flex-direction:column;gap:10px")}>
+      <div style={sx("padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--color-divider);background:var(--color-surface)")}>
+        <div style={sx("font-size:12px;letter-spacing:.04em;color:var(--color-neutral-300);margin-bottom:4px")}>{v.invMsgLbl}</div>
+        <div style={sx("font-size:15px;line-height:1.4;color:var(--color-text);user-select:all;overflow-wrap:anywhere")}>{v.invMsgText}</div>
+      </div>
+      {v.invMobile ? (
+        <>
+          <H tag="button" type="button" onClick={v.invShare} style={sx("font:inherit;font-size:15px;width:100%;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:var(--color-accent);color:#fff;cursor:pointer")}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 12l16-8-6 16-2.5-6.5z" />
+            </svg>
+            {v.L.invShareCta}
+          </H>
+          <H tag="button" type="button" onClick={v.invCopyMsg} style={sx(btnSecondary)} sHover={sx(btnHover)}>
+            <CopyIcon />
+            {v.invCopyMsgLabel}
+          </H>
+        </>
+      ) : (
+        <div style={sx("display:flex;flex-wrap:wrap;gap:8px")}>
+          <H tag="a" href={v.invMailHref} style={sx(btnSecondary)} sHover={sx(btnHover)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="M3.5 6.5l8.5 6.5 8.5-6.5" />
+            </svg>
+            {v.L.invByMail}
+          </H>
+          <H tag="a" href={v.invWaHref} target="_blank" rel="noopener noreferrer" style={sx(btnSecondary)} sHover={sx(btnHover)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z" />
+            </svg>
+            {v.L.invWhatsApp}
+          </H>
+          <H tag="button" type="button" onClick={v.invCopyMsg} style={sx(btnSecondary)} sHover={sx(btnHover)}>
+            <CopyIcon />
+            {v.invCopyMsgLabel}
+          </H>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function render(v) {
   return (
     <div style={sx("min-height:100vh;padding-bottom:96px;color:var(--color-text);font-family:var(--font-body);font-size:15px;line-height:1.55;background:radial-gradient(1200px 720px at 82% -160px, color-mix(in srgb, var(--color-accent-900) 75%, transparent), transparent 60%), radial-gradient(1100px 800px at -10% 100%, color-mix(in srgb, var(--color-neutral-700) 40%, transparent), transparent 55%), var(--color-bg)")}>
@@ -2629,20 +2683,7 @@ export default function render(v) {
                               <p style={sx("margin:0;font-size:15px;line-height:1.45;color:var(--color-neutral-300);text-wrap:pretty")}>
                                 {v.invLeadT}
                               </p>
-                              <div style={sx("display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:var(--radius-md);border:1px solid var(--color-divider);background:var(--color-surface)")}>
-                                {" "}
-                                <span style={sx("flex:1;min-width:0;font-size:15px;color:var(--color-text);user-select:all;overflow-wrap:anywhere;word-break:break-all;line-height:1.35")}>
-                                  {v.story.inviteLink}
-                                </span>
-                                {" "}
-                                <H tag="button" type="button" onClick={v.copyLink} style={sx("flex:none;white-space:nowrap;font:inherit;font-size:14px;min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;border:1px solid var(--color-accent-500);background:transparent;color:var(--color-accent-200);cursor:pointer;transition:background .12s ease")} sHover={sx("background:var(--color-accent-900)")}>
-                                  <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-                                    <path d="M216 32H88a8 8 0 0 0-8 8v40H40a8 8 0 0 0-8 8v128a8 8 0 0 0 8 8h128a8 8 0 0 0 8-8v-40h40a8 8 0 0 0 8-8V40a8 8 0 0 0-8-8Zm-56 176H48V96h112Zm48-48h-32V88a8 8 0 0 0-8-8H96V48h112Z" />
-                                  </svg>
-                                  {v.invPopCopy}
-                                </H>
-                                {" "}
-                              </div>
+                              <SendInvite v={v} />
                               {" "}
                               {v.invGotIt ? (
                                 <>
@@ -3504,20 +3545,7 @@ export default function render(v) {
                     <p style={sx("margin:0;font-size:14px;line-height:1.45;color:var(--color-neutral-300);text-wrap:pretty")}>
                       {v.invCardLine}
                     </p>
-                    <div style={sx("display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:var(--radius-md);border:1px solid var(--color-divider);background:var(--color-surface)")}>
-                      {" "}
-                      <span style={sx("flex:1;min-width:0;font-size:15px;color:var(--color-text);user-select:all;overflow-wrap:anywhere;word-break:break-all;line-height:1.35")}>
-                        {v.story.inviteLink}
-                      </span>
-                      {" "}
-                      <H tag="button" type="button" onClick={v.copyLink} style={sx("flex:none;white-space:nowrap;font:inherit;font-size:14px;min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;border:1px solid var(--color-accent-500);background:transparent;color:var(--color-accent-200);cursor:pointer;transition:background .12s ease")} sHover={sx("background:var(--color-accent-900)")}>
-                        <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-                          <path d="M216 32H88a8 8 0 0 0-8 8v40H40a8 8 0 0 0-8 8v128a8 8 0 0 0 8 8h128a8 8 0 0 0 8-8v-40h40a8 8 0 0 0 8-8V40a8 8 0 0 0-8-8Zm-56 176H48V96h112Zm48-48h-32V88a8 8 0 0 0-8-8H96V48h112Z" />
-                        </svg>
-                        {v.invPopCopy}
-                      </H>
-                      {" "}
-                    </div>
+                    <SendInvite v={v} />
                   </section>
                 </>
               ) : null}
