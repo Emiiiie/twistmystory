@@ -14,6 +14,8 @@ const SHADES = [[0.60, 1], [0.48, .9]];
 const PALETTE = SHADES.flatMap(([l, k], si) => HUES.map(([hid, nm, hue, c, dl]) => { const v = 'oklch(' + (l + dl * (si ? .7 : 1)).toFixed(3) + ' ' + (c * k).toFixed(3) + ' ' + hue + ')'; return { id: si === 0 ? hid : hid + '-' + si, hue: hid, shade: si, name: nm, css: v, ink: v }; }));
 const PERIODS = [{ days: 3 }, { days: 7 }, { days: 14 }, { days: 30 }];
 const ME = { name: 'Emie' };
+// True once an account has signed in on this device (the guest welcome bubble is for first-timers only).
+const hadAccount = () => { try { return localStorage.getItem('tms-had-account') === '1'; } catch (e) { return false; } };
 const ACCT0 = { first: 'Emie', last: 'Laurent', email: 'emie@twistmystory.app' };
 const PASTEL = new Proxy({ amber: ['oklch(0.9 0.07 80)', 'oklch(0.38 0.09 70)'], teal: ['oklch(0.9 0.06 190)', 'oklch(0.38 0.08 190)'], rose: ['oklch(0.9 0.06 10)', 'oklch(0.4 0.1 10)'] }, { get: (o, k) => o[k] || ['oklch(0.9 0.06 10)', 'oklch(0.4 0.1 10)'] });
 let LANG = (() => { try { return localStorage.getItem('tms-lang') === 'en' ? 'en' : 'fr'; } catch (e) { return 'fr'; } })();
@@ -890,7 +892,7 @@ class Component extends DCLogic {
   flip() { return this.props.viewAs === 'Partner'; }
   keys() { const f = this.flip(); return { meKey: f ? 'partner' : 'me', themKey: f ? 'me' : 'partner' }; }
   freeAvailable() { return true; }
-  ownActive(except) { return this.state.stories.filter(s => s.id !== except && s.status !== 'ended' && s.status !== 'asleep' && !s.inbound && !s.leftBy && !(s.partner && (s.partner.declined || s.partner.cancelled)) && (() => { try { return this.view(s).eff !== 'stalled'; } catch (e) { return true; } })()); }
+  ownActive(except) { return this.state.stories.filter(s => s.id !== except && !s._public && !s._invite && s.status !== 'ended' && s.status !== 'asleep' && !s.inbound && !s.leftBy && !(s.partner && (s.partner.declined || s.partner.cancelled)) && (() => { try { return this.view(s).eff !== 'stalled'; } catch (e) { return true; } })()); }
   isSubbed() { return !!this.state.subscribed && !(this.state.subCancelled && Date.now() > (this.state.subRenew || 0)); }
   wakeStory(id) { const ws = this.state.stories.find(x => x.id === id); if (ws && ws.leftBy && ws.leftBy === this.keys().themKey) { this.patch(id, () => ({ status: 'active' })); return; } this.rescue(id); }
   gateNew(intent) {
@@ -1134,7 +1136,7 @@ class Component extends DCLogic {
   pastPartners() {
     const seen = new Map();
     this.state.stories.forEach(s => {
-      const p = s.partner; if (!p || p.pending || !p.name || s.inbound) return;
+      const p = s.partner; if (!p || p.pending || !p.name || s.inbound || s._public || s._invite) return;
       const both = s.chapters.some(c => c.author === 'me') && s.chapters.some(c => c.author === 'partner'); if (!both) return;
       const last = Math.max(...s.chapters.map(c => c.at || 0));
       const key = p.uid || p.name + '|' + (p.last || ''), prev = seen.get(key);
@@ -1262,7 +1264,7 @@ class Component extends DCLogic {
   }
   vfStartGuest() {
     const name = (this.state.fdPartner || '').trim();
-    this.setState(st => ({ stories: [], fdUsed: true, fdOn: false, fd: null, nhShare: false, nhSignup: false, vfGuest: true, vfGuestName: name, vfTitle: '', vfTitleLater: false, vfPer: 7, form: { ...st.form, title: name ? T().vfWithTitle(name) : '', later: !name, period: 7, pair: 'invite', with: null } }), () => { this.createStory(); setTimeout(() => { const g = this.state.stories[0]; if (g) this.setState({ vfGuestId: g.id, vfArrGuest: true }); this.showArrival(); }, 0); });
+    this.setState(st => ({ stories: [], fdUsed: true, fdOn: false, fd: null, nhShare: false, nhSignup: false, vfGuest: true, vfGuestName: name, vfTitle: '', vfTitleLater: false, vfPer: 7, form: { ...st.form, title: name ? T().vfWithTitle(name) : '', later: !name, period: 7, pair: 'invite', with: null } }), () => { this.createStory(); setTimeout(() => { const g = this.state.stories[0]; if (g) this.setState({ vfGuestId: g.id, vfArrGuest: !hadAccount() }); if (!hadAccount()) this.showArrival(); }, 0); });
     window.scrollTo(0, 0);
   }
   vfCloseInv() {
@@ -1357,7 +1359,7 @@ class Component extends DCLogic {
       joinDecline: () => { if (s._invite) { this.leaveInvite(s); return; } if (known) { this.declineInvite(s); return; } this.patch(s.id, () => ({ partner: { name: '', g: 'm', declined: true } })); this.setState({ view: { name: 'story', id: s.id }, joinStep: null }); window.scrollTo(0, 0); },
       joinStartOwn: () => this.gateNew() || this.vfOpenGuest(),
       joinAccept: () => { if (s._invite && this.uid) { this.finishJoin(s.id, ME.name); return; } if (known) { this.acceptInvite(s); return; } this.setState({ joinStep: 'signup' }); window.scrollTo(0, 0); },
-      joinFinish: () => { const er = { first: !(this.state.joinName || '').trim(), email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((this.state.joinEmail || '').trim()), pw: pw.length < 8 }; if (er.first || er.email || er.pw) { this.setState({ joinErr: er, joinTaken: false }); return; } const jn = this.state.joinName.trim(); this.signupThen(jn, this.state.joinEmail.trim(), pw, () => this.finishJoin(s.id, jn), () => this.setState({ joinErr: { email: true }, joinTaken: true }), true); }
+      joinFinish: () => { const er = { first: !(this.state.joinName || '').trim(), email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((this.state.joinEmail || '').trim()), pw: pw.length < 8 }; if (er.first || er.email || er.pw) { this.setState({ joinErr: er, joinTaken: false }); return; } const jn = this.state.joinName.trim(); this.signupThen(jn, this.state.joinEmail.trim(), pw, () => this.finishJoin(s.id, jn, true), () => this.setState({ joinErr: { email: true }, joinTaken: true }), true); }
     };
   }
   joinIsVisitor() { const v = this.state.view; if (v.name !== 'join') return false; const s = this.state.stories.find(x => x.id === v.id); return !!s && !(s.partner.invited || s.inbound); }
@@ -1482,6 +1484,7 @@ class Component extends DCLogic {
 
   async startSession(user, { keepLocal = false, stay = false } = {}) {
     this.uid = user.id;
+    try { localStorage.setItem('tms-had-account', '1'); } catch (e) {}
     api.touchSeen(user.id).catch(() => {});
     const acct = await api.loadProfile(user);
     if (acct.first) ME.name = acct.first;
@@ -1490,7 +1493,8 @@ class Component extends DCLogic {
     const views = await this.sync.loadAll();
     views.forEach(v => this.fromServer.add(v));
     await new Promise(res => this.setState(st => {
-      const local = st.stories.filter(s => s._public || s._invite || (keepLocal && !this.sync.known(s.id)));
+      // Copies opened before signing in (reading page, invitation page) are dropped when the account has the real story.
+      const local = st.stories.filter(s => !this.sync.known(s.id) && (s._public || s._invite || keepLocal));
       return { hasAccount: true, acct, remindersOn: acct.reminders !== false, acctVia: null, stories: [...local, ...views], ...(stay ? {} : { view: { name: 'dash' } }) };
     }, res));
     if (keepLocal) this.state.stories.forEach(s => { if (!this.sync.known(s.id) && !s._public && !s._invite) this.sync.schedule(s); });
@@ -1636,7 +1640,8 @@ class Component extends DCLogic {
     this.setState(st => ({ stories: [...st.stories.filter(x => x.id !== id), s], view: { name: 'join', id }, joinMode: inv.taken ? 'taken' : 'open', joinStep: null }));
   }
 
-  async finishJoin(id, name) {
+  // `fresh`: the account was just created to accept this invitation (the only case with the welcome bubble).
+  async finishJoin(id, name, fresh = false) {
     // Already one of its authors (signed in from an e-mail link): just open the story.
     const own = this.state.stories.find(x => x.id === id && !x._invite);
     if (own) { this.setState({ view: { name: 'story', id }, joinStep: null, pendingJoin: null }); window.scrollTo(0, 0); return; }
@@ -1648,7 +1653,7 @@ class Component extends DCLogic {
     views.forEach(v => this.fromServer.add(v));
     this.setState({ stories: views, view: { name: 'story', id }, joinStep: null, pendingJoin: null, hasAccount: true });
     window.scrollTo(0, 0);
-    this.showArrival({ name: (name || '').split(' ')[0], from, g: 'f' });
+    if (fresh) this.showArrival({ name: (name || '').split(' ')[0], from, g: 'f' });
   }
 
   leaveInvite(s) {
@@ -1676,11 +1681,13 @@ class Component extends DCLogic {
     const chPencilMode = !!id && (firstCh || !chDraftNull) && !chNoNames && !chEditing;
     const chFolded = !!this.state.chFold && !this.state.chHover && !!(s && s.chapters && s.chapters.length);
     const flip = this.flip(), freeAvail = this.freeAvailable();
+    // Reading-page and invitation-page copies are someone else's view of a story: never on one's own shelves.
+    const own = this.state.stories.filter(c => !c._public && !c._invite);
     const isInv = c => this.flip() ? !!(c.partner && c.partner.invited) : !!c.inbound;
-    const invites = this.state.stories.filter(isInv).map(c => this.inviteCard(c));
+    const invites = own.filter(isInv).map(c => this.inviteCard(c));
     const isDecl = c => !this.flip() && !!(c.partner && c.partner.declined) && c.status !== 'ended';
-    const declines = this.state.stories.filter(isDecl).map(c => ({ title: c.title || this.view(c).title, line: c.partner.cancelled ? T().cancelledLine : T().declinedLine(c.partner.name || cap(T().yourFriend)), kicker: c.partner.cancelled ? T().cancelledKicker : T().declinedKicker, kept: c.chapters.length ? T().declinedKept : T().perTurn(periodLabel(c.period)), open: () => { this.setState({ view: { name: 'story', id: c.id, from: 'dash' } }); window.scrollTo(0, 0); }, key: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setState({ view: { name: 'story', id: c.id, from: 'dash' } }); window.scrollTo(0, 0); } } }));
-    const cards = this.state.stories.filter(c => !isInv(c) && !isDecl(c) && !(this.flip() && c.partner && (c.partner.declined || (c.rematchFrom && c.partner.pending)))).map(c => this.card(c));
+    const declines = own.filter(isDecl).map(c => ({ title: c.title || this.view(c).title, line: c.partner.cancelled ? T().cancelledLine : T().declinedLine(c.partner.name || cap(T().yourFriend)), kicker: c.partner.cancelled ? T().cancelledKicker : T().declinedKicker, kept: c.chapters.length ? T().declinedKept : T().perTurn(periodLabel(c.period)), open: () => { this.setState({ view: { name: 'story', id: c.id, from: 'dash' } }); window.scrollTo(0, 0); }, key: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setState({ view: { name: 'story', id: c.id, from: 'dash' } }); window.scrollTo(0, 0); } } }));
+    const cards = own.filter(c => !isInv(c) && !isDecl(c) && !(this.flip() && c.partner && (c.partner.declined || (c.rematchFrom && c.partner.pending)))).map(c => this.card(c));
     const byLeft = (a, b) => a.left - b.left;
     const mine = cards.filter(c => c.group === 'mine').sort(byLeft), theirs = cards.filter(c => c.group === 'theirs').sort(byLeft);
     const asleep = cards.filter(c => c.group === 'asleep'), ended = cards.filter(c => c.group === 'ended').sort((a, b) => b.endedAt - a.endedAt), rest = [...asleep, ...ended];
