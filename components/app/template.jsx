@@ -23,8 +23,8 @@ const tile = (href, icon, label) => (
   </H>
 );
 const smallLbl = "font-size:13px;letter-spacing:.04em;color:var(--color-neutral-300)";
-// QR code of a link, computer only, shown on demand in place of the buttons (so the bubble doesn't grow). Drawn here in the browser: the link is not sent to any outside service.
-function LinkQr({ url, L, open, setOpen }) {
+// QR code of a link, shown on demand in place of the buttons (so the bubble doesn't grow). Drawn here in the browser: the link is not sent to any outside service.
+function LinkQr({ url, L, open, setOpen, note, size }) {
   const [qr, setQr] = useState(null);
   useEffect(() => {
     if (!open) return undefined;
@@ -45,10 +45,10 @@ function LinkQr({ url, L, open, setOpen }) {
     <div style={sx("display:flex;flex-direction:column;align-items:center;gap:8px")}>
       {open && qr ? (
         <>
-          <svg data-tms-qr="" role="img" aria-label={L.qrScan} width="176" height="176" viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges" style={sx("display:block;background:#fff;border:1px solid var(--color-divider);border-radius:12px")}>
+          <svg data-tms-qr="" role="img" aria-label={note} width={size} height={size} viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges" style={sx(`display:block;width:min(${size}px, 100%, 34dvh);height:auto;background:#fff;border:1px solid var(--color-divider);border-radius:12px`)}>
             <path d={qr.d} fill="#141311" />
           </svg>
-          <span style={sx("font-size:13px;color:var(--color-neutral-400)")}>{L.qrScan}</span>
+          <span style={sx("font-size:13px;color:var(--color-neutral-400)")}>{note}</span>
         </>
       ) : null}
       <H tag="button" type="button" onClick={() => setOpen(!open)} aria-expanded={open} style={sx("font:inherit;font-size:14px;min-height:36px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;border:1px solid var(--color-accent-600);background:transparent;color:var(--color-accent-300);cursor:pointer;transition:background .15s ease, border-color .15s ease")} sHover={sx("background:var(--color-accent-900);border-color:var(--color-accent-500)")}>
@@ -69,16 +69,21 @@ function SendLink({ d, L }) {
     <div style={sx("display:flex;flex-direction:column;gap:12px")}>
       {d.mobile ? (
         <>
-          <H tag="button" type="button" onClick={d.share} style={sx("font:inherit;font-size:16px;width:100%;min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:999px;background:var(--color-accent);color:#fff;cursor:pointer")}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 12l16-8-6 16-2.5-6.5z" />
-            </svg>
-            {d.cta}
-          </H>
-          <H tag="button" type="button" onClick={d.copy} style={sx("font:inherit;font-size:15px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;color:var(--color-accent);cursor:pointer")}>
-            <CopyIcon />
-            {d.copyLabel}
-          </H>
+          {qrOpen ? null : (
+            <H tag="button" type="button" onClick={d.share} style={sx("font:inherit;font-size:16px;width:100%;min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:999px;background:var(--color-accent);color:#fff;cursor:pointer")}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 12l16-8-6 16-2.5-6.5z" />
+              </svg>
+              {d.cta}
+            </H>
+          )}
+          <LinkQr url={"https://" + d.link} L={L} open={qrOpen} setOpen={setQrOpen} note={d.qrNote} size="248" />
+          {qrOpen ? null : (
+            <H tag="button" type="button" onClick={d.copy} style={sx("font:inherit;font-size:15px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;color:var(--color-accent);cursor:pointer")}>
+              <CopyIcon />
+              {d.copyLabel}
+            </H>
+          )}
         </>
       ) : (
         <>
@@ -100,7 +105,7 @@ function SendLink({ d, L }) {
               </div>
             </>
           )}
-          <LinkQr url={"https://" + d.link} L={L} open={qrOpen} setOpen={setQrOpen} />
+          <LinkQr url={"https://" + d.link} L={L} open={qrOpen} setOpen={setQrOpen} note={L.qrScan} size="176" />
         </>
       )}
       {d.note ? <p style={sx("margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--color-neutral-300);text-align:center")}>{d.note}</p> : null}
@@ -4680,7 +4685,7 @@ export default function render(v) {
       {v.dlgAfterEnd ? (
         <>
           <div className="dialog-backdrop" onClick={v.closeDialog} style={sx("z-index:40")}>
-            <div className="dialog" role="dialog" aria-label={v.L.afterEndHeading} onClick={v.stop} style={sx("gap:14px")}>
+            <div className="dialog" role="dialog" aria-label={v.L.afterEndHeading} onClick={v.stop} style={sx("gap:14px;max-height:calc(100dvh - 24px);overflow-y:auto")}>
               <div style={sx("display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-300)")}>
                 <span style={sx("width:28px;height:0;border-top:1px solid currentColor;flex:none")} />
                 {v.L.afterEndKicker}
@@ -4730,7 +4735,7 @@ export default function render(v) {
       {v.dlgLibShare && v.libShareVals ? (
         <>
           <div className="dialog-backdrop" onClick={v.closeDialog} style={sx("z-index:40")}>
-            <div className="dialog" role="dialog" aria-label={v.L.shareCta} onClick={v.stop} style={sx("gap:14px")}>
+            <div className="dialog" role="dialog" aria-label={v.L.shareCta} onClick={v.stop} style={sx("gap:14px;max-height:calc(100dvh - 24px);overflow-y:auto")}>
               <div style={sx("display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-300)")}>
                 <span style={sx("width:28px;height:0;border-top:1px solid currentColor;flex:none")} />
                 {v.L.shareCta}
