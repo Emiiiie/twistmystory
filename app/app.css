@@ -105,3 +105,5 @@ a{color:var(--color-accent)} a:hover{color:var(--color-accent-400)}
 /* Small phones: keep the logo on one line and the first name readable */
 @media (max-width:389px){.nav{gap:4px}}
 @media (max-width:339px){[data-tms-navname]{display:none}}
+/* While the QR code is shown, hide the "send them this link" sentence above it */
+[data-tms-linkline]:has(~ * [data-tms-qropen]), :has(~ * [data-tms-qropen]) [data-tms-linkline]{display:none !important}

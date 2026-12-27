@@ -48,7 +48,7 @@ function LinkQr({ url, L, open, setOpen, note, size }) {
     return () => { on = false; };
   }, [open, url]);
   return (
-    <div style={sx("display:flex;flex-direction:column;align-items:center;gap:8px")}>
+    <div data-tms-qropen={open ? "" : undefined} style={sx("display:flex;flex-direction:column;align-items:center;gap:8px")}>
       {open && qr ? (
         <>
           <svg data-tms-qr="" role="img" aria-label={note} width={size} height={size} viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges" style={sx(`display:block;width:min(${size}px, 100%, 34dvh);height:auto;background:#fff;border:1px solid var(--color-divider);border-radius:12px`)}>
@@ -3625,7 +3625,7 @@ export default function render(v) {
                       <span style={sx("width:28px;height:0;border-top:1px solid var(--color-accent);flex:none")} />
                       {v.L.inviteLinkKicker}
                     </div>
-                    <p style={sx("margin:0;font-size:14px;line-height:1.45;color:var(--color-neutral-300);text-wrap:pretty")}>
+                    <p data-tms-linkline={v.invCardIsLinkLine ? "" : undefined} style={sx("margin:0;font-size:14px;line-height:1.45;color:var(--color-neutral-300);text-wrap:pretty")}>
                       {v.invCardLine}
                     </p>
                     <SendLink d={v.invSendVals} L={v.L} />
@@ -3713,7 +3713,7 @@ export default function render(v) {
                         </svg>
                         {v.L.shareCta}
                       </div>
-                      <p className="card-body" style={sx("margin:0;font-size:14px")}>
+                      <p data-tms-linkline="" className="card-body" style={sx("margin:0;font-size:14px")}>
                         {v.L.shareSub}
                       </p>
                       <SendLink d={v.shareVals} L={v.L} />
@@ -4725,7 +4725,7 @@ export default function render(v) {
                       {v.L.shareCta}
                     </span>
                     {" "}
-                    <span style={sx("font-size:13px;color:var(--color-accent-200);text-wrap:pretty")}>
+                    <span data-tms-linkline="" style={sx("font-size:13px;color:var(--color-accent-200);text-wrap:pretty")}>
                       {v.L.shareSub}
                     </span>
                     {" "}
@@ -4756,7 +4756,7 @@ export default function render(v) {
               <div className="dialog-title">
                 {v.libShareTitle}
               </div>
-              <p className="dialog-body" style={sx("margin:0")}>
+              <p data-tms-linkline="" className="dialog-body" style={sx("margin:0")}>
                 {v.libShareSubT}
               </p>
               <SendLink d={v.libShareVals} L={v.L} />
