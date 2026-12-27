@@ -2447,13 +2447,6 @@ export default function render(v) {
                 {v.L.readBack}
               </button>
               {" "}
-              <span style={sx("font-size:12px;color:var(--color-neutral-500)")}>
-                {v.L.readPreviewLbl}{" "}·{" "}
-                <code style={sx("color:var(--color-accent-300)")}>
-                  {v.readLink}
-                </code>
-              </span>
-              {" "}
             </div>
             ) : null}
             <header style={sx("margin:40px 0 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px")}>
