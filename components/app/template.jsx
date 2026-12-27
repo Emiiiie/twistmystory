@@ -4418,7 +4418,7 @@ export default function render(v) {
                         </div>
                         {v.vfWhoNewOn ? (
                           <>
-                            <H tag="input" type="text" autoComplete="off" autoFocus={true} value={v.vfWhoName} onChange={v.onVfWhoName} placeholder={v.L.vfWhoNamePh} aria-label={v.L.vfWhoNamePh} style={sx("font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--color-divider);background:var(--color-surface);color:var(--color-text);outline:none")} sFocus={sx("border-color:var(--color-neutral-500)")} />
+                            <H tag="input" type="text" autoComplete="off" autoFocus={true} value={v.vfWhoName} onChange={v.onVfWhoName} placeholder={v.fdIntroNamePh} aria-label={v.L.vfWhoNamePh} style={sx("font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--color-divider);background:var(--color-surface);color:var(--color-text);outline:none")} sFocus={sx("border-color:var(--color-neutral-500)")} />
                           </>
                         ) : null}
                       </div>
@@ -4502,7 +4502,7 @@ export default function render(v) {
               {" "}
               {v.vfWhoNewOn ? (
                 <>
-                  <H tag="input" type="text" autoComplete="off" autoFocus={true} value={v.vfWhoName} onChange={v.onVfWhoName} placeholder={v.L.vfWhoNamePh} aria-label={v.L.vfWhoNamePh} style={sx("font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--color-divider);background:var(--color-surface);color:var(--color-text);outline:none")} sFocus={sx("border-color:var(--color-neutral-500)")} />
+                  <H tag="input" type="text" autoComplete="off" autoFocus={true} value={v.vfWhoName} onChange={v.onVfWhoName} placeholder={v.fdIntroNamePh} aria-label={v.L.vfWhoNamePh} style={sx("font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--color-divider);background:var(--color-surface);color:var(--color-text);outline:none")} sFocus={sx("border-color:var(--color-neutral-500)")} />
                 </>
               ) : null}
               {" "}
