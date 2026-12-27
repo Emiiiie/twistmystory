@@ -23,41 +23,42 @@ const tile = (href, icon, label) => (
   </H>
 );
 const smallLbl = "font-size:13px;letter-spacing:.04em;color:var(--color-neutral-300)";
-function SendInvite({ v }) {
+// Send a link: the phone's share menu, or Gmail / other e-mail / WhatsApp / copy on a computer. Used for invitations and for sharing a story.
+function SendLink({ d, L }) {
   return (
     <div style={sx("display:flex;flex-direction:column;gap:12px")}>
-      {v.invMobile ? (
+      {d.mobile ? (
         <>
-          <H tag="button" type="button" onClick={v.invShare} style={sx("font:inherit;font-size:16px;width:100%;min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:999px;background:var(--color-accent);color:#fff;cursor:pointer")}>
+          <H tag="button" type="button" onClick={d.share} style={sx("font:inherit;font-size:16px;width:100%;min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:999px;background:var(--color-accent);color:#fff;cursor:pointer")}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M4 12l16-8-6 16-2.5-6.5z" />
             </svg>
-            {v.L.invShareCta}
+            {d.cta}
           </H>
-          <H tag="button" type="button" onClick={v.invCopyMsg} style={sx("font:inherit;font-size:15px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;color:var(--color-accent);cursor:pointer")}>
+          <H tag="button" type="button" onClick={d.copy} style={sx("font:inherit;font-size:15px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;color:var(--color-accent);cursor:pointer")}>
             <CopyIcon />
-            {v.invCopyMsgLabel}
+            {d.copyLabel}
           </H>
         </>
       ) : (
         <>
-          <div style={sx(smallLbl)}>{v.L.invSendWith}</div>
+          <div style={sx(smallLbl)}>{d.withLbl}</div>
           <div style={sx("display:flex;gap:6px")}>
-            {tile(v.invGmailHref, <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5l8.5 6.5 8.5-6.5" /></>, v.L.invGmail)}
-            {tile(v.invMailHref, <><circle cx="12" cy="12" r="3.5" /><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 6.7" /></>, v.L.invOtherMail)}
-            {tile(v.invWaHref, <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z" />, v.L.invWhatsApp)}
+            {tile(d.gmailHref, <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5l8.5 6.5 8.5-6.5" /></>, L.invGmail)}
+            {tile(d.mailHref, <><circle cx="12" cy="12" r="3.5" /><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 6.7" /></>, L.invOtherMail)}
+            {tile(d.waHref, <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z" />, L.invWhatsApp)}
           </div>
-          <div style={sx(smallLbl + ";margin-top:4px")}>{v.L.invOrCopyLink}</div>
+          <div style={sx(smallLbl + ";margin-top:4px")}>{L.invOrCopyLink}</div>
           <div style={sx("display:flex;align-items:center;gap:8px;padding:5px 5px 5px 14px;border-radius:999px;border:1px solid var(--color-divider);background:#fff")}>
-            <span style={sx("flex:1;min-width:0;font-size:15px;color:var(--color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:all")}>{v.invLinkText}</span>
-            <H tag="button" type="button" onClick={v.invCopyMsg} style={sx("flex:none;font:inherit;font-size:14px;min-height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border:0;border-radius:999px;background:var(--color-accent);color:#fff;cursor:pointer;white-space:nowrap")}>
+            <span style={sx("flex:1;min-width:0;font-size:15px;color:var(--color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:all")}>{d.link}</span>
+            <H tag="button" type="button" onClick={d.copy} style={sx("flex:none;font:inherit;font-size:14px;min-height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border:0;border-radius:999px;background:var(--color-accent);color:#fff;cursor:pointer;white-space:nowrap")}>
               <CopyIcon />
-              {v.invCopyMsgLabel}
+              {d.copyLabel}
             </H>
           </div>
         </>
       )}
-      <p style={sx("margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--color-neutral-300);text-align:center")}>{v.invAcceptNote}</p>
+      {d.note ? <p style={sx("margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--color-neutral-300);text-align:center")}>{d.note}</p> : null}
     </div>
   );
 }
@@ -2688,7 +2689,7 @@ export default function render(v) {
                                 ) : null}
                                 {" "}
                               </div>
-                              <SendInvite v={v} />
+                              <SendLink d={v.invSendVals} L={v.L} />
                               {" "}
                               {v.invGotIt ? (
                                 <>
@@ -3567,7 +3568,7 @@ export default function render(v) {
                     <p style={sx("margin:0;font-size:14px;line-height:1.45;color:var(--color-neutral-300);text-wrap:pretty")}>
                       {v.invCardLine}
                     </p>
-                    <SendInvite v={v} />
+                    <SendLink d={v.invSendVals} L={v.L} />
                   </section>
                 </>
               ) : null}
@@ -3655,18 +3656,7 @@ export default function render(v) {
                       <p className="card-body" style={sx("margin:0;font-size:14px")}>
                         {v.L.shareSub}
                       </p>
-                      <div style={sx("display:flex;gap:8px;margin-top:4px;flex-wrap:wrap")}>
-                        {" "}
-                        <H tag="input" className="input" sFocus={sx("outline:none;box-shadow:none;border-color:color-mix(in srgb, var(--color-text) 45%, transparent)")} readOnly={true} value={v.shareLink} onFocus={v.selectAll} onClick={v.selectAll} aria-label={v.L.shareCta} style={sx("flex:1;min-width:0;font-size:13px;color:var(--color-neutral-200)")} />
-                        {" "}
-                        <button type="button" className="btn btn-primary" onClick={v.shareStory} style={sx("flex:none;min-width:140px;justify-content:center;display:inline-flex;align-items:center;gap:6px")}>
-                          <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-                            <path d="M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96H80a8,8,0,0,1,0,16H56v96H200V112H176a8,8,0,0,1,0-16h24A16,16,0,0,1,216,112ZM93.66,69.66,120,43.31V136a8,8,0,0,0,16,0V43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66Z" />
-                          </svg>
-                          {v.shareBtnLabel}
-                        </button>
-                        {" "}
-                      </div>
+                      <SendLink d={v.shareVals} L={v.L} />
                       {" "}
                       <H tag="button" type="button" onClick={v.previewShare} style={sx("align-self:flex-start;padding:0;border:0;background:none;font:inherit;font-size:13px;color:var(--color-accent-300);cursor:pointer")} sHover={sx("color:var(--color-accent)")}>
                         {v.L.readPreviewCta}{" "}→
@@ -4681,18 +4671,7 @@ export default function render(v) {
                     {" "}
                   </div>
                 </div>
-                <div style={sx("display:flex;gap:8px")}>
-                  {" "}
-                  <H tag="input" className="input" sFocus={sx("outline:none;box-shadow:none;border-color:color-mix(in srgb, var(--color-text) 45%, transparent)")} readOnly={true} value={v.shareLink} onFocus={v.selectAll} onClick={v.selectAll} aria-label={v.L.shareCta} style={sx("flex:1;min-width:0;font-size:13px;color:var(--color-neutral-200)")} />
-                  {" "}
-                  <button type="button" className="btn btn-primary" onClick={v.shareStory} style={sx("flex:none;min-width:140px;justify-content:center;display:inline-flex;align-items:center;gap:6px")}>
-                    <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-                      <path d="M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96H80a8,8,0,0,1,0,16H56v96H200V112H176a8,8,0,0,1,0-16h24A16,16,0,0,1,216,112ZM93.66,69.66,120,43.31V136a8,8,0,0,0,16,0V43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66Z" />
-                    </svg>
-                    {v.shareBtnLabel}
-                  </button>
-                  {" "}
-                </div>
+                <SendLink d={v.shareVals} L={v.L} />
               </div>
               {" "}
               <button type="button" className="btn btn-secondary" onClick={v.readFinished} style={sx("align-self:flex-end;margin-top:6px")}>
@@ -4703,13 +4682,16 @@ export default function render(v) {
           </div>
         </>
       ) : null}
-      {v.dlgLibShare ? (
+      {v.dlgLibShare && v.libShareVals ? (
         <>
           <div className="dialog-backdrop" onClick={v.closeDialog} style={sx("z-index:40")}>
             <div className="dialog" role="dialog" aria-label={v.L.shareCta} onClick={v.stop} style={sx("gap:14px")}>
               <div style={sx("display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-300)")}>
                 <span style={sx("width:28px;height:0;border-top:1px solid currentColor;flex:none")} />
                 {v.L.shareCta}
+                <button type="button" className="btn btn-ghost btn-icon" onClick={v.closeDialog} aria-label={v.L.close} title={v.L.close} style={sx("margin:-6px -8px -6px auto;color:var(--color-neutral-500)")}>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9" /><path d="M12.5 3.5l-9 9" /></svg>
+                </button>
               </div>
               <div className="dialog-title">
                 {v.libShareTitle}
@@ -4717,26 +4699,10 @@ export default function render(v) {
               <p className="dialog-body" style={sx("margin:0")}>
                 {v.libShareSubT}
               </p>
-              <div style={sx("display:flex;gap:8px")}>
-                {" "}
-                <H tag="input" className="input" sFocus={sx("outline:none;box-shadow:none;border-color:color-mix(in srgb, var(--color-text) 45%, transparent)")} readOnly={true} value={v.libShareLink} onFocus={v.selectAll} onClick={v.selectAll} aria-label={v.L.shareCta} style={sx("flex:1;min-width:0;font-size:13px;color:var(--color-neutral-200)")} />
-                {" "}
-                <button type="button" className="btn btn-primary" onClick={v.libShareCopy} style={sx("flex:none;min-width:140px;justify-content:center;display:inline-flex;align-items:center;gap:6px")}>
-                  <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-                    <path d="M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96H80a8,8,0,0,1,0,16H56v96H200V112H176a8,8,0,0,1,0-16h24A16,16,0,0,1,216,112ZM93.66,69.66,120,43.31V136a8,8,0,0,0,16,0V43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66Z" />
-                  </svg>
-                  {v.shareBtnLabel}
-                </button>
-                {" "}
-              </div>
-              <div className="dialog-actions">
-                <button type="button" className="btn btn-ghost" onClick={v.previewLibShare}>
-                  {v.L.readPreviewCta}
-                </button>
-                <button type="button" className="btn btn-ghost" onClick={v.closeDialog}>
-                  {v.L.shareClose}
-                </button>
-              </div>
+              <SendLink d={v.libShareVals} L={v.L} />
+              <H tag="button" type="button" onClick={v.previewLibShare} style={sx("align-self:center;padding:4px 0;border:0;background:none;font:inherit;font-size:13px;color:var(--color-accent-300);cursor:pointer")} sHover={sx("color:var(--color-accent)")}>
+                {v.L.readPreviewCta}{" "}→
+              </H>
             </div>
           </div>
         </>
