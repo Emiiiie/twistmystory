@@ -51,8 +51,8 @@ function LinkQr({ url, L, open, setOpen }) {
           <span style={sx("font-size:13px;color:var(--color-neutral-400)")}>{L.qrScan}</span>
         </>
       ) : null}
-      <H tag="button" type="button" onClick={() => setOpen(!open)} aria-expanded={open} style={sx("font:inherit;font-size:13px;padding:4px 0;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--color-accent-300);cursor:pointer")} sHover={sx("color:var(--color-accent)")}>
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <H tag="button" type="button" onClick={() => setOpen(!open)} aria-expanded={open} style={sx("font:inherit;font-size:14px;min-height:36px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;border:1px solid var(--color-accent-600);background:transparent;color:var(--color-accent-300);cursor:pointer;transition:background .15s ease, border-color .15s ease")} sHover={sx("background:var(--color-accent-900);border-color:var(--color-accent-500)")}>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
           <path d="M1.75 1.75h4.5v4.5h-4.5zM9.75 1.75h4.5v4.5h-4.5zM1.75 9.75h4.5v4.5h-4.5z" />
           <path d="M9 9.75h2.5M13 9.75h2M9.75 12v3M12.25 12v3M14.25 12v3" />
         </svg>
