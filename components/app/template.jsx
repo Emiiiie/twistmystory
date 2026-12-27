@@ -2612,9 +2612,8 @@ export default function render(v) {
                 {" "}
                 {v.story.notInbound ? (
                   <>
-                    <span style={sx("display:inline-flex;align-items:center;gap:8px")}>
-                      <span style={sx(`width:9px;height:9px;border-radius:50%;flex:none;background:${v.story.theirColor}`)} />
-                      {v.story.withLine}
+                    <span>
+                      {v.withLineCap}
                     </span>
                   </>
                 ) : null}
@@ -2627,9 +2626,14 @@ export default function render(v) {
                   {v.story.chaptersLabel}
                 </span>
                 {" "}
-                {v.story.showSettings ? (
+                <span data-tms-tools="">
+                  {v.story.showSettings ? (
                   <>
-                    <H tag="button" type="button" onClick={v.openSettings} style={sx("display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--color-accent-300);cursor:pointer")} sHover={sx("color:var(--color-accent)")}>
+                    <H tag="button" type="button" onClick={v.toggleColors} aria-expanded={v.colorsOpen} style={sx("display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--color-accent-300);cursor:pointer")} sHover={sx("color:var(--color-accent)")}>
+                        <span style={sx(`width:12px;height:12px;border-radius:50%;flex:none;background:${v.story.myColor};transition:background .2s ease`)} />
+                        {v.L.colorBtn}
+                      </H>
+                      <H tag="button" type="button" onClick={v.openSettings} style={sx("display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--color-accent-300);cursor:pointer")} sHover={sx("color:var(--color-accent)")}>
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
                         <path d="M13.12 4.48L14.25 2.26A10 10 0 0 1 17.3 3.52L16.52 5.89A7.6 7.6 0 0 1 18.11 7.48L18.11 7.48L20.48 6.7A10 10 0 0 1 21.74 9.75L19.52 10.88A7.6 7.6 0 0 1 19.52 13.12L19.52 13.12L21.74 14.25A10 10 0 0 1 20.48 17.3L18.11 16.52A7.6 7.6 0 0 1 16.52 18.11L16.52 18.11L17.3 20.48A10 10 0 0 1 14.25 21.74L13.12 19.52A7.6 7.6 0 0 1 10.88 19.52L10.88 19.52L9.75 21.74A10 10 0 0 1 6.7 20.48L7.48 18.11A7.6 7.6 0 0 1 5.89 16.52L5.89 16.52L3.52 17.3A10 10 0 0 1 2.26 14.25L4.48 13.12A7.6 7.6 0 0 1 4.48 10.88L4.48 10.88L2.26 9.75A10 10 0 0 1 3.52 6.7L5.89 7.48A7.6 7.6 0 0 1 7.48 5.89L7.48 5.89L6.7 3.52A10 10 0 0 1 9.75 2.26L10.88 4.48A7.6 7.6 0 0 1 13.12 4.48Z" />
                         <circle cx="12" cy="12" r="3" />
@@ -2649,6 +2653,7 @@ export default function render(v) {
                     </H>
                   </>
                 ) : null}
+                </span>
                 {" "}
                 {v.invTop ? (
                   <>
@@ -3084,6 +3089,33 @@ export default function render(v) {
               </>
             ) : null}
             <div style={sx("margin-top:44px;display:flex;flex-direction:column;gap:16px")}>
+              {v.perAsk ? (
+                <section data-tms-period="" className="card elev-sm" style={sx("margin-bottom:44px;padding:16px 18px;gap:6px;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)")}>
+                  <div style={sx("display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)")}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={sx("flex:none")}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                    {v.L.turnsHead}
+                  </div>
+                  <div className="card-title" style={sx("font-size:17px")}>{v.perAskTitle}</div>
+                  <p className="card-body" style={sx("margin:0;font-size:14px;line-height:1.45")}>{v.perAskLine}</p>
+                  <div style={sx("display:flex;flex-wrap:wrap;gap:8px;margin-top:6px")}>
+                    <button type="button" className="btn btn-primary" onClick={v.perAccept}>{v.L.perAccept}</button>
+                    <button type="button" className="btn btn-secondary" onClick={v.perKeep}>{v.perKeepLabel}</button>
+                  </div>
+                </section>
+              ) : null}
+              {v.perAnswer ? (
+                <section data-tms-period="" className="card elev-sm" style={sx("margin-bottom:44px;padding:16px 18px;gap:6px;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)")}>
+                  <div style={sx("display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)")}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={sx("flex:none")}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                    {v.L.turnsHead}
+                  </div>
+                  <div className="card-title" style={sx("font-size:17px")}>{v.perAnswerTitle}</div>
+                  {v.perAnswerLine ? <p className="card-body" style={sx("margin:0;font-size:14px;line-height:1.45")}>{v.perAnswerLine}</p> : null}
+                  <div style={sx("display:flex;margin-top:6px")}>
+                    <button type="button" className="btn btn-secondary" onClick={v.perAnswerOk}>{v.L.perOk}</button>
+                  </div>
+                </section>
+              ) : null}
               {v.story.isOpenOffer ? (
                 <>
                   <section className="card elev-sm" style={sx("padding:18px;gap:10px;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)")}>
@@ -4948,20 +4980,20 @@ export default function render(v) {
           </div>
         </>
       ) : null}
-      {v.dlgSettings ? (
+      {v.colorsOpen ? (
         <>
-          <div className="dialog-backdrop" onClick={v.closeDialog} style={sx("z-index:40")}>
-            <div className="dialog" role="dialog" aria-label={v.L.inkDialogTitle} onClick={v.stop} style={sx("gap:18px;max-height:calc(100vh - 40px);overflow:auto")}>
-              <div className="dialog-title">
-                {v.L.inkDialogTitle}
-              </div>
-              <div className="field" style={sx("margin:0")}>
-                <div style={sx("display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px 8px;justify-items:center")}>
-                  {" "}
-                  {(v.swatches || []).map((sw, __i0) => (
+          <div onClick={v.closeColors} style={sx("position:fixed;inset:0;z-index:34")} />
+          <div data-tms-colors="" role="dialog" aria-label={v.L.colorHead}>
+            <div data-tms-colors-head="">
+              <span data-short="">{v.L.colorBtn}</span>
+              <span data-long="">{v.L.colorHead}</span>
+              <button type="button" onClick={v.closeColors} aria-label={v.L.close} title={v.L.close} style={sx("display:flex;padding:8px;margin:-8px;border:0;background:none;color:var(--color-neutral-500);cursor:pointer")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+            </div>
+            <div data-tms-colors-grid="">
+              {(v.swatches || []).map((sw, __i0) => (
                     <Fragment key={__i0}>
                       {" "}
-                      <H tag="button" type="button" onClick={sw.pick} disabled={sw.taken} title={sw.title} aria-label={sw.title} style={sx(`position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;box-sizing:border-box;cursor:${sw.cursor};background:${sw.bg};box-shadow:${sw.ring};color:var(--color-bg);font:inherit;font-size:13px;font-weight:600;transition:transform .12s ease, box-shadow .2s ease`)} sHover={sx(`transform:${sw.hoverTf}`)}>
+                      <H tag="button" type="button" onClick={sw.pick} disabled={sw.taken} title={sw.title} aria-label={sw.title} style={sx(`position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;box-sizing:border-box;cursor:${sw.cursor};background:${sw.bg};box-shadow:${sw.ring};color:var(--color-bg);font:inherit;font-size:13px;font-weight:600;transition:transform .12s ease, box-shadow .2s ease`)} sHover={sx(`transform:${sw.hoverTf}`)}>
                         {" "}
                         {sw.taken ? (
                           <>
@@ -4975,12 +5007,52 @@ export default function render(v) {
                       {" "}
                     </Fragment>
                   ))}
-                  {" "}
-                </div>
+            </div>
+          </div>
+        </>
+      ) : null}
+      {v.dlgSettings ? (
+        <>
+          <div className="dialog-backdrop" onClick={v.closeDialog} style={sx("z-index:40")}>
+            <div className="dialog" role="dialog" aria-label={v.L.editSettings} onClick={v.stop} style={sx("gap:20px;max-height:calc(100vh - 40px);overflow:auto")}>
+              <div style={sx("display:flex;align-items:center;justify-content:space-between")}>
+                <div className="dialog-title">{v.L.editSettings}</div>
+                <button type="button" className="btn btn-ghost btn-icon" onClick={v.closeDialog} aria-label={v.L.close} title={v.L.close} style={sx("margin:-6px -8px -6px auto;color:var(--color-neutral-500)")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
               </div>
-              <div aria-hidden="true" style={sx("height:1px;margin:4px 0;background:linear-gradient(90deg, var(--color-neutral-800), transparent)")} />
-              {" "}
-              <label style={sx("display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;line-height:1.45;color:var(--color-text)")}>
+              <div style={sx("display:flex;flex-direction:column;gap:10px")}>
+                <div style={sx("font-size:14px;font-weight:500")}>{v.L.turnsHead}</div>
+                {v.perPick ? (
+                  <div role="group" aria-label={v.L.turnsHead} style={sx("display:flex;flex-wrap:wrap;gap:6px")}>
+                    {(v.perOpts || []).map((p, __i0) => (
+                      <H key={__i0} tag="button" type="button" onClick={p.pick} aria-pressed={p.sel} style={sx(`font:inherit;font-size:13px;padding:5px 9px;white-space:nowrap;flex:none;border-radius:999px;border:1.5px solid ${p.bd};background:${p.bg};color:var(--color-text);cursor:pointer;transition:border-color .12s ease, background .12s ease`)} sHover={sx("border-color:var(--color-accent-500)")}>{p.label}</H>
+                    ))}
+                  </div>
+                ) : null}
+                {v.perCanPropose ? (
+                  <button type="button" className="btn btn-primary" onClick={v.perPropose} style={sx("align-self:flex-start;margin-top:4px")}>{v.perProposeLabel}</button>
+                ) : null}
+                {v.perMine ? (
+                  <div style={sx("display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--radius-md);background:var(--color-accent-900)")}>
+                    <span style={sx("flex:1;display:flex;flex-direction:column;font-size:14px;line-height:1.45")}>
+                      <span>{v.perSentTitle}</span>
+                      <span style={sx("font-size:13px;color:var(--color-neutral-400)")}>{v.perWaitLine}</span>
+                    </span>
+                    <button type="button" className="btn btn-ghost" onClick={v.perWithdraw}>{v.L.perWithdraw}</button>
+                  </div>
+                ) : null}
+                {v.perAsk ? (
+                  <div style={sx("display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:var(--radius-md);background:var(--color-accent-900);font-size:14px")}>
+                    {v.perAskTitle}
+                    <span style={sx("display:flex;flex-wrap:wrap;gap:8px")}>
+                      <button type="button" className="btn btn-primary" onClick={v.perAccept}>{v.L.perAccept}</button>
+                      <button type="button" className="btn btn-secondary" onClick={v.perKeep}>{v.perKeepLabel}</button>
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+              {v.hasRetouches ? (
+                <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px")}>
+                  <label style={sx("display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;line-height:1.45;color:var(--color-text)")}>
                 {" "}
                 <input type="checkbox" checked={v.showRetouches} onChange={v.toggleRetouches} style={sx("margin:3px 0 0;accent-color:var(--color-accent);flex:none")} />
                 {" "}
@@ -4994,26 +5066,14 @@ export default function render(v) {
                 </span>
                 {" "}
               </label>
-              {" "}
-              <div className="dialog-actions" style={sx("border-top:1px solid var(--color-divider);padding-top:14px;align-items:center")}>
-                {v.story.canCancel ? (
-                  <>
-                    <H tag="button" type="button" onClick={v.askCancelInvite} style={sx("margin-right:auto;background:none;border:0;padding:4px 0;font:inherit;font-size:13px;color:var(--color-neutral-500);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb, currentColor 40%, transparent)")} sHover={sx("color:#9a3b2f")}>
-                      {v.story.cancelLabel}
-                    </H>
-                  </>
-                ) : null}
-                {v.story.canLeaveStory ? (
-                  <>
-                    <H tag="button" type="button" onClick={v.askLeave} style={sx("margin-right:auto;background:none;border:0;padding:4px 0;font:inherit;font-size:13px;color:var(--color-neutral-500);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb, currentColor 40%, transparent)")} sHover={sx("color:#9a3b2f")}>
-                      {v.L.leaveLink}
-                    </H>
-                  </>
-                ) : null}
-                <button type="button" className="btn btn-primary" onClick={v.closeDialog}>
-                  {v.L.done}
-                </button>
-              </div>
+                </div>
+              ) : null}
+              {v.story.canCancel || v.story.canLeaveStory ? (
+                <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px;display:flex;flex-direction:column;gap:10px")}>
+                  {v.story.canCancel ? <button type="button" className="btn btn-secondary" style={sx("align-self:flex-start;color:#9a3b2f;border-color:#9a3b2f")} onClick={v.askCancelInvite}>{v.story.cancelLabel}</button> : null}
+                  {v.story.canLeaveStory ? <button type="button" className="btn btn-secondary" style={sx("align-self:flex-start;color:#9a3b2f;border-color:#9a3b2f")} onClick={v.askLeave}>{v.L.leaveLink}</button> : null}
+                </div>
+              ) : null}
             </div>
           </div>
         </>

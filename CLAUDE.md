@@ -36,6 +36,7 @@ Twist My Story: a web app where two people write a story together, taking turns,
 - Emails: **Resend** (sign-up confirmation, magic link, password reset, co-author invitation, "your turn", reminders, story finished).
 - Payment: first story free, then **€1.99 per new story**, once. The co-author never pays. **In the beta the payment is simulated**: "Yes, pay" opens the story as if it had been paid, nothing is charged. Keep a slot for a real Stripe form later.
 - Turn length: 3 days, 1 week, 2 weeks or 1 month. Reminder email 2 days before the deadline, then 24 h grace ("last reminder"). The countdown starts only when the co-author accepts the invitation.
+- Turn length can change during a story (Settings → Turn length): one author suggests (`periodProposal`), the other accepts or keeps the current one in a card at the end of the text (`periodAnswer` tells the first author). The agreed length (`nextPeriod`) applies from the next turn, never to the running one. No e-mail for this. While no co-author has joined, the owner changes it freely.
 - French elision: "qu'Emie", "d'Emie" before a vowel.
 
 ## Code structure
