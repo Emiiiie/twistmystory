@@ -2,7 +2,7 @@
 // @ts-nocheck
 // Markup of the app, converted from the Claude Design mockup (design-handoff/maquette).
 // `v` holds everything the markup shows: it comes from renderVals() in logic.js.
-import { Fragment } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { sx } from "./sx";
 import { H } from "./H";
 
@@ -23,8 +23,48 @@ const tile = (href, icon, label) => (
   </H>
 );
 const smallLbl = "font-size:13px;letter-spacing:.04em;color:var(--color-neutral-300)";
+// QR code of a link, computer only, shown on demand in place of the buttons (so the bubble doesn't grow). Drawn here in the browser: the link is not sent to any outside service.
+function LinkQr({ url, L, open, setOpen }) {
+  const [qr, setQr] = useState(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    let on = true;
+    import("qrcode-generator").then((m) => {
+      if (!on) return;
+      const q = m.default(0, "M");
+      q.addData(url);
+      q.make();
+      const n = q.getModuleCount();
+      let d = "";
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+      setQr({ d, size: n + 8 });
+    }).catch(() => {});
+    return () => { on = false; };
+  }, [open, url]);
+  return (
+    <div style={sx("display:flex;flex-direction:column;align-items:center;gap:8px")}>
+      {open && qr ? (
+        <>
+          <svg data-tms-qr="" role="img" aria-label={L.qrScan} width="176" height="176" viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges" style={sx("display:block;background:#fff;border:1px solid var(--color-divider);border-radius:12px")}>
+            <path d={qr.d} fill="#141311" />
+          </svg>
+          <span style={sx("font-size:13px;color:var(--color-neutral-400)")}>{L.qrScan}</span>
+        </>
+      ) : null}
+      <H tag="button" type="button" onClick={() => setOpen(!open)} aria-expanded={open} style={sx("font:inherit;font-size:13px;padding:4px 0;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--color-accent-300);cursor:pointer")} sHover={sx("color:var(--color-accent)")}>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <path d="M1.75 1.75h4.5v4.5h-4.5zM9.75 1.75h4.5v4.5h-4.5zM1.75 9.75h4.5v4.5h-4.5z" />
+          <path d="M9 9.75h2.5M13 9.75h2M9.75 12v3M12.25 12v3M14.25 12v3" />
+        </svg>
+        {open ? L.qrHide : L.qrShow}
+      </H>
+    </div>
+  );
+}
+
 // Send a link: the phone's share menu, or Gmail / other e-mail / WhatsApp / copy on a computer. Used for invitations and for sharing a story.
 function SendLink({ d, L }) {
+  const [qrOpen, setQrOpen] = useState(false);
   return (
     <div style={sx("display:flex;flex-direction:column;gap:12px")}>
       {d.mobile ? (
@@ -42,20 +82,25 @@ function SendLink({ d, L }) {
         </>
       ) : (
         <>
-          <div style={sx(smallLbl)}>{d.withLbl}</div>
-          <div style={sx("display:flex;gap:6px")}>
-            {tile(d.gmailHref, <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5l8.5 6.5 8.5-6.5" /></>, L.invGmail)}
-            {tile(d.mailHref, <><circle cx="12" cy="12" r="3.5" /><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 6.7" /></>, L.invOtherMail)}
-            {tile(d.waHref, <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z" />, L.invWhatsApp)}
-          </div>
-          <div style={sx(smallLbl + ";margin-top:4px")}>{L.invOrCopyLink}</div>
-          <div style={sx("display:flex;align-items:center;gap:8px;padding:5px 5px 5px 14px;border-radius:999px;border:1px solid var(--color-divider);background:#fff")}>
-            <span style={sx("flex:1;min-width:0;font-size:15px;color:var(--color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:all")}>{d.link}</span>
-            <H tag="button" type="button" onClick={d.copy} style={sx("flex:none;font:inherit;font-size:14px;min-height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border:0;border-radius:999px;background:var(--color-accent);color:#fff;cursor:pointer;white-space:nowrap")}>
-              <CopyIcon />
-              {d.copyLabel}
-            </H>
-          </div>
+          {qrOpen ? null : (
+            <>
+              <div style={sx(smallLbl)}>{d.withLbl}</div>
+              <div style={sx("display:flex;gap:6px")}>
+                {tile(d.gmailHref, <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5l8.5 6.5 8.5-6.5" /></>, L.invGmail)}
+                {tile(d.mailHref, <><circle cx="12" cy="12" r="3.5" /><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 6.7" /></>, L.invOtherMail)}
+                {tile(d.waHref, <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z" />, L.invWhatsApp)}
+              </div>
+              <div style={sx(smallLbl + ";margin-top:4px")}>{L.invOrCopyLink}</div>
+              <div style={sx("display:flex;align-items:center;gap:8px;padding:5px 5px 5px 14px;border-radius:999px;border:1px solid var(--color-divider);background:#fff")}>
+                <span style={sx("flex:1;min-width:0;font-size:15px;color:var(--color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:all")}>{d.link}</span>
+                <H tag="button" type="button" onClick={d.copy} style={sx("flex:none;font:inherit;font-size:14px;min-height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border:0;border-radius:999px;background:var(--color-accent);color:#fff;cursor:pointer;white-space:nowrap")}>
+                  <CopyIcon />
+                  {d.copyLabel}
+                </H>
+              </div>
+            </>
+          )}
+          <LinkQr url={"https://" + d.link} L={L} open={qrOpen} setOpen={setQrOpen} />
         </>
       )}
       {d.note ? <p style={sx("margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--color-neutral-300);text-align:center")}>{d.note}</p> : null}
