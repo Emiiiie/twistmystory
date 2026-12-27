@@ -3096,7 +3096,7 @@ export default function render(v) {
                     {v.L.turnsHead}
                   </div>
                   <div className="card-title" style={sx("font-size:17px")}>{v.perAskTitle}</div>
-                  <p className="card-body" style={sx("margin:0;font-size:14px;line-height:1.45")}>{v.perAskLine}</p>
+                  <p className="card-body" style={sx("margin:6px 0 0;font-size:14px;line-height:1.45")}>{v.L.perAskLine}</p>
                   <div style={sx("display:flex;flex-wrap:wrap;gap:8px;margin-top:6px")}>
                     <button type="button" className="btn btn-primary" onClick={v.perAccept}>{v.L.perAccept}</button>
                     <button type="button" className="btn btn-secondary" onClick={v.perKeep}>{v.perKeepLabel}</button>
