@@ -146,3 +146,21 @@ a{color:var(--color-accent)} a:hover{color:var(--color-accent-400)}
 .tms-notes-nav button:disabled{opacity:.25;cursor:default}
 .tms-notes-sent{left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88%;padding:10px 16px;border-radius:10px;background:#292b31;color:#fff;font-size:14px;text-align:center;pointer-events:none}
 @media (hover:none){.tms-note-btn,.tms-notes button{-webkit-tap-highlight-color:transparent}.tms-note-btn:focus-visible,.tms-notes button:focus-visible{outline:0}}
+/* Computers: everything stays close to the text instead of the edges of the screen. */
+@media (min-width:900px){
+  [data-tms-notes]{right:auto;left:min(calc(50% + 376px), calc(100% - 56px))}
+  .tms-note-tip{right:max(calc(50% - 420px), 12px)}
+  .tms-notes-write{left:calc(50% - 200px);max-width:340px}
+  .tms-notes-close{right:calc(50% - 200px)}
+  /* One note at a time: only the edges of the others show, faded. */
+  .tms-notes-lift{width:540px;margin:0 auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 60px calc(100% - 60px),transparent);mask-image:linear-gradient(90deg,transparent,#000 60px calc(100% - 60px),transparent)}
+  .tms-notes-slips .tms-slip,.tms-slip-new{min-height:340px}
+  .tms-slip-new{display:flex;flex-direction:column}
+  .tms-slip-new .tms-note-foot{margin-top:auto}
+  .tms-notes-nav{bottom:auto;top:min(calc(var(--top) + 444px), calc(100dvh - 60px))}
+  .tms-notes-sent{bottom:auto;top:min(calc(var(--top) + 504px), calc(100dvh - 110px))}
+}
+@media (min-width:1280px){
+  .tms-note-tip{right:auto;left:calc(50% + 376px)}
+  .tms-note-tip::before{right:auto;left:16px}
+}
