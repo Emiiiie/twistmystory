@@ -43,6 +43,10 @@ Once the co-author declined or the invitation was cancelled, the owner can "Supp
 
 When the app comes back to the screen, it asks `/api/version` which version is online. If it runs an older one, it reloads itself, but only when nothing can be lost: no dialog open, no story, draft or form waiting to be saved. It then reopens the story or page the person was on.
 
+## Notes between authors
+
+Once both authors are in a story, a sticky-note button (top right) opens their private notes ("petits mots"): 300 characters at most, any time, not only on one's turn. A note can also be slipped in when committing a turn. Notes live in their own table (`notes` in `supabase/schema.sql`), readable only by the two authors: they are never part of the story data nor of the public reading page. They can't be edited, no e-mail is sent, and they disappear with the story or with their writer's account. If the table can't be read, the button is simply hidden.
+
 ## Structure
 
 - `app/layout.tsx`: fonts, icons, `noindex` outside production.
@@ -51,6 +55,7 @@ When the app comes back to the screen, it asks `/api/version` which version is o
 - `app/manifest.ts` + `public/icons/`: install manifest, logo and icons.
 - `components/app/logic.js`: the app's state, screens and logic, plus **all FR / EN copy** (the `STR` object at the top).
 - `components/app/template.jsx`: the app's markup. Every value it shows comes from `renderVals()` in `logic.js`.
+- `components/app/Notes.jsx`: the notes between the two authors (button, reading screen, note slipped in when committing a turn).
 - `components/app/backend.js`: everything that talks to Supabase. Stories are stored as seen by their creator ("me" = owner) and flipped for the co-author.
 - `components/app/dc.js`, `H.js`, `sx.js`: small helpers (render the markup, hover/focus/press styles, inline CSS strings).
 - `design-handoff/`: the design delivered by Claude Design (mockup, tokens, logos, emails, extra screens). It is the reference.

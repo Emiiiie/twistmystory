@@ -5,6 +5,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { sx } from "./sx";
 import { H } from "./H";
+import { CommitNote, NotesButton, NotesOverlay } from "./Notes";
 
 const CopyIcon = () => (
   <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
@@ -122,6 +123,7 @@ export default function render(v) {
                 {" "}
               </>
             ) : null}
+            {v.isStory && v.notesOn ? <NotesButton n={v.notes} /> : null}
             {" "}
             <nav className="nav" style={sx("max-width:1200px;margin:0 auto;padding:14px clamp(16px,4vw,48px);border:0;background:none;box-shadow:none")}>
               {" "}
@@ -4578,7 +4580,7 @@ export default function render(v) {
       {v.dlgCommit ? (
         <>
           <div className="dialog-backdrop" onClick={v.closeDialog} style={sx("z-index:40")}>
-            <div className="dialog" role="dialog" aria-label="Commit chapter" onClick={v.stop}>
+            <div className="dialog" role="dialog" aria-label="Commit chapter" onClick={v.stop} style={v.noteInCommit && v.notes.inCommit ? sx("max-height:calc(100dvh - 24px);overflow-y:auto;box-sizing:border-box") : undefined}>
               <div className="dialog-title">
                 {v.commitTitle}
               </div>
@@ -4599,6 +4601,7 @@ export default function render(v) {
                   </p>
                 </>
               ) : null}
+              {v.noteInCommit ? <CommitNote n={v.notes} /> : null}
               <div className="dialog-actions">
                 <button type="button" className="btn btn-secondary" onClick={v.closeDialog}>
                   {v.L.notYet}
@@ -4611,6 +4614,7 @@ export default function render(v) {
           </div>
         </>
       ) : null}
+      {v.isStory && v.notesOpen ? <NotesOverlay key={v.notes.name + v.notesOpen} n={v.notes} /> : null}
       <div ref={v.rtTipRef} role="tooltip" style={sx("position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .4s;padding:4px 9px;border-radius:6px;background:var(--color-neutral-800);border:1px solid var(--color-neutral-700);box-shadow:var(--shadow-sm);font-size:12px;line-height:1.3;color:var(--color-neutral-200);white-space:nowrap")}>
         {v.L.retouchTip}
       </div>

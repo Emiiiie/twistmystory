@@ -107,3 +107,42 @@ a{color:var(--color-accent)} a:hover{color:var(--color-accent-400)}
 @media (max-width:339px){[data-tms-navname]{display:none}}
 /* While the QR code is shown, hide the "send them this link" sentence above it */
 [data-tms-linkline]:has(~ * [data-tms-qropen]), :has(~ * [data-tms-qropen]) [data-tms-linkline]{display:none !important}
+
+/* Notes between the two authors (components/app/Notes.jsx). */
+.tms-note-btn{width:44px;height:44px;padding:0;box-sizing:border-box;border-radius:50%;border:1px solid rgba(28,30,42,.14);background:#fffdf8;color:var(--color-accent);box-shadow:0 3px 12px rgba(28,30,42,.12);display:grid;place-items:center;cursor:pointer}
+[data-tms-notes]{position:absolute;right:12px;top:calc(100% + 10px);z-index:29}
+.tms-note-badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;background:#c9356b;color:#fff;font-size:12px;font-weight:600;line-height:20px;text-align:center}
+.tms-note-tip{position:absolute;right:12px;top:calc(100% + 66px);z-index:29;width:248px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:13px 15px 6px;border-radius:12px;background:var(--color-accent);color:#fff;font-size:14px;line-height:1.4;box-shadow:0 10px 28px rgba(28,30,42,.2);animation:tms-rise .4s .8s ease-out both}
+.tms-note-tip::before{content:'';position:absolute;top:-6px;right:16px;width:13px;height:13px;background:inherit;transform:rotate(45deg)}
+.tms-note-tip button{display:block;min-height:36px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+.tms-slip{position:relative;box-sizing:border-box;padding:26px 24px 18px;background:linear-gradient(225deg,transparent 15px,var(--paper,#fffdf8) 15.5px);filter:drop-shadow(0 4px 7px rgba(28,30,42,.15));font:22px/1.32 'EB Garamond','Iowan Old Style',Georgia,serif;color:var(--color-text);overflow-wrap:anywhere}
+.tms-slip::after{content:'';position:absolute;top:0;right:0;width:22px;height:22px;background:linear-gradient(225deg,transparent 50%,rgba(28,30,42,.19) 50%)}
+.tms-slip p{margin:0 14px 18px 0;white-space:pre-line}
+.tms-slip footer{margin-top:auto;text-align:right;font:italic 18px/1.3 'IM Fell English',Georgia,serif;color:var(--ink)}
+.tms-slip mark{float:left;margin-top:3px;padding:1px 8px;border-radius:9px;background:#c9356b;color:#fff;font:600 13px/1.4 var(--font-body)}
+.tms-slip textarea{display:block;width:calc(100% - 14px);box-sizing:border-box;padding:0;border:0;border-radius:0;outline:0;background:none;font:inherit;color:inherit;resize:none;overflow:hidden}
+.tms-slip textarea::placeholder{color:#6d7180;font-style:italic;opacity:1}
+.tms-slip:focus-within{filter:drop-shadow(0 0 1px var(--color-accent)) drop-shadow(0 6px 12px rgba(28,30,42,.19))}
+.tms-slip-commit{flex:none;margin-top:6px;padding:16px 18px 12px;font-size:21px}
+.tms-slip-new{width:calc(100% - 52px);max-width:400px;margin:36px auto 0;padding-bottom:16px}
+.tms-note-foot{display:flex;align-items:center;gap:8px;min-height:44px;font-family:var(--font-body)}
+.tms-note-left{display:block;margin-right:auto;font:13px/1.4 var(--font-body);color:var(--color-neutral-400)}
+
+.tms-notes{position:fixed;inset:0;height:100dvh;z-index:44;animation:tms-type .2s ease both;background:rgba(236,233,244,.96)}
+.tms-notes-roll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:calc(var(--top) + 44px) 0 80px}
+.tms-notes-slips{--side:max(36px, calc(50% - 200px));display:flex;align-items:flex-start;gap:16px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:36px var(--side) 24px;scrollbar-width:none}
+.tms-notes-slips::-webkit-scrollbar{display:none}
+.tms-notes-slips .tms-slip{flex:none;width:100%;min-height:210px;display:flex;flex-direction:column;scroll-snap-align:center}
+.tms-notes-slips .tms-slip footer{width:100%}
+.tms-notes-lift,.tms-notes-slips .tms-slip{will-change:transform}
+.tms-notes-close{position:absolute;top:var(--top);right:12px}
+.tms-notes-write,.tms-notes-nav,.tms-notes-sent{position:absolute;box-sizing:border-box;border-radius:999px;font-size:15px}
+.tms-notes-write,.tms-notes-nav{height:44px;border:1px solid rgba(28,30,42,.14);background:#fffdf8;box-shadow:0 3px 12px rgba(28,30,42,.12)}
+.tms-notes-write{top:var(--top);left:12px;max-width:calc(100% - 80px);padding:0 18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-body);font-weight:500;color:var(--color-accent);cursor:pointer}
+.tms-notes-nav{left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;font-size:14px;color:var(--color-neutral-400)}
+.tms-notes-nav span{min-width:58px;text-align:center;white-space:nowrap}
+.tms-notes-nav button{width:44px;height:42px;padding:0;border:0;border-radius:50%;background:none;color:var(--color-accent);display:grid;place-items:center;cursor:pointer}
+.tms-notes-nav button:disabled{opacity:.25;cursor:default}
+.tms-notes-sent{left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88%;padding:10px 16px;border-radius:10px;background:#292b31;color:#fff;font-size:14px;text-align:center;pointer-events:none}
+@media (hover:none){.tms-note-btn,.tms-notes button{-webkit-tap-highlight-color:transparent}.tms-note-btn:focus-visible,.tms-notes button:focus-visible{outline:0}}

@@ -4,6 +4,7 @@
 import React from "react";
 import { DCLogic } from "./dc";
 import * as api from "./backend";
+import { NOTE_MAX } from "./Notes";
 
 // Address of this site (beta.twistmystory.com, or localhost while developing), used in shared links.
 const HOST = () => (typeof window !== 'undefined' ? window.location.host : 'twistmystory.app');
@@ -148,6 +149,8 @@ const STR = {
     payNotePass: 'One story, however long it runs, with no subscription. Your co-author pays nothing.',
     priceSub: '€2.99', paySubTitle: 'Subscribe', subscribe: 'Subscribe', takePass: 'Take a pass', currentPlan: 'In use',
     toastSub: 'Host\u2019s pen in hand. Invite whoever you like. They pay nothing.', toastPass: 'Pass in hand. Your next story is covered, however long it runs.',
+    // Notes between the two authors (Notes.jsx).
+    notes: { open: n => 'Notes with ' + n, unread: n => n === 1 ? '1 unread' : n + ' unread', slip: n => '+ Slip ' + n + ' a note', add: n => '+ New note for ' + n, field: n => 'A note for ' + n, placeholder: 'Write your note here\u2026', remove: 'Remove the note', send: 'Send', cancel: 'Cancel', close: 'Close', prev: 'Previous note', next: 'Next note', pos: (i, n) => i + ' of ' + n, fresh: 'New', left: n => n + (n === 1 ? ' character left' : ' characters left'), full: 'Limit reached', sent: n => 'Note sent to ' + n + '.', failed: 'Your note didn\u2019t go through. Please try again.', tip: n => 'A little something to tell ' + n + ', outside the story? It\u2019s right here.', gotIt: 'Got it', now: 'just now', today: 'today', yesterday: 'yesterday', daysAgo: n => n + ' days ago' },
     commitTitle: 'Commit your turn?', commitOpens: (n, nm) => 'This turn opens chapter ' + n + (nm ? ': \u201C' + nm + '\u201D.' : ', untitled for now.'), commitOpensPlain: n => 'This turn opens chapter ' + n + '.', commitBody: (n, per) => cap(n) + ' gets your text immediately and has ' + per + ' to answer it.', commitBodyAwait: (n, per) => cap(n) + ' hasn\u2019t accepted the invitation yet: they\u2019ll read your text when they do, and their ' + per + ' starts then.', commitBodyRandom: () => 'We\u2019re still looking for your co-author; their clock starts once they join.', retouchTip: 'Edit?', showRetouches: 'Show edits', retouchCount: n => n === 0 ? 'No passage edited yet' : (n === 1 ? '1 passage edited' : n + ' passages edited'), retouched: 'edited', retouchedTip: 'Edited after it was committed', retouchTitle: 'Edit your passage', toastRetouched: 'Passage updated.', toastCommittedAwait: n => 'Committed. ' + cap(n) + ' will read it when they accept the invitation, no clock until then.',
     swatchTaken: n => n + '\u2019s', inkTheirs: n => n + '\u2019s color, unavailable', swatchTitle: (n, c) => n + ' already writes in ' + c,
     colors: { rose: 'Red', terracotta: 'Orange', amber: 'Indigo', sage: 'Green', teal: 'Turquoise', sky: 'Blue', blurple: 'Violet', plum: 'Pink' }, shadeNames: ['', 'dark'], inkPreview: 'Once upon a time…',
@@ -278,6 +281,8 @@ const STR = {
     payNotePass: 'Une histoire, quelle que soit sa dur\u00E9e, sans abonnement. Votre coauteur ne paie rien.',
     priceSub: '2,99 €', paySubTitle: 'S\u2019abonner', subscribe: 'S\u2019abonner', takePass: 'Prendre un pass', currentPlan: 'En cours',
     toastSub: 'Plume d\u2019h\u00F4te en main. Invitez qui vous voulez. Ils ne paient rien.', toastPass: 'Pass en main. Votre prochaine histoire est couverte, quelle que soit sa dur\u00E9e.',
+    // Notes between the two authors (Notes.jsx).
+    notes: { open: n => 'Petits mots avec ' + n, unread: n => n === 1 ? '1 non lu' : n + ' non lus', slip: n => '+ Glisser un mot \u00E0 ' + n, add: n => '+ Nouveau mot pour ' + n, field: n => 'Un mot pour ' + n, placeholder: '\u00C9crivez votre mot ici\u2026', remove: 'Retirer le mot', send: 'Envoyer', cancel: 'Annuler', close: 'Fermer', prev: 'Mot pr\u00E9c\u00E9dent', next: 'Mot suivant', pos: (i, n) => i + ' sur ' + n, fresh: 'Nouveau', left: n => 'Encore ' + n + (n === 1 ? ' caract\u00E8re' : ' caract\u00E8res'), full: 'Maximum atteint', sent: n => 'Mot envoy\u00E9 \u00E0 ' + n + '.', failed: 'Votre mot n\u2019est pas parti. R\u00E9essayez.', tip: n => 'Un petit mot \u00E0 dire \u00E0 ' + n + ', en dehors de l\u2019histoire\u00A0? C\u2019est ici.', gotIt: 'Compris', now: '\u00E0 l\u2019instant', today: 'aujourd\u2019hui', yesterday: 'hier', daysAgo: n => 'il y a ' + n + ' jours' },
     commitTitle: 'Valider votre tour ?', commitOpens: (n, nm) => 'Ce tour ouvrira le chapitre ' + n + (nm ? ' : « ' + nm + ' ».' : ', sans titre pour l\u2019instant.'), commitOpensPlain: n => 'Ce tour ouvrira le chapitre ' + n + '.', commitBody: (n, per) => cap(n) + ' accédera à votre texte immédiatement et aura ' + per + ' pour y répondre.', commitBodyAwait: (n, per) => cap(n) + ' n\u2019a pas encore accepté l\u2019invitation, son décompte démarrera à partir de ce moment-là.', retouchTip: 'Retoucher\u00A0?', showRetouches: 'Afficher les retouches', retouchCount: n => n === 0 ? 'Aucun passage retouché pour l\u2019instant' : (n === 1 ? '1 passage retouché' : n + ' passages retouchés'), retouched: 'retouché', retouchedTip: 'Retouché après validation', retouchTitle: 'Retoucher votre passage', toastRetouched: 'Passage retouché.', commitBodyRandom: () => 'Le jumelage est en cours, le décompte de votre coauteur démarrera dès qu\u2019il vous aura rejoint.', toastCommittedAwait: (n, g) => 'Validé. ' + cap(n) + ' le découvrira en acceptant l\u2019invitation, pas de décompte d\u2019ici là.',
     swatchTaken: n => 'à ' + n, inkTheirs: n => 'Couleur de ' + n + ', indisponible', swatchTitle: (n, c) => n + ' écrit déjà en ' + c,
     colors: { rose: 'Rouge', terracotta: 'Orange', amber: 'Indigo', sage: 'Vert', teal: 'Turquoise', sky: 'Bleu', blurple: 'Violet', plum: 'Rose' }, shadeNames: ['', 'foncé'], inkPreview: 'Il était une fois…',
@@ -738,7 +743,7 @@ class Component extends DCLogic {
     // Already reloaded once for this version and still on the old one (browser cache): don't loop.
     try { if (sessionStorage.getItem('tms-reloaded-for') === v) return; } catch (e) {}
     try { await this.flushDrafts(); } catch (e) {}
-    const typing = this.state.acctEditing || this.state.acctPw || this.state.retouchEdit || Object.values(this.state.chapterDrafts || {}).some(x => x != null);
+    const typing = this.state.notesOpen || (this._nOut && this._nOut.size) || Object.values(this.state.noteDrafts || {}).some(x => (x || '').trim()) || this.state.acctEditing || this.state.acctPw || this.state.retouchEdit || Object.values(this.state.chapterDrafts || {}).some(x => x != null);
     if (typing || this.state.dialog || this.state.booting || (this.sync && this.sync.saving) || (this._dDirty && this._dDirty.size) || this._dBusy || this._busy) { this._verAt = 0; return; }
     const vw = this.state.view || {};
     try { sessionStorage.setItem('tms-resume', JSON.stringify(['story', 'account', 'archive'].includes(vw.name) ? { name: vw.name, id: vw.id } : null)); } catch (e) {}
@@ -1457,6 +1462,91 @@ class Component extends DCLogic {
     this.toast(L.toastSequel(label));
   }
 
+  // ───────── Notes: short private words between the two authors (Notes.jsx, Supabase "notes" table) ─────────
+  // `state.notes` stays null as long as the table can't be read: the feature is then hidden.
+
+  async pullNotes() {
+    if (!api.backendOn || !this.uid) return;
+    const uid = this.uid, rows = await api.loadNotes();
+    if (!rows || this.uid !== uid) return;
+    const seen = this._nSeen = this._nSeen || new Set(), out = this._nOut = this._nOut || new Map();
+    // A note read here, or still being sent, may not be known by the server yet.
+    const list = rows.map(r => !r.read_at && seen.has(r.id) ? { ...r, read_at: r.created_at } : r);
+    rows.forEach(r => out.delete(r.id));
+    list.push(...out.values());
+    if (JSON.stringify(list) !== JSON.stringify(this.state.notes)) this.setState({ notes: list });
+  }
+
+  async sendNote(id, text, quiet) {
+    const body = String(text || '').trim().slice(0, NOTE_MAX);
+    if (!body) return;
+    const note = { id: crypto.randomUUID(), story_id: id, author_id: this.uid || 'me', body, created_at: new Date().toISOString(), read_at: null };
+    this._nOut = this._nOut || new Map();
+    if (api.backendOn) this._nOut.set(note.id, note);
+    this.setState(st => ({ notes: [...(st.notes || []), note], noteDrafts: { ...st.noteDrafts, [id]: '' } }));
+    if (!api.backendOn) return;
+    let ok = await api.sendNote(note).catch(() => false);
+    if (!ok) { await new Promise(r => setTimeout(r, 2000)); ok = await api.sendNote(note).catch(() => false); }
+    if (ok) return;
+    // Not sent: the text goes back where it was written.
+    this._nOut.delete(note.id);
+    this.setState(st => ({ notes: (st.notes || []).filter(n => n.id !== note.id), noteDrafts: { ...st.noteDrafts, [id]: (st.noteDrafts || {})[id] || body } }));
+    setTimeout(() => this.notice(T().notes.failed), quiet ? 1500 : 0);
+  }
+
+  seeNote(nid) {
+    this._nSeen = this._nSeen || new Set();
+    if (this._nSeen.has(nid)) return;
+    this._nSeen.add(nid);
+    this.setState(st => ({ notes: (st.notes || []).map(n => n.id === nid ? { ...n, read_at: new Date().toISOString() } : n) }));
+    if (api.backendOn) api.markNoteRead(nid).then(ok => { if (!ok) this._nSeen.delete(nid); }).catch(() => this._nSeen.delete(nid));
+  }
+
+  // The explanation bubble is shown once per person, the first time they read a passage by their co-author.
+  tipKey() { return 'tms-notes-tip:' + (this.uid || 'me'); }
+  tipSeen() { if (this._tipSeen) return true; try { return !!localStorage.getItem(this.tipKey()); } catch (e) { return false; } }
+  closeNotesTip() { this._tipSeen = true; try { localStorage.setItem(this.tipKey(), '1'); } catch (e) {} this.forceUpdate(); }
+
+  noteDate(ts) {
+    const N = T().notes, d = new Date(ts), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    if (now - d < MIN) return N.now;
+    const days = Math.round((day(now) - day(d)) / DAY);
+    return days <= 0 ? N.today : days === 1 ? N.yesterday : days < 7 ? N.daysAgo(days) : fmtDate(d);
+  }
+
+  notesVals(s, story) {
+    const off = { notesOn: false, noteInCommit: false, notesOpen: false };
+    if (!s || s._public || s._invite || (api.backendOn && !this.state.notes)) return off;
+    const N = T().notes, id = s.id, uid = this.uid || 'me', { themKey } = this.keys();
+    // Both authors must be in the story, and still there, to send a note.
+    const canWrite = !story.awaiting && !s.leftBy;
+    const mine = (this.state.notes || []).filter(n => n.story_id === id);
+    if (!mine.length && (!canWrite || s.status === 'ended')) return off;
+    const list = mine.map(n => {
+      const me = n.author_id === uid, c = me ? story.myColor : story.theirColor;
+      return { id: n.id, text: n.body, unread: !me && !n.read_at, sign: (me ? story.myName : story.theirName) + ', ' + this.noteDate(n.created_at), ink: 'color-mix(in srgb, ' + c + ' 85%, #000)', paper: 'color-mix(in srgb, ' + c + ' 15%, #fff)' };
+    });
+    const unread = list.filter(n => n.unread).length, name = story.theirName, draft = (this.state.noteDrafts || {})[id] || '';
+    const isOpen = this.state.notesOpen === id;
+    const met = canWrite && s.status !== 'ended' && s.chapters.some(c => c.author === themKey);
+    return {
+      notesOn: true, notesOpen: isOpen, noteInCommit: canWrite,
+      notes: {
+        L: N, name, list, unread, canWrite, draft, top: this.state.notesTop || 12,
+        label: N.open(name) + (unread ? ', ' + N.unread(unread) : ''),
+        tip: met && !isOpen && !this.state.dialog && !this.state.arrival && !this.state.sealed && !this.state.invPop && !this.tipSeen() && !mine.some(n => n.author_id === uid),
+        tipText: N.tip(name), tipClose: () => this.closeNotesTip(),
+        open: top => { if (!this.tipSeen()) this.closeNotesTip(); this.setState({ notesOpen: id, notesTop: Math.max(12, Math.round(top)) }); },
+        close: () => this.setState({ notesOpen: null }),
+        setDraft: t => this.setState(st => ({ noteDrafts: { ...st.noteDrafts, [id]: t } })),
+        send: () => this.sendNote(id, draft),
+        seen: nid => this.seeNote(nid),
+        inCommit: !!this.state.noteCommit,
+        toggleCommit: () => this.setState(st => ({ noteCommit: !st.noteCommit, noteDrafts: st.noteCommit ? { ...st.noteDrafts, [id]: '' } : st.noteDrafts })),
+      },
+    };
+  }
+
   // ───────── Supabase: start-up, sessions, saving (see backend.js) ─────────
 
   async boot() {
@@ -1517,10 +1607,11 @@ class Component extends DCLogic {
     if (keepLocal) this.state.stories.forEach(s => { if (!this.sync.known(s.id) && !s._public && !s._invite) this.sync.schedule(s); });
     await this.pullDrafts();
     this.flushDrafts();
+    this.pullNotes();
     clearInterval(this.pullT);
-    this.pullT = setInterval(() => { if (this.sync) { this.sync.pull(); this.pullDrafts(); } }, 15000);
-    if (!this._onFocus) { this._onFocus = () => { if (this.sync) { this.sync.pull(); this.pullDrafts(); } }; window.addEventListener('focus', this._onFocus); }
-    if (!this._onHide) { this._onHide = () => { if (document.visibilityState === 'hidden') this.flushDrafts(); else if (this.sync) { this.sync.pull(); this.pullDrafts(); } }; document.addEventListener('visibilitychange', this._onHide); }
+    this.pullT = setInterval(() => { if (this.sync) { this.sync.pull(); this.pullDrafts(); this.pullNotes(); } }, 15000);
+    if (!this._onFocus) { this._onFocus = () => { if (this.sync) { this.sync.pull(); this.pullDrafts(); this.pullNotes(); } }; window.addEventListener('focus', this._onFocus); }
+    if (!this._onHide) { this._onHide = () => { if (document.visibilityState === 'hidden') this.flushDrafts(); else if (this.sync) { this.sync.pull(); this.pullDrafts(); this.pullNotes(); } }; document.addEventListener('visibilitychange', this._onHide); }
   }
 
   // Changes saved by the co-author (or on another device) arrive here.
@@ -1595,9 +1686,9 @@ class Component extends DCLogic {
     clearInterval(this.pullT);
     this._dDirty = new Set(); this._pD = {}; this._dAt = {}; this.saveDraftAt();
     try { localStorage.setItem('tms-drafts', '{}'); } catch (e) {}
-    this.sync = null; this.uid = null;
+    this.sync = null; this.uid = null; this._nOut = this._nSeen = null; this._tipSeen = false;
     try { await api.signOut(); } catch (e) {}
-    this.setState({ dialog: null, delAcctOk: false, delAcctBusy: false, drafts: {}, accountOpen: false, hasAccount: false, acctVia: null, acct: null, stories: [], view: { name: 'welcome' } });
+    this.setState({ dialog: null, delAcctOk: false, delAcctBusy: false, drafts: {}, notes: null, noteDrafts: {}, notesOpen: null, accountOpen: false, hasAccount: false, acctVia: null, acct: null, stories: [], view: { name: 'welcome' } });
     window.scrollTo(0, 0);
     this.notice(T().acct.delDone);
   }
@@ -1626,9 +1717,9 @@ class Component extends DCLogic {
       try { localStorage.setItem('tms-drafts', '{}'); } catch (e) {}
       this.setState({ drafts: {} });
     }
-    this.sync = null; this.uid = null;
+    this.sync = null; this.uid = null; this._nOut = this._nSeen = null; this._tipSeen = false;
     try { await api.signOut(); } catch (e) {}
-    this.setState({ accountOpen: false, hasAccount: false, acctVia: null, acct: null, stories: [], view: { name: 'welcome' }, vfGuest: false, vfGuestId: null, vfGuestName: null, vfArrGuest: false });
+    this.setState({ notes: null, noteDrafts: {}, notesOpen: null, accountOpen: false, hasAccount: false, acctVia: null, acct: null, stories: [], view: { name: 'welcome' }, vfGuest: false, vfGuestId: null, vfGuestName: null, vfArrGuest: false });
     window.scrollTo(0, 0);
   }
 
@@ -1734,6 +1825,7 @@ class Component extends DCLogic {
     const waiting = theirs.filter(c => !c.sub.startsWith('with whoever') && !c.sub.startsWith('with a stranger'));
     const draft = (id && drafts[id]) || '', draftText = htmlToText(draft), w = words(draftText), sv = id && saving[id];
     const close = () => this.setState({ dialog: null, payFor: null, shareCopied: false });
+    const nv = this.notesVals(s, story);
     const { themKey, meKey } = this.keys();
     const L = T();
     const nextCh = (story.blocks || []).filter(b => b.isHeading).length + 1;
@@ -1924,7 +2016,7 @@ class Component extends DCLogic {
       chapterFocusOff: () => this.setState(st => (!st.chapterDrafts[id] ? { chapterFocus: false, chTitleEdit: { ...(st.chTitleEdit || {}), [id]: false }, chapterDrafts: firstCh ? { ...st.chapterDrafts, [id]: null } : st.chapterDrafts } : { chapterFocus: false })),
       toggleChapterLater: e => { const on = e.target.checked; this.setState(st => ({ chapterLater: { ...(st.chapterLater || {}), [id]: on }, chapterDrafts: on ? { ...st.chapterDrafts, [id]: '' } : st.chapterDrafts })); },
       onChapterName: e => { const t = e.target.value; this.setState(st => ({ chapterDrafts: { ...st.chapterDrafts, [id]: t }, chapterLater: { ...(st.chapterLater || {}), [id]: !t.length } })); },
-      askCommit: () => this.setState({ dialog: (this.state.vfGuest || (this.state.vfAcct && this.state.vfAcctId === id)) ? 'vfval' : 'commit' }),
+      askCommit: () => this.setState({ dialog: (this.state.vfGuest || (this.state.vfAcct && this.state.vfAcctId === id)) ? 'vfval' : 'commit', noteCommit: !!((this.state.noteDrafts || {})[id] || '').trim() }),
       commit: this._commit = () => {
         const text = draftText.replace(/^\n+|\s+$/g, ''); if (!text.trim()) return;
         const prop = !!this.state.proposals[id];
@@ -1935,6 +2027,7 @@ class Component extends DCLogic {
         this.patch(id, st => ({ chapters: [...st.chapters, { author: meKey, at: Date.now(), text, chapter: (tick || later) ? true : (ch || null) }], turn: themKey, leaves: 0, status: 'active', ...startTurn(st), endProposal: prop ? meKey : null }));
         this.setState(st => ({ dialog: null, drafts: { ...st.drafts, [id]: '' }, saving: { ...st.saving, [id]: null }, proposals: { ...st.proposals, [id]: false }, chapterDrafts: { ...st.chapterDrafts, [id]: null }, chTitleEdit: { ...(st.chTitleEdit || {}), [id]: false }, chapterLater: { ...(st.chapterLater || {}), [id]: false } }));
         if (this.ed) { this.ed.innerHTML = ''; }
+        if (nv.noteInCommit && this.state.noteCommit) this.sendNote(id, nv.notes.draft, true);
         if (!this._vfQuiet) { clearTimeout(this.sealT); this.setState({ sealed: { name: story.theirName || L.coauthorLower, per: story.perNext, wait: !!story.awaiting } }); this.sealT = setTimeout(() => this.setState({ sealed: null }), 3200);
         this.toast(story.awaiting ? L.toastCommittedAwait(story.theirName || L.coauthorLower, s && s.partner.g) : L.toastCommitted(tick, later, ch, story.theirName, story.perNext)); }
       },
@@ -2235,6 +2328,7 @@ class Component extends DCLogic {
         return { mine, initial: (story.theirName || '?').charAt(0).toUpperCase(), bg: p.css, hoverTf: taken ? 'none' : 'scale(1.1)', css: p.css, label: taken ? L.swatchTaken(story.theirName) : cn, taken, title: taken ? L.swatchTitle(story.theirName, cn) : cn, ring: mine ? 'inset 0 0 0 2px ' + p.css + ', inset 0 0 0 5px var(--color-bg)' : 'inset 0 0 0 0 transparent, inset 0 0 0 0 transparent', cursor: taken ? 'default' : 'pointer',
           pick: () => this.patch(id, st => { const colors = { ...st.colors, [meKey]: p.id }; if (st.partner.pending && colors[themKey] === p.id) colors[themKey] = PALETTE.find(q => q.id !== p.id).id; return { colors }; }) };
       }) : [],
+      ...nv,
       hasToast: !!toast, toast,
       arrivalOn: !!this.state.arrival,
       arrivalHead: this.state.vfArrGuest ? L.vfArrHead : L.arrivalHead(this.state.arrivalInfo ? this.state.arrivalInfo.name : ((this.state.acct || ACCT0).first || ME.name || '').split(' ')[0]),

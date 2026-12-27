@@ -173,3 +173,40 @@ alter table public.drafts enable row level security;
 drop policy if exists "own drafts" on public.drafts;
 create policy "own drafts" on public.drafts for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 grant select, insert, update, delete on public.drafts to authenticated;
+
+-- ───────────── Notes: short private words between the two authors ─────────────
+-- Never part of the story: they live in their own table, so the public reading page can't show them.
+-- Only the story's two authors can read them. A note can't be changed or deleted once sent; the person
+-- who receives it can only mark it as read. Notes go away with the story, or with their writer's account.
+create table if not exists public.notes (
+  id uuid primary key default gen_random_uuid(),
+  story_id text not null references public.stories (id) on delete cascade,
+  author_id uuid not null references auth.users (id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 300),
+  created_at timestamptz not null default now(),
+  read_at timestamptz
+);
+create index if not exists notes_story_idx on public.notes (story_id, created_at);
+create index if not exists notes_author_idx on public.notes (author_id);
+alter table public.notes enable row level security;
+
+drop policy if exists "authors read notes" on public.notes;
+create policy "authors read notes" on public.notes for select using (
+  exists (select 1 from public.stories s where s.id = story_id and auth.uid() in (s.owner_id, s.coauthor_id))
+);
+-- Sending needs both authors in the story: nobody would read the note otherwise.
+drop policy if exists "authors send notes" on public.notes;
+create policy "authors send notes" on public.notes for insert with check (
+  author_id = auth.uid()
+  and exists (select 1 from public.stories s where s.id = story_id and s.owner_id is not null and s.coauthor_id is not null and auth.uid() in (s.owner_id, s.coauthor_id))
+);
+drop policy if exists "receiver marks notes read" on public.notes;
+create policy "receiver marks notes read" on public.notes for update
+  using (author_id <> auth.uid() and exists (select 1 from public.stories s where s.id = story_id and auth.uid() in (s.owner_id, s.coauthor_id)))
+  with check (author_id <> auth.uid());
+
+revoke all on public.notes from anon, authenticated;
+grant select on public.notes to authenticated;
+grant insert (id, story_id, author_id, body) on public.notes to authenticated;
+grant update (read_at) on public.notes to authenticated;
+grant select, insert, update, delete on public.notes to service_role;

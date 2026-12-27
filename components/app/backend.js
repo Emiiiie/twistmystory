@@ -231,6 +231,26 @@ export async function saveDraft(uid, id, html, at) {
   return !error;
 }
 
+// ───────── Notes between the two authors (table "notes") ─────────
+
+const NOTE_COLS = "id, story_id, author_id, body, created_at, read_at";
+
+// The latest 1000, oldest first. Null when they can't be read (offline, or the table doesn't exist yet).
+export async function loadNotes() {
+  const { data, error } = await sb.from("notes").select(NOTE_COLS).order("created_at", { ascending: false }).limit(1000);
+  return error || !data ? null : data.reverse();
+}
+
+export async function sendNote({ id, story_id, author_id, body }) {
+  const { error } = await sb.from("notes").insert({ id, story_id, author_id, body });
+  return !error || error.code === "23505"; // 23505: already saved by a first try whose answer got lost
+}
+
+export async function markNoteRead(id) {
+  const { error } = await sb.from("notes").update({ read_at: new Date().toISOString() }).eq("id", id);
+  return !error;
+}
+
 // ───────── Invitations and public pages ─────────
 
 export async function getInvite(id) {
