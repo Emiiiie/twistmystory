@@ -2730,6 +2730,9 @@ export default function render(v) {
                                 ) : null}
                                 {" "}
                               </div>
+                              <p data-tms-linkline="" style={sx("margin:0;font-size:15px;line-height:1.45;color:var(--color-neutral-300);text-wrap:pretty")}>
+                                {v.invLead}
+                              </p>
                               <SendLink d={v.invSendVals} L={v.L} />
                               {" "}
                               {v.invGotIt ? (

@@ -2069,7 +2069,7 @@ class Component extends DCLogic {
         const invName = pn && ![STR.fr, STR.en].some(X => [X.coauthorLower, X.yourFriend, X.yourMatch].includes(pn)) ? pn : '';
         const copy = () => { this.copyText('https://' + story.inviteLink); clearTimeout(this._lcT); this.setState({ linkCopied: true }); this._lcT = setTimeout(() => this.setState({ linkCopied: false }), 2200); };
         return {
-          invName, invHead: invName ? L.vfInvHead(invName) : L.nhShHead,
+          invName, invHead: invName ? L.vfInvHead(invName) : L.nhShHead, invLead: invName ? L.vfInvLead(invName) : L.invCardLineAfter(),
           invSendVals: sendVals({ msg: L.invMsg('https://' + story.inviteLink), subject: L.invMailSubj, link: story.inviteLink, cta: L.invShareCta, note: L.invAcceptNote(invName), qrNote: L.qrCoauthor, copied: this.state.linkCopied, copy }),
         };
       })(),
