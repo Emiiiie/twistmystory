@@ -23,6 +23,12 @@ const tile = (href, icon, label) => (
   </H>
 );
 const smallLbl = "font-size:13px;letter-spacing:.04em;color:var(--color-neutral-300)";
+const QrIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <path d="M1.75 1.75h4.5v4.5h-4.5zM9.75 1.75h4.5v4.5h-4.5zM1.75 9.75h4.5v4.5h-4.5z" />
+    <path d="M9 9.75h2.5M13 9.75h2M9.75 12v3M12.25 12v3M14.25 12v3" />
+  </svg>
+);
 // QR code of a link, shown on demand in place of the buttons (so the bubble doesn't grow). Drawn here in the browser: the link is not sent to any outside service.
 function LinkQr({ url, L, open, setOpen, note, size }) {
   const [qr, setQr] = useState(null);
@@ -52,10 +58,7 @@ function LinkQr({ url, L, open, setOpen, note, size }) {
         </>
       ) : null}
       <H tag="button" type="button" onClick={() => setOpen(!open)} aria-expanded={open} style={sx("font:inherit;font-size:14px;min-height:36px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;border:1px solid var(--color-accent-600);background:transparent;color:var(--color-accent-300);cursor:pointer;transition:background .15s ease, border-color .15s ease")} sHover={sx("background:var(--color-accent-900);border-color:var(--color-accent-500)")}>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-          <path d="M1.75 1.75h4.5v4.5h-4.5zM9.75 1.75h4.5v4.5h-4.5zM1.75 9.75h4.5v4.5h-4.5z" />
-          <path d="M9 9.75h2.5M13 9.75h2M9.75 12v3M12.25 12v3M14.25 12v3" />
-        </svg>
+        <QrIcon />
         {open ? L.qrHide : L.qrShow}
       </H>
     </div>
@@ -77,12 +80,19 @@ function SendLink({ d, L }) {
               {d.cta}
             </H>
           )}
-          <LinkQr url={"https://" + d.link} L={L} open={qrOpen} setOpen={setQrOpen} note={d.qrNote} size="248" />
-          {qrOpen ? null : (
-            <H tag="button" type="button" onClick={d.copy} style={sx("font:inherit;font-size:15px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;color:var(--color-accent);cursor:pointer")}>
-              <CopyIcon />
-              {d.copyLabel}
-            </H>
+          {qrOpen ? (
+            <LinkQr url={"https://" + d.link} L={L} open={qrOpen} setOpen={setQrOpen} note={d.qrNote} size="248" />
+          ) : (
+            <div style={sx("display:flex;gap:8px")}>
+              <H tag="button" type="button" onClick={d.copy} style={sx("flex:1 1 0;min-width:0;font:inherit;font-size:14px;min-height:44px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border-radius:999px;border:1px solid var(--color-accent-600);background:transparent;color:var(--color-accent-300);cursor:pointer")}>
+                <CopyIcon />
+                {d.copyLabel}
+              </H>
+              <H tag="button" type="button" onClick={() => setQrOpen(true)} aria-label={L.qrShow} style={sx("flex:1 1 0;min-width:0;font:inherit;font-size:14px;min-height:44px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border-radius:999px;border:1px solid var(--color-accent-600);background:transparent;color:var(--color-accent-300);cursor:pointer")}>
+                <QrIcon />
+                {L.qrShort}
+              </H>
+            </div>
           )}
         </>
       ) : (
