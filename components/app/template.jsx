@@ -3703,7 +3703,7 @@ export default function render(v) {
                       </p>
                       <SendLink d={v.shareVals} L={v.L} />
                       {" "}
-                      <H tag="button" type="button" onClick={v.previewShare} style={sx("align-self:flex-start;padding:0;border:0;background:none;font:inherit;font-size:13px;color:var(--color-accent-300);cursor:pointer")} sHover={sx("color:var(--color-accent)")}>
+                      <H tag="button" type="button" onClick={v.previewShare} style={sx("align-self:flex-end;padding:0;border:0;background:none;font:inherit;font-size:13px;color:var(--color-accent-300);cursor:pointer")} sHover={sx("color:var(--color-accent)")}>
                         {v.L.readPreviewCta}{" "}→
                       </H>
                       {" "}
@@ -4745,7 +4745,7 @@ export default function render(v) {
                 {v.libShareSubT}
               </p>
               <SendLink d={v.libShareVals} L={v.L} />
-              <H tag="button" type="button" onClick={v.previewLibShare} style={sx("align-self:center;padding:4px 0;border:0;background:none;font:inherit;font-size:13px;color:var(--color-accent-300);cursor:pointer")} sHover={sx("color:var(--color-accent)")}>
+              <H tag="button" type="button" onClick={v.previewLibShare} style={sx("align-self:flex-end;padding:4px 0;border:0;background:none;font:inherit;font-size:13px;color:var(--color-accent-300);cursor:pointer")} sHover={sx("color:var(--color-accent)")}>
                 {v.L.readPreviewCta}{" "}→
               </H>
             </div>
