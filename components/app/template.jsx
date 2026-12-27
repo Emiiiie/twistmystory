@@ -2679,8 +2679,9 @@ export default function render(v) {
                                 {v.invShowX ? (
                                   <>
                                     <button type="button" className="btn btn-ghost btn-icon" onClick={v.closeInvPop} aria-label={v.L.invClose} style={sx("flex:none;width:32px;height:32px;margin:-4px -6px 0 0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%")}>
-                                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                                        <path d="M6 6l12 12M18 6L6 18" />
+                                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                                        <path d="M3.5 3.5l9 9" />
+                                        <path d="M12.5 3.5l-9 9" />
                                       </svg>
                                     </button>
                                   </>
@@ -3259,8 +3260,9 @@ export default function render(v) {
                           {v.chapterCancelable ? (
                             <>
                               <button data-tms-chx="" type="button" className="btn btn-ghost btn-icon" onClick={v.cancelChapter} aria-label={v.L.remove} title={v.L.remove} style={sx("position:absolute;right:0;top:0;color:var(--color-neutral-500)")}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-                                  <path d="M6 6l12 12M18 6L6 18" />
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                                  <path d="M4.5 4.5l7 7" />
+                                  <path d="M11.5 4.5l-7 7" />
                                 </svg>
                               </button>
                             </>
@@ -5091,8 +5093,9 @@ export default function render(v) {
                   {v.L.suggestKicker}
                 </span>
                 <button type="button" className="btn btn-ghost btn-icon" onClick={v.closeSuggest} aria-label={v.L.suggestClose} title={v.L.suggestClose} style={sx("margin:-6px -8px -6px auto;color:var(--color-neutral-500)")}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-                    <path d="M6 6l12 12M18 6L6 18" />
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                    <path d="M4.5 4.5l7 7" />
+                    <path d="M11.5 4.5l-7 7" />
                   </svg>
                 </button>
               </div>
