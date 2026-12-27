@@ -144,7 +144,7 @@ export default function render(v) {
             {" "}
             <nav className="nav" style={sx("max-width:1200px;margin:0 auto;padding:14px clamp(16px,4vw,48px);border:0;background:none;box-shadow:none")}>
               {" "}
-              <span className="nav-brand" role="link" tabIndex="0" onClick={v.goHome} style={sx("cursor:pointer;display:inline-flex;align-items:center;font-family:'IM Fell English',Georgia,serif;font-size:28px;line-height:1.08;color:#2b241c")}>
+              <span className="nav-brand" role="link" tabIndex="0" onClick={v.goHome} style={sx("cursor:pointer;display:inline-flex;align-items:center;font-family:'IM Fell English',Georgia,serif;font-size:clamp(22px,7.2vw,28px);white-space:nowrap;flex:none;line-height:1.08;color:#2b241c")}>
                 Twist My{" "}
                 <span style={sx("font-style:italic")}>
                   &nbsp;Story
@@ -170,19 +170,19 @@ export default function render(v) {
               </button>
               {" "}
               {v.hasAccount ? (
-              <div ref={v.accountRef} style={sx("position:relative;display:inline-flex")}>
+              <div ref={v.accountRef} style={sx("position:relative;display:inline-flex;min-width:0")}>
                 {" "}
-                <H tag="button" type="button" onClick={v.toggleAccount} aria-haspopup="true" aria-expanded={v.accountOpen} aria-label={v.L.accountMenu} style={sx("display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1.5px solid var(--color-divider);border-radius:999px;background:transparent;font:inherit;font-size:14px;color:var(--color-text);cursor:pointer;transition:border-color .12s ease, background .12s ease")} sHover={sx("border-color:var(--color-accent-500)")}>
+                <H tag="button" type="button" onClick={v.toggleAccount} aria-haspopup="true" aria-expanded={v.accountOpen} aria-label={v.L.accountMenu} style={sx("min-width:0;max-width:100%;display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1.5px solid var(--color-divider);border-radius:999px;background:transparent;font:inherit;font-size:14px;color:var(--color-text);cursor:pointer;transition:border-color .12s ease, background .12s ease")} sHover={sx("border-color:var(--color-accent-500)")}>
                   {" "}
                   <span style={sx("width:28px;height:28px;flex:none;box-sizing:border-box;border-radius:50%;background:oklch(0.9 0.07 80);color:oklch(0.38 0.09 70);font-family:'IM Fell English',serif;font-size:16px;display:inline-flex;align-items:center;justify-content:center")}>
                     {v.navInitial}
                   </span>
                   {" "}
-                  <span style={sx("font-family:'EB Garamond','Iowan Old Style',Georgia,serif;font-size:17px;line-height:1")}>
+                  <span data-tms-navname="" style={sx("font-family:'EB Garamond','Iowan Old Style',Georgia,serif;font-size:17px;line-height:1.3;min-width:0;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap")}>
                     {v.navName}
                   </span>
                   {" "}
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={sx("flex:none")}>
                     <path d="M6 9.5l6 6 6-6" />
                   </svg>
                   {" "}

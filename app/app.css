@@ -102,3 +102,6 @@ a{color:var(--color-accent)} a:hover{color:var(--color-accent-400)}
   [data-tms-colors-head] [data-long]{display:none}
   [data-tms-colors-grid]{grid-template-columns:none;grid-template-rows:repeat(8,34px);grid-auto-flow:column;gap:12px 14px;justify-content:center}
 }
+/* Small phones: keep the logo on one line and the first name readable */
+@media (max-width:389px){.nav{gap:4px}}
+@media (max-width:339px){[data-tms-navname]{display:none}}
