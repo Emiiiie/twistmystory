@@ -4987,7 +4987,7 @@ export default function render(v) {
             <div data-tms-colors-head="">
               <span data-short="">{v.L.colorBtn}</span>
               <span data-long="">{v.L.colorHead}</span>
-              <button type="button" onClick={v.closeColors} aria-label={v.L.close} title={v.L.close} style={sx("display:flex;padding:8px;margin:-8px;border:0;background:none;color:var(--color-neutral-500);cursor:pointer")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+              <button type="button" onClick={v.closeColors} aria-label={v.L.close} title={v.L.close} style={sx("display:flex;padding:8px;margin:-8px;border:0;background:none;color:var(--color-neutral-500);cursor:pointer")}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9" /><path d="M12.5 3.5l-9 9" /></svg></button>
             </div>
             <div data-tms-colors-grid="">
               {(v.swatches || []).map((sw, __i0) => (
@@ -5017,7 +5017,7 @@ export default function render(v) {
             <div className="dialog" role="dialog" aria-label={v.L.editSettings} onClick={v.stop} style={sx("gap:20px;max-height:calc(100vh - 40px);overflow:auto")}>
               <div style={sx("display:flex;align-items:center;justify-content:space-between")}>
                 <div className="dialog-title">{v.L.editSettings}</div>
-                <button type="button" className="btn btn-ghost btn-icon" onClick={v.closeDialog} aria-label={v.L.close} title={v.L.close} style={sx("margin:-6px -8px -6px auto;color:var(--color-neutral-500)")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+                <button type="button" className="btn btn-ghost btn-icon" onClick={v.closeDialog} aria-label={v.L.close} title={v.L.close} style={sx("margin:-6px -8px -6px auto;color:var(--color-neutral-500)")}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9" /><path d="M12.5 3.5l-9 9" /></svg></button>
               </div>
               <div style={sx("display:flex;flex-direction:column;gap:10px")}>
                 <div style={sx("font-size:14px;font-weight:500")}>{v.L.turnsHead}</div>
