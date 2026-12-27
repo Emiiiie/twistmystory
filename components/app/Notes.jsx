@@ -39,20 +39,21 @@ export function NotesButton({ n }) {
 }
 
 // The text area of a note: grows with the text, and says when the limit gets close.
-function NoteField({ n, minHeight }) {
+function NoteField({ n, minHeight, value = n.draft, onChange = n.setDraft }) {
   const ref = useRef(null);
+  useEffect(() => { const el = ref.current; if (el) el.setSelectionRange(el.value.length, el.value.length); }, []);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     el.style.height = "auto";
     el.style.height = Math.max(minHeight, el.scrollHeight) + "px";
-  }, [n.draft, minHeight]);
+  }, [value, minHeight]);
   return (
-    <textarea ref={ref} autoFocus value={n.draft} maxLength={NOTE_MAX} aria-label={n.L.field(n.name)} placeholder={n.L.placeholder} onChange={(e) => n.setDraft(e.target.value)} />
+    <textarea ref={ref} autoFocus value={value} maxLength={NOTE_MAX} aria-label={n.L.field(n.name)} placeholder={n.L.placeholder} onChange={(e) => onChange(e.target.value)} />
   );
 }
-const charsLeft = (n) => {
-  const left = NOTE_MAX - n.draft.length;
+const charsLeft = (n, text = n.draft) => {
+  const left = NOTE_MAX - text.length;
   return left > 50 ? "" : left > 0 ? n.L.left(left) : n.L.full;
 };
 
@@ -73,13 +74,40 @@ export function CommitNote({ n }) {
   );
 }
 
+// Changing or deleting one's own note, as long as the other author hasn't read it.
+function NoteEdit({ n, note, done }) {
+  const [text, setText] = useState(note.text);
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const run = async (job) => { setBusy(true); const close = await job; setBusy(false); if (close) done(); };
+  return (
+    <div className="tms-slip tms-slip-new">
+      <NoteField n={n} minHeight={130} value={text} onChange={setText} />
+      <span className="tms-note-left">{charsLeft(n, text)}</span>
+      {asking ? (
+        <div className="tms-note-foot">
+          <span className="tms-note-ask">{n.L.deleteAsk}</span>
+          <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => setAsking(false)}>{n.L.keep}</button>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run(n.remove(note.id))}>{n.L.delete}</button>
+        </div>
+      ) : (
+        <div className="tms-note-foot">
+          <button type="button" className="tms-note-link" disabled={busy} onClick={() => setAsking(true)}>{n.L.delete}</button>
+          <button type="button" className="btn btn-secondary" disabled={busy} onClick={done}>{n.L.cancel}</button>
+          <button type="button" className="btn btn-primary" disabled={busy || !text.trim()} onClick={() => (text.trim() === note.text ? done() : run(n.edit(note.id, text)))}>{n.L.save}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // The notes, one at a time: swipe sideways (or use the arrows) to see the others.
 export function NotesOverlay({ n }) {
   const count = n.list.length;
   // Notes that were unread when they were shown keep their "New" tag until the overlay is closed.
   const [fresh, setFresh] = useState(() => new Set(n.list.filter((x) => x.unread).map((x) => x.id)));
   const [index, setIndex] = useState(() => { const i = n.list.findIndex((x) => x.unread); return i < 0 ? Math.max(0, count - 1) : i; });
-  const [writing, setWriting] = useState(!count && n.canWrite);
+  const [writing, setWriting] = useState(!count && n.canWrite); // true: a new note; or the note being changed
   const [sent, setSent] = useState(false);
   const roll = useRef(null), lift = useRef(null), slips = useRef(null), shown = useRef(index), settle = useRef(0), anim = useRef(null), sentT = useRef(0);
   const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -113,6 +141,8 @@ export function NotesOverlay({ n }) {
   };
 
   useLayoutEffect(() => { if (!writing) go(Math.min(index, count - 1), true); }, [writing]);
+  // A note was deleted: show the one that took its place, or close when none is left.
+  useEffect(() => { if (count && index > count - 1) setIndex(count - 1); else if (!count && !writing) n.close(); }, [count, writing]);
   // The note on screen has been seen.
   const current = writing ? null : n.list[index];
   useEffect(() => {
@@ -155,7 +185,9 @@ export function NotesOverlay({ n }) {
   return (
     <div className="tms-notes" role="dialog" aria-modal="true" aria-label={n.label} style={{ "--top": n.top + "px" }}>
       <div className="tms-notes-roll" ref={roll} onClick={outside}>
-        {writing ? (
+        {writing && writing !== true ? (
+          <NoteEdit n={n} note={writing} done={() => setWriting(false)} />
+        ) : writing ? (
           <div className="tms-slip tms-slip-new">
             <NoteField n={n} minHeight={130} />
             <div className="tms-note-foot">
@@ -172,6 +204,7 @@ export function NotesOverlay({ n }) {
                   <p>{x.text}</p>
                   <footer>
                     {x.unread || fresh.has(x.id) ? <mark>{n.L.fresh}</mark> : null}
+                    {x.editable ? <button type="button" className="tms-note-link" onClick={() => setWriting(x)}>{n.L.edit}</button> : null}
                     {x.sign}
                   </footer>
                 </article>

@@ -150,7 +150,7 @@ const STR = {
     priceSub: '€2.99', paySubTitle: 'Subscribe', subscribe: 'Subscribe', takePass: 'Take a pass', currentPlan: 'In use',
     toastSub: 'Host\u2019s pen in hand. Invite whoever you like. They pay nothing.', toastPass: 'Pass in hand. Your next story is covered, however long it runs.',
     // Notes between the two authors (Notes.jsx).
-    notes: { open: n => 'Notes with ' + n, unread: n => n === 1 ? '1 unread' : n + ' unread', slip: n => '+ Slip ' + n + ' a note', add: n => '+ New note for ' + n, field: n => 'A note for ' + n, placeholder: 'Write your note here\u2026', remove: 'Remove the note', send: 'Send', cancel: 'Cancel', close: 'Close', prev: 'Previous note', next: 'Next note', pos: (i, n) => i + ' of ' + n, fresh: 'New', left: n => n + (n === 1 ? ' character left' : ' characters left'), full: 'Limit reached', sent: n => 'Note sent to ' + n + '.', failed: 'Your note didn\u2019t go through. Please try again.', tip: n => 'A little something to tell ' + n + ', outside the story? It\u2019s right here.', gotIt: 'Got it', now: 'just now', today: 'today', yesterday: 'yesterday', daysAgo: n => n + ' days ago' },
+    notes: { open: n => 'Notes with ' + n, unread: n => n === 1 ? '1 unread' : n + ' unread', slip: n => '+ Slip ' + n + ' a note', add: n => '+ New note for ' + n, field: n => 'A note for ' + n, placeholder: 'Write your note here\u2026', remove: 'Remove the note', send: 'Send', cancel: 'Cancel', edit: 'Edit', save: 'Save', delete: 'Delete', deleteAsk: 'Delete this note?', keep: 'No', tooLate: n => n + ' has just read this note: it can\u2019t be changed any more.', netErr: 'Something went wrong. Please try again.', close: 'Close', prev: 'Previous note', next: 'Next note', pos: (i, n) => i + ' of ' + n, fresh: 'New', left: n => n + (n === 1 ? ' character left' : ' characters left'), full: 'Limit reached', sent: n => 'Note sent to ' + n + '.', failed: 'Your note didn\u2019t go through. Please try again.', tip: n => 'A little something to tell ' + n + ', outside the story? It\u2019s right here.', gotIt: 'Got it', now: 'just now', today: 'today', yesterday: 'yesterday', daysAgo: n => n + ' days ago' },
     commitTitle: 'Commit your turn?', commitOpens: (n, nm) => 'This turn opens chapter ' + n + (nm ? ': \u201C' + nm + '\u201D.' : ', untitled for now.'), commitOpensPlain: n => 'This turn opens chapter ' + n + '.', commitBody: (n, per) => cap(n) + ' gets your text immediately and has ' + per + ' to answer it.', commitBodyAwait: (n, per) => cap(n) + ' hasn\u2019t accepted the invitation yet: they\u2019ll read your text when they do, and their ' + per + ' starts then.', commitBodyRandom: () => 'We\u2019re still looking for your co-author; their clock starts once they join.', retouchTip: 'Edit?', showRetouches: 'Show edits', retouchCount: n => n === 0 ? 'No passage edited yet' : (n === 1 ? '1 passage edited' : n + ' passages edited'), retouched: 'edited', retouchedTip: 'Edited after it was committed', retouchTitle: 'Edit your passage', toastRetouched: 'Passage updated.', toastCommittedAwait: n => 'Committed. ' + cap(n) + ' will read it when they accept the invitation, no clock until then.',
     swatchTaken: n => n + '\u2019s', inkTheirs: n => n + '\u2019s color, unavailable', swatchTitle: (n, c) => n + ' already writes in ' + c,
     colors: { rose: 'Red', terracotta: 'Orange', amber: 'Indigo', sage: 'Green', teal: 'Turquoise', sky: 'Blue', blurple: 'Violet', plum: 'Pink' }, shadeNames: ['', 'dark'], inkPreview: 'Once upon a time…',
@@ -282,7 +282,7 @@ const STR = {
     priceSub: '2,99 €', paySubTitle: 'S\u2019abonner', subscribe: 'S\u2019abonner', takePass: 'Prendre un pass', currentPlan: 'En cours',
     toastSub: 'Plume d\u2019h\u00F4te en main. Invitez qui vous voulez. Ils ne paient rien.', toastPass: 'Pass en main. Votre prochaine histoire est couverte, quelle que soit sa dur\u00E9e.',
     // Notes between the two authors (Notes.jsx).
-    notes: { open: n => 'Petits mots avec ' + n, unread: n => n === 1 ? '1 non lu' : n + ' non lus', slip: n => '+ Glisser un mot \u00E0 ' + n, add: n => '+ Nouveau mot pour ' + n, field: n => 'Un mot pour ' + n, placeholder: '\u00C9crivez votre mot ici\u2026', remove: 'Retirer le mot', send: 'Envoyer', cancel: 'Annuler', close: 'Fermer', prev: 'Mot pr\u00E9c\u00E9dent', next: 'Mot suivant', pos: (i, n) => i + ' sur ' + n, fresh: 'Nouveau', left: n => 'Encore ' + n + (n === 1 ? ' caract\u00E8re' : ' caract\u00E8res'), full: 'Maximum atteint', sent: n => 'Mot envoy\u00E9 \u00E0 ' + n + '.', failed: 'Votre mot n\u2019est pas parti. R\u00E9essayez.', tip: n => 'Un petit mot \u00E0 dire \u00E0 ' + n + ', en dehors de l\u2019histoire\u00A0? C\u2019est ici.', gotIt: 'Compris', now: '\u00E0 l\u2019instant', today: 'aujourd\u2019hui', yesterday: 'hier', daysAgo: n => 'il y a ' + n + ' jours' },
+    notes: { open: n => 'Petits mots avec ' + n, unread: n => n === 1 ? '1 non lu' : n + ' non lus', slip: n => '+ Glisser un mot \u00E0 ' + n, add: n => '+ Nouveau mot pour ' + n, field: n => 'Un mot pour ' + n, placeholder: '\u00C9crivez votre mot ici\u2026', remove: 'Retirer le mot', send: 'Envoyer', cancel: 'Annuler', edit: 'Modifier', save: 'Enregistrer', delete: 'Supprimer', deleteAsk: 'Supprimer ce mot\u00A0?', keep: 'Non', tooLate: n => n + ' vient de lire ce mot\u00A0: il ne peut plus \u00EAtre modifi\u00E9.', netErr: 'Un probl\u00E8me est survenu. R\u00E9essayez.', close: 'Fermer', prev: 'Mot pr\u00E9c\u00E9dent', next: 'Mot suivant', pos: (i, n) => i + ' sur ' + n, fresh: 'Nouveau', left: n => 'Encore ' + n + (n === 1 ? ' caract\u00E8re' : ' caract\u00E8res'), full: 'Maximum atteint', sent: n => 'Mot envoy\u00E9 \u00E0 ' + n + '.', failed: 'Votre mot n\u2019est pas parti. R\u00E9essayez.', tip: n => 'Un petit mot \u00E0 dire \u00E0 ' + n + ', en dehors de l\u2019histoire\u00A0? C\u2019est ici.', gotIt: 'Compris', now: '\u00E0 l\u2019instant', today: 'aujourd\u2019hui', yesterday: 'hier', daysAgo: n => 'il y a ' + n + ' jours' },
     commitTitle: 'Valider votre tour ?', commitOpens: (n, nm) => 'Ce tour ouvrira le chapitre ' + n + (nm ? ' : « ' + nm + ' ».' : ', sans titre pour l\u2019instant.'), commitOpensPlain: n => 'Ce tour ouvrira le chapitre ' + n + '.', commitBody: (n, per) => cap(n) + ' accédera à votre texte immédiatement et aura ' + per + ' pour y répondre.', commitBodyAwait: (n, per) => cap(n) + ' n\u2019a pas encore accepté l\u2019invitation, son décompte démarrera à partir de ce moment-là.', retouchTip: 'Retoucher\u00A0?', showRetouches: 'Afficher les retouches', retouchCount: n => n === 0 ? 'Aucun passage retouché pour l\u2019instant' : (n === 1 ? '1 passage retouché' : n + ' passages retouchés'), retouched: 'retouché', retouchedTip: 'Retouché après validation', retouchTitle: 'Retoucher votre passage', toastRetouched: 'Passage retouché.', commitBodyRandom: () => 'Le jumelage est en cours, le décompte de votre coauteur démarrera dès qu\u2019il vous aura rejoint.', toastCommittedAwait: (n, g) => 'Validé. ' + cap(n) + ' le découvrira en acceptant l\u2019invitation, pas de décompte d\u2019ici là.',
     swatchTaken: n => 'à ' + n, inkTheirs: n => 'Couleur de ' + n + ', indisponible', swatchTitle: (n, c) => n + ' écrit déjà en ' + c,
     colors: { rose: 'Rouge', terracotta: 'Orange', amber: 'Indigo', sage: 'Vert', teal: 'Turquoise', sky: 'Bleu', blurple: 'Violet', plum: 'Rose' }, shadeNames: ['', 'foncé'], inkPreview: 'Il était une fois…',
@@ -1471,7 +1471,8 @@ class Component extends DCLogic {
     if (!rows || this.uid !== uid) return;
     const seen = this._nSeen = this._nSeen || new Set(), out = this._nOut = this._nOut || new Map();
     // A note read here, or still being sent, may not be known by the server yet.
-    const list = rows.map(r => !r.read_at && seen.has(r.id) ? { ...r, read_at: r.created_at } : r);
+    const gone = this._nGone || new Set();
+    const list = rows.filter(r => !gone.has(r.id)).map(r => !r.read_at && seen.has(r.id) ? { ...r, read_at: r.created_at } : r);
     rows.forEach(r => out.delete(r.id));
     list.push(...out.values());
     if (JSON.stringify(list) !== JSON.stringify(this.state.notes)) this.setState({ notes: list });
@@ -1487,11 +1488,26 @@ class Component extends DCLogic {
     if (!api.backendOn) return;
     let ok = await api.sendNote(note).catch(() => false);
     if (!ok) { await new Promise(r => setTimeout(r, 2000)); ok = await api.sendNote(note).catch(() => false); }
-    if (ok) return;
+    if (ok) { this.pullNotes(); return; }
     // Not sent: the text goes back where it was written.
     this._nOut.delete(note.id);
     this.setState(st => ({ notes: (st.notes || []).filter(n => n.id !== note.id), noteDrafts: { ...st.noteDrafts, [id]: (st.noteDrafts || {})[id] || body } }));
     setTimeout(() => this.notice(T().notes.failed), quiet ? 1500 : 0);
+  }
+
+  // Changes (text) or deletes (text null) one's own note. The server refuses once the co-author has read it.
+  // Returns true when the note can be closed, false to keep it open and try again.
+  async changeNote(nid, text, name) {
+    const N = T().notes, body = text === null ? null : String(text).trim().slice(0, NOTE_MAX);
+    let ok = !api.backendOn;
+    if (api.backendOn) {
+      try { ok = body === null ? await api.deleteNote(nid) : await api.editNote(nid, body); } catch (e) { ok = null; }
+      if (ok === null) { this.notice(N.netErr); return false; }
+      if (!ok) { this.notice(N.tooLate(name)); await this.pullNotes(); return true; }
+    }
+    if (body === null) (this._nGone = this._nGone || new Set()).add(nid);
+    this.setState(st => ({ notes: body === null ? (st.notes || []).filter(n => n.id !== nid) : (st.notes || []).map(n => n.id === nid ? { ...n, body } : n) }));
+    return true;
   }
 
   seeNote(nid) {
@@ -1524,7 +1540,7 @@ class Component extends DCLogic {
     if (!mine.length && (!canWrite || s.status === 'ended')) return off;
     const list = mine.map(n => {
       const me = n.author_id === uid, c = me ? story.myColor : story.theirColor;
-      return { id: n.id, text: n.body, unread: !me && !n.read_at, sign: (me ? story.myName : story.theirName) + ', ' + this.noteDate(n.created_at), ink: 'color-mix(in srgb, ' + c + ' 85%, #000)', paper: 'color-mix(in srgb, ' + c + ' 15%, #fff)' };
+      return { id: n.id, text: n.body, unread: !me && !n.read_at, editable: me && !n.read_at && !(this._nOut && this._nOut.has(n.id)), sign: (me ? story.myName : story.theirName) + ', ' + this.noteDate(n.created_at), ink: 'color-mix(in srgb, ' + c + ' 85%, #000)', paper: 'color-mix(in srgb, ' + c + ' 15%, #fff)' };
     });
     const unread = list.filter(n => n.unread).length, name = story.theirName, draft = (this.state.noteDrafts || {})[id] || '';
     const isOpen = this.state.notesOpen === id;
@@ -1541,6 +1557,8 @@ class Component extends DCLogic {
         setDraft: t => this.setState(st => ({ noteDrafts: { ...st.noteDrafts, [id]: t } })),
         send: () => this.sendNote(id, draft),
         seen: nid => this.seeNote(nid),
+        edit: (nid, t) => this.changeNote(nid, t, name),
+        remove: nid => this.changeNote(nid, null, name),
         inCommit: !!this.state.noteCommit,
         toggleCommit: () => this.setState(st => ({ noteCommit: !st.noteCommit, noteDrafts: st.noteCommit ? { ...st.noteDrafts, [id]: '' } : st.noteDrafts })),
       },

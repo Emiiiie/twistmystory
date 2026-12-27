@@ -246,6 +246,16 @@ export async function sendNote({ id, story_id, author_id, body }) {
   return !error || error.code === "23505"; // 23505: already saved by a first try whose answer got lost
 }
 
+// Changing or deleting one's own note: true if done, false if it has already been read, null if the server can't be reached.
+export async function editNote(id, body) {
+  const { data, error } = await sb.rpc("edit_note", { note_id: id, new_body: body });
+  return error ? null : !!data;
+}
+export async function deleteNote(id) {
+  const { data, error } = await sb.rpc("delete_note", { note_id: id });
+  return error ? null : !!data;
+}
+
 export async function markNoteRead(id) {
   const { error } = await sb.from("notes").update({ read_at: new Date().toISOString() }).eq("id", id);
   return !error;

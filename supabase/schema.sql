@@ -176,8 +176,8 @@ grant select, insert, update, delete on public.drafts to authenticated;
 
 -- ───────────── Notes: short private words between the two authors ─────────────
 -- Never part of the story: they live in their own table, so the public reading page can't show them.
--- Only the story's two authors can read them. A note can't be changed or deleted once sent; the person
--- who receives it can only mark it as read. Notes go away with the story, or with their writer's account.
+-- Only the story's two authors can read them. A note can be changed or deleted by its writer until the
+-- other author has read it (edit_note / delete_note below); the person who receives it can only mark it as read. Notes go away with the story, or with their writer's account.
 create table if not exists public.notes (
   id uuid primary key default gen_random_uuid(),
   story_id text not null references public.stories (id) on delete cascade,
@@ -210,3 +210,19 @@ grant select on public.notes to authenticated;
 grant insert (id, story_id, author_id, body) on public.notes to authenticated;
 grant update (read_at) on public.notes to authenticated;
 grant select, insert, update, delete on public.notes to service_role;
+
+-- Change or delete one's own note, only while the other author hasn't read it. False if it is too late.
+create or replace function public.edit_note(note_id uuid, new_body text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.notes set body = new_body where id = note_id and author_id = auth.uid() and read_at is null;
+  return found;
+end $$;
+create or replace function public.delete_note(note_id uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.notes where id = note_id and author_id = auth.uid() and read_at is null;
+  return found;
+end $$;
+revoke all on function public.edit_note(uuid, text), public.delete_note(uuid) from public, anon;
+grant execute on function public.edit_note(uuid, text), public.delete_note(uuid) to authenticated;

@@ -45,7 +45,7 @@ When the app comes back to the screen, it asks `/api/version` which version is o
 
 ## Notes between authors
 
-Once both authors are in a story, a sticky-note button (top right) opens their private notes ("petits mots"): 300 characters at most, any time, not only on one's turn. A note can also be slipped in when committing a turn. Notes live in their own table (`notes` in `supabase/schema.sql`), readable only by the two authors: they are never part of the story data nor of the public reading page. They can't be edited, no e-mail is sent, and they disappear with the story or with their writer's account. If the table can't be read, the button is simply hidden.
+Once both authors are in a story, a sticky-note button (top right) opens their private notes ("petits mots"): 300 characters at most, any time, not only on one's turn. A note can also be slipped in when committing a turn. Notes live in their own table (`notes` in `supabase/schema.sql`), readable only by the two authors: they are never part of the story data nor of the public reading page. Their writer can edit or delete them until the other author has read them (`edit_note` / `delete_note`); there is no read receipt and no e-mail, and they disappear with the story or with their writer's account. If the table can't be read, the button is simply hidden.
 
 ## Structure
 
