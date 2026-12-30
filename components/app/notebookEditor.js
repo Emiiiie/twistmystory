@@ -44,7 +44,7 @@ export class Editor {
     const on = (t, f, opt) => { el.addEventListener(t, f, opt); this.off.push(() => el.removeEventListener(t, f, opt)); };
     this.off = [];
     on("beforeinput", (e) => this.beforeInput(e));
-    on("input", () => this.changed());
+    on("input", () => { this.pics.after(); this.changed(); });
     on("compositionstart", () => { this.composing = true; });
     on("compositionend", () => { this.composing = false; if (this.late) { const f = this.late; this.late = null; setTimeout(f); } });
     on("paste", (e) => this.paste(e));
@@ -65,7 +65,7 @@ export class Editor {
     this.pics = new Pictures(this, o.imgOff);
   }
   // Lines written small are closer together (app.css). An empty line follows the one above.
-  fit() {
+  fit(pics) {
     let was = false;
     this.el.querySelectorAll("p,li").forEach((b) => {
       const w = document.createTreeWalker(b, 5), all = [];
@@ -75,48 +75,37 @@ export class Editor {
       if (small !== b.hasAttribute("data-small")) b.toggleAttribute("data-small", small);
       was = small;
     });
-    this.pics.sync();
-  }
-  // Changes the page itself (images), as one step that can be undone.
-  edit(f) {
-    this.step();
-    const d = this.read();
-    f(d);
-    const to = clean(d);
-    this.show(to, this.o.fresh(to), true);
-    this.step();
-    this.o.onInput();
+    if (pics) this.pics.set(pics); else this.pics.layout();
   }
   destroy() { this.pics.destroy(); clearTimeout(this.stepT); this.off.forEach((f) => f()); }
 
   // ───────── Page -> screen ─────────
   show(doc, fresh, keepCaret) {
     const caret = keepCaret && document.activeElement === this.el ? this.caret() : null;
-    const from = caret && this.read(), imgs = new Map([...this.el.querySelectorAll("img[data-p]")].map((x) => [x.dataset.p, x]));
+    const from = caret && this.read(), imgs = new Map(this.pics.list.map((i) => [i.p, i])), pics = [];
     const frag = document.createDocumentFragment();
     let ul = null, runs = [];
     const close = (k, c) => {
       const b = document.createElement(k === "li" ? "li" : "p");
       if (c) b.style.textAlign = "center";
-      let used = 0;
-      runs.forEach((x, q) => {
-        if (x.img) { used += x.x + x.w; x.last = !runs.slice(q + 1).some((y) => y.img); x.rest = 100 - used; }
-        b.append(this.node(x, imgs));
-      });
-      const last = runs[runs.length - 1];
-      if (!last || last.img || (last.text && last.text.endsWith("\n"))) b.append(document.createElement("br"));
+      const text = runs.filter((x) => !x.img);
+      runs.forEach((x) => { if (x.img && !pics.some((i) => i.p === x.img)) pics.push(this.picture(x, b, imgs.get(x.img))); });
+      text.forEach((x) => b.append(this.node(x)));
+      const last = text[text.length - 1];
+      if (!last || (last.text && last.text.endsWith("\n"))) b.append(document.createElement("br"));
       if (k === "li") { if (!ul) { ul = document.createElement("ul"); frag.append(ul); } ul.append(b); } else { ul = null; frag.append(b); }
       runs = [];
     };
     flat(doc).forEach((t, q) => {
       if (t.end) { close(t.k, t.c); return; }
       const isNew = !!(fresh && fresh.has(q)), last = runs[runs.length - 1];
-      if (t.img) runs.push({ img: t.img, w: t.w, x: t.x, a: t.a, isNew });
-      else if (last && last.r === t.r && last.isNew === isNew) last.text += t.t;
+      if (t.img) runs.push({ img: t.img, w: t.w, x: t.x, y: t.y, a: t.a, isNew });
+      else if (last && !last.img && last.r === t.r && last.isNew === isNew) last.text += t.t;
       else runs.push({ r: t.r, a: t.a, text: t.t, isNew });
     });
     this.el.replaceChildren(frag);
-    this.fit();
+    this.pics.list = this.pics.list.filter((i) => pics.some((k) => k.el === i.el) || i.el.remove());
+    this.fit(pics);
     this.range = null;
     if (caret) {
       const A = flat(from), to = (p) => this.fromFlat(doc, follow(from, doc, this.toFlat(A, p)));
@@ -124,29 +113,23 @@ export class Editor {
     }
     if (this.before === null) this.before = doc;
   }
-  node(x, imgs) {
+  picture(x, block, was) {
+    const mine = x.a === this.o.me, el = was ? was.el : document.createElement("img");
+    el.dataset.p = x.img; el.alt = this.o.imgAlt(mine); el.draggable = false;
+    el.toggleAttribute("data-new", !!x.isNew);
+    if (!el.getAttribute("src")) this.image(el);
+    return { p: x.img, w: x.w, x: x.x, y: x.y, a: x.a, block, el };
+  }
+  node(x) {
     const mine = x.a === this.o.me;
-    let el;
-    if (x.img) {
-      el = imgs.get(x.img) || document.createElement("img");
-      imgs.delete(x.img);
-      el.dataset.p = x.img; el.alt = this.o.imgAlt(mine); el.draggable = false;
-      el.dataset.w = x.w; el.dataset.x = x.x;
-      // Little room left beside it: the text goes on below.
-      const rest = Math.max(0, x.rest);
-      el.style.cssText = `width:${x.w}%;margin-left:${x.x}%;margin-right:${!x.last ? 0 : rest < 30 ? rest + "%" : "14px"}`;
-      if (mine) el.dataset.me = ""; else delete el.dataset.me;
-      if (!el.getAttribute("src")) this.image(el);
-    } else {
-      el = document.createElement("font");
-      el.setAttribute("color", mine ? this.o.inkMe : this.o.inkThem);
-      if (x.r.z) el.setAttribute("size", x.r.z);
-      let inner = el;
-      for (const k of ["b", "i", "u"]) if (x.r[k]) { const w = document.createElement(k); inner.append(w); inner = w; }
-      x.text.split("\n").forEach((s, i) => { if (i) inner.append(document.createElement("br")); if (s) inner.append(s); });
-      const h = safeHref(x.r.h);
-      if (h) { const a = document.createElement("a"); a.setAttribute("href", h); a.append(el); el = a; }
-    }
+    let el = document.createElement("font");
+    el.setAttribute("color", mine ? this.o.inkMe : this.o.inkThem);
+    if (x.r.z) el.setAttribute("size", x.r.z);
+    let inner = el;
+    for (const k of ["b", "i", "u"]) if (x.r[k]) { const w = document.createElement(k); inner.append(w); inner = w; }
+    x.text.split("\n").forEach((s, i) => { if (i) inner.append(document.createElement("br")); if (s) inner.append(s); });
+    const h = safeHref(x.r.h);
+    if (h) { const a = document.createElement("a"); a.setAttribute("href", h); a.append(el); el = a; }
     if (!x.isNew) return el;
     const n = document.createElement("ins");
     n.append(el);
@@ -191,6 +174,7 @@ export class Editor {
       for (const k of ["b", "i", "u", "z", "h"]) if (x[k]) r[k] = x[k];
       cur.r.push(r); cur.n += t.length;
     };
+    const images = (n) => this.pics.of(n).forEach((i) => cur.r.push({ img: i.p, w: i.w, x: i.x, y: i.y, a: i.a }));
     const walk = (n, x) => {
       if (n.nodeType === 3) {
         const t = n.data.replace(/[\u200b\ufeff]/g, "");
@@ -201,12 +185,6 @@ export class Editor {
       if (n.nodeType !== 1) return;
       const T = n.tagName, st = n.style, y = { ...x };
       if (T === "BR") { text("\n", x); return; }
-      if (T === "IMG") {
-        if (!n.dataset.p) return;
-        if (!cur) start(x.k, x.c);
-        cur.r.push({ img: n.dataset.p, w: +n.dataset.w, x: +n.dataset.x, a: n.dataset.me === undefined ? them : me }); cur.n++;
-        return;
-      }
       const color = hex(st.color) || hex(n.getAttribute("color"));
       if (color === inkMe) y.a = me; else if (color === inkThem) y.a = them;
       if (T === "B" || T === "STRONG") y.b = 1;
@@ -222,7 +200,7 @@ export class Editor {
       if (block) {
         if (T === "LI") y.k = "li";
         if (st.textAlign || n.getAttribute("align")) y.c = (st.textAlign || n.getAttribute("align")) === "center" ? 1 : 0;
-        if (T === "UL" || T === "OL") end(); else start(y.k, y.c);
+        if (T === "UL" || T === "OL") end(); else { start(y.k, y.c); images(n); }
       }
       [...n.childNodes].forEach((k, i) => {
         points.forEach(([p, o], q) => { if (p === n && o === i) found[q] = here(); });
@@ -231,6 +209,8 @@ export class Editor {
       points.forEach(([p, o], q) => { if (p === n && o >= n.childNodes.length) found[q] = here(); });
       if (block) end();
     };
+    this.pics.attach();
+    if (this.pics.of(this.el).length) { start("p", 0); images(this.el); }
     walk(this.el, { a: me, k: "p", c: 0 });
     end();
     this.found = found;
@@ -250,7 +230,7 @@ export class Editor {
     for (let q = 0; q < A.length; q++) {
       const t = A[q];
       if (t.end) { if (b === p.b) return { at: q, o: 0 }; b++; n = 0; continue; }
-      const l = t.img ? 1 : t.t.length;
+      const l = t.img ? 0 : t.t.length;
       if (b === p.b && p.ch < n + l) return { at: q, o: p.ch - n };
       n += l;
     }
@@ -261,7 +241,7 @@ export class Editor {
     const A = flat(doc);
     for (let q = 0; q < A.length; q++) {
       if (q === pos.at) return { b, ch: n + pos.o };
-      if (A[q].end) { b++; n = 0; } else n += A[q].img ? 1 : A[q].t.length;
+      if (A[q].end) { b++; n = 0; } else n += A[q].img ? 0 : A[q].t.length;
     }
     return { b: Math.max(0, b - 1), ch: 0 };
   }
@@ -273,7 +253,7 @@ export class Editor {
     while (w.nextNode()) {
       const k = w.currentNode;
       if (k.nodeType === 3) { if (p.ch <= n + k.data.length) return [k, p.ch - n]; n += k.data.length; last = [k, k.data.length]; continue; }
-      if (k.tagName !== "BR" && k.tagName !== "IMG") continue;
+      if (k.tagName !== "BR") continue;
       const at = [...k.parentNode.childNodes].indexOf(k);
       if (p.ch <= n) return [k.parentNode, at];
       n++; last = [k.parentNode, at + 1];
@@ -323,6 +303,7 @@ export class Editor {
   beforeInput(e) {
     if (e.inputType === "historyUndo" || e.inputType === "historyRedo") { e.preventDefault(); this.undo(e.inputType === "historyRedo"); return; }
     if (this.busy) return;
+    this.pics.before();
     if (/^format(Bold|Italic|Underline)$/.test(e.inputType)) return;
     if (e.inputType === "insertParagraph") { this.run(() => this.autolink()); return; }
     if (e.inputType !== "insertText" && e.inputType !== "insertCompositionText") return;
@@ -377,7 +358,7 @@ export class Editor {
     const to = build([...head, ...tail]);
     this.show(to, this.o.fresh(to));
     let b = 0, ch = 0;
-    for (const w of head) { if (w.end) { b++; ch = 0; } else ch += w.img ? 1 : w.t.length; }
+    for (const w of head) { if (w.end) { b++; ch = 0; } else ch += w.img ? 0 : w.t.length; }
     this.place({ b, ch });
     const at = getSelection().getRangeAt(0).getBoundingClientRect();
     if (at.bottom > window.innerHeight - 60) getSelection().anchorNode.parentElement.scrollIntoView({ block: "center" });
@@ -408,16 +389,11 @@ export class Editor {
   insertImage(path, url) {
     this.back();
     Editor.urls.set(path, { url, until: Infinity });
-    const c = this.caret();
-    let at = 0;
-    this.edit((d) => { // On its own line, under the one being written; writing goes on below it.
-      const b = c ? Math.min(c.a.b, d.length - 1) : d.length - 1;
-      at = d[b].r.length ? b + 1 : b;
-      d.splice(at, 0, { k: "p", r: [{ img: path, w: 60, x: 20, a: this.o.me }] });
-      if (!d[at + 1]) d.push({ k: "p", r: [] });
-    });
-    this.place({ b: at + 1, ch: 0 });
-    this.pics.select(path);
+    // Under the paragraph being written.
+    const n = getSelection().anchorNode, at = n && (n.nodeType === 1 ? n : n.parentElement), b = (at && this.el.contains(at) && at.closest("p,li")) || this.pics.blocks().pop();
+    const i = this.picture({ img: path, w: 60, x: 20, y: 0, a: this.o.me }, b);
+    const put = () => { this.pics.add(i, this.pics.top(b) + b.offsetHeight + 4); i.el.scrollIntoView({ block: "nearest" }); };
+    if (i.el.decode) i.el.decode().then(put, put); else put();
   }
 }
 Editor.urls = new Map();

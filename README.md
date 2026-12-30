@@ -56,7 +56,7 @@ Once both authors are in a story, a sticky-note button (top right) opens their p
 - **Two people writing at once**: a page has a revision number; a save only goes through if nobody saved in between, otherwise the two texts are merged word by word (`merge`) and saved again. While the notebook is open, changes are fetched every 4 s. Words not saved yet are also kept on the device.
 - **What is new**: `notebook_seen` keeps what each author last saw of each page. The other author's words added since then glow until the page is left; a dot shows on the tab and on the notebook button.
 - **Deleting**: a deleted page can be recovered for 30 days ("Supprimées récemment"). Earlier versions of each page are kept 30 days in `notebook_versions` (not shown in the app). The hourly job (`sweepNotebooks` in `lib/server.ts`) erases what is older and the images that are on no page.
-- **Images** (`notebookImages.js`): click one, then drag it anywhere on the page or pull a corner. Width and position are saved in % of the page, so it looks the same for both authors.
+- **Images** (`notebookImages.js`): click one, then drag it anywhere on the page or pull a corner. The text goes around it, on its wider side (CSS can't put text on both sides). An image is attached to the paragraph beside it and moves with it.
 - **Limits**: 60 pages and 20 images per story; images are reduced to 1000 px before being sent.
 
 ## Structure

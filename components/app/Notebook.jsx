@@ -52,7 +52,7 @@ export function NotebookSetting({ n }) {
         <b>{n.L.title}</b>
         {/* Both texts share the same place, so the window never changes height. */}
         <span className="tms-switch-subs">
-          <small aria-hidden={n.want}>{n.L.off(n.name)}</small>
+          <small aria-hidden={n.want}>{n.L.off(n.first ? n.name : "")}</small>
           <small aria-hidden={!n.want}>{n.L.on}</small>
         </span>
       </span>
@@ -353,7 +353,11 @@ export function Notebook({ n }) {
           {state === "failed" ? (
             <p className="tms-book-fail">{L.loadErr} <button type="button" className="btn btn-secondary" onClick={() => setTries(tries + 1)}>{L.retry}</button></p>
           ) : null}
+          <div className="tms-book-text">
+          <div className="tms-book-strips" aria-hidden="true" />
           <div ref={edEl} className="tms-book-ed" hidden={state === "failed"} contentEditable={state === "ready"} suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label={L.page} data-ph={L.placeholder} spellCheck={false} data-loading={state === "loading" ? "" : undefined} />
+          <div className="tms-book-pics" />
+          </div>
         </div>
       </div>
       <input ref={fileEl} type="file" accept="image/*" hidden aria-label={L.tImage} onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; addImage(f); }} />
