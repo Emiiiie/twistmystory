@@ -5065,24 +5065,6 @@ export default function render(v) {
                   </div>
                 ) : null}
               </div>
-              {v.hasRetouches ? (
-                <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px")}>
-                  <label style={sx("display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;line-height:1.45;color:var(--color-text)")}>
-                {" "}
-                <input type="checkbox" checked={v.showRetouches} onChange={v.toggleRetouches} style={sx("margin:3px 0 0;accent-color:var(--color-accent);flex:none")} />
-                {" "}
-                <span style={sx("display:flex;flex-direction:column;gap:2px")}>
-                  <span>
-                    {v.L.showRetouches}
-                  </span>
-                  <span style={sx("font-size:13px;color:var(--color-neutral-500)")}>
-                    {v.retouchCount}
-                  </span>
-                </span>
-                {" "}
-              </label>
-                </div>
-              ) : null}
               {v.bookSet ? <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px")}><NotebookSetting n={v.book} /></div> : null}
               {v.story.canCancel || v.story.canLeaveStory ? (
                 <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px;display:flex;flex-direction:column;gap:10px")}>
