@@ -5,6 +5,7 @@ import React from "react";
 import { DCLogic } from "./dc";
 import * as api from "./backend";
 import { NOTE_MAX } from "./Notes";
+import { followCaret } from "./caret";
 import { forgetNotebooks, settled as bookSettled, unsaved as bookUnsaved } from "./notebookEditor";
 
 // Address of this site (beta.twistmystory.com, or localhost while developing), used in shared links.
@@ -883,14 +884,23 @@ class Component extends DCLogic {
   rtTip = React.createRef();
   mountRetouch = el => {
     this.rtEl = el;
-    if (!el || el._tmsRt) return;
+    if (!el) { if (this.rtFollow) this.rtFollow(); this.rtFollow = null; return; }
+    if (el._tmsRt) return;
     el._tmsRt = true;
     const re = this.state.retouchEdit || {}, src = String(re.text || ''), tabbed = src.includes('\t');
     const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*([^*\n]+)\*/g, '<i>$1</i>');
     el.innerHTML = src.split(/\n+/).filter(p => p.trim()).map(p => esc(tabbed ? p.replace(/^\s+(?=\t)/, '') : '\t' + p.trim())).join('\n');
     el.addEventListener('beforeinput', e => { if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') { e.preventDefault(); if (!el.textContent.replace(/[\t\n\r]/g, '')) return; this.insertPlain('\n\t'); } });
-    el.focus();
-    const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    el.focus({ preventScroll: true });
+    // The cursor goes where the passage was tapped, otherwise at the end.
+    let r = null;
+    if (re.x !== undefined) {
+      if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(re.x, re.y); if (p && p.offsetNode) { r = document.createRange(); r.setStart(p.offsetNode, p.offset); } }
+      else if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(re.x, re.y);
+    }
+    if (!r || !el.contains(r.startContainer)) { r = document.createRange(); r.selectNodeContents(el); r.collapse(false); }
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    this.rtFollow = followCaret(el, el.nextElementSibling);
   };
   flip() { return this.props.viewAs === 'Partner'; }
   keys() { const f = this.flip(); return { meKey: f ? 'partner' : 'me', themKey: f ? 'me' : 'partner' }; }
@@ -1027,7 +1037,7 @@ class Component extends DCLogic {
         const tipMove = ev => { if (mineC && !rte) tipPos(ev); };
         const tipHide = () => { clearTimeout(this.rtTipT); this.rtTipKey = null; if (tip.current) tip.current.style.opacity = '0'; };
         const hl = 'transparent';
-        paras.forEach((p, j) => rows.push({ isText: true, isHeading: false, isBreak: false, hl, edited: j === 0 && !!c.edited, hoverIn: tipShow, hoverMove: tipMove, hoverOut: tipHide, cursor: mineC && !rte ? 'pointer' : 'auto', tap: () => { if (!mineC || rte) return; const sel = window.getSelection && String(window.getSelection()); if (sel) return; tipHide(); this.setState({ retouchEdit: { sid: s.id, idx: i, text: c.text } }); }, turn: j === 0 ? (mineC ? 'mine' : 'theirs') : '', date: j === 0 ? fmtDate(c.at) : '', text: p.text, rich: richText(p.text), indent: p.indent, gap: '0px', color: ink(s.colors[c.author]) }));
+        paras.forEach((p, j) => rows.push({ isText: true, isHeading: false, isBreak: false, hl, edited: j === 0 && !!c.edited, hoverIn: tipShow, hoverMove: tipMove, hoverOut: tipHide, cursor: mineC && !rte ? 'pointer' : 'auto', tap: ev => { if (!mineC || rte) return; const sel = window.getSelection && String(window.getSelection()); if (sel) return; tipHide(); this.setState({ retouchEdit: { sid: s.id, idx: i, text: c.text, x: ev.clientX, y: ev.clientY + 4 } }); }, turn: j === 0 ? (mineC ? 'mine' : 'theirs') : '', date: j === 0 ? fmtDate(c.at) : '', text: p.text, rich: richText(p.text), indent: p.indent, gap: '0px', color: ink(s.colors[c.author]) }));
         return rows;
       }),
       titleAsk: eff === 'ended' && !!s.titleProposal && s.titleProposal.by === themKey,

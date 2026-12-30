@@ -69,6 +69,7 @@ Once both authors are in a story, a sticky-note button (top right) opens their p
 - `components/app/template.jsx`: the app's markup. Every value it shows comes from `renderVals()` in `logic.js`.
 - `components/app/Notes.jsx`: the notes between the two authors (button, reading screen, note slipped in when committing a turn).
 - `components/app/Notebook.jsx`, `notebookEditor.js`, `notebookImages.js`, `notebookDoc.js`: the shared notebook (screens, writing area and saving, moving and resizing images, comparing and merging texts).
+- `components/app/caret.js`: keeps the line being written above the phone's keyboard (notebook, edited passage).
 - `components/app/backend.js`: everything that talks to Supabase. Stories are stored as seen by their creator ("me" = owner) and flipped for the co-author.
 - `components/app/dc.js`, `H.js`, `sx.js`: small helpers (render the markup, hover/focus/press styles, inline CSS strings).
 - `design-handoff/`: the design delivered by Claude Design (mockup, tokens, logos, emails, extra screens). It is the reference.

@@ -5,6 +5,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Editor, PageSync, syncs, toHex } from "./notebookEditor";
 import { EMPTY } from "./notebookDoc";
+import { caretLine } from "./caret";
 import * as api from "./backend";
 
 const TINT = ["#f3cfc6", "#cfe0cd", "#f1dfb4", "#c9dbec", "#e3cfe6", "#d9d8d2"];
@@ -265,19 +266,8 @@ export function Notebook({ n }) {
     const vv = window.visualViewport, el = edEl.current, b = box.current, t = toolsEl.current, timers = [];
     let open = false, from = 0, until = 0;
     const phone = () => window.matchMedia(PHONE).matches;
-    const line = () => {
-      const s = getSelection(), n = s.rangeCount && s.focusNode;
-      if (!n || !el.contains(n)) return null;
-      const r = document.createRange();
-      r.setStart(n, s.focusOffset);
-      const c = r.getClientRects()[0];
-      if (c && c.height) return c;
-      const k = n.nodeType === 1 ? n.childNodes[s.focusOffset] || n.lastChild || n : n.parentElement; // an empty line
-      const q = k.nodeType === 1 ? k.getBoundingClientRect() : (r.selectNodeContents(k), r.getBoundingClientRect());
-      return { top: q.top, bottom: q.top + Math.min(q.height || 25, 40) };
-    };
     const reveal = () => {
-      const c = document.activeElement === el && line();
+      const c = document.activeElement === el && caretLine(el);
       if (!c) return;
       const o = b.getBoundingClientRect(), low = (t.hasAttribute("data-kb") ? t.getBoundingClientRect().top : o.bottom) - 34, high = o.top + (open || !phone() ? 14 : 74);
       if (c.bottom > low) b.scrollTop += c.bottom - low;
