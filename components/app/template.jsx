@@ -3217,6 +3217,21 @@ export default function render(v) {
                   </section>
                 </>
               ) : null}
+              {v.story.isPaused ? (
+                <section data-tms-paused="" className="card elev-sm" style={sx(`margin-bottom:${v.story.myTurn ? "44px" : "0"};padding:18px;gap:10px;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)`)}>
+                  <div style={sx("display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)")}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" style={sx("flex:none")}><path d="M9 5.5v13M15 5.5v13" /></svg>
+                    {v.L.paused}
+                  </div>
+                  <div className="card-title" style={sx("font-size:19px")}>{v.story.pausedUntil}</div>
+                  <p className="card-body" style={sx("margin:0;font-size:14px")}>{v.story.pausedLine}</p>
+                  {v.story.myTurn ? (
+                    <div style={sx("display:flex;margin-top:4px")}>
+                      <button type="button" className="btn btn-primary" onClick={v.resumeNow}>{v.L.pauseResume}</button>
+                    </div>
+                  ) : null}
+                </section>
+              ) : null}
               {v.story.isRespond ? (
                 <>
                   <section className="card elev-md" style={sx("padding:18px;gap:10px")}>
@@ -3543,21 +3558,6 @@ export default function render(v) {
                     </div>
                   </section>
                 </>
-              ) : null}
-              {v.story.isPaused ? (
-                <section data-tms-paused="" className="card elev-sm" style={sx("padding:18px;gap:10px;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)")}>
-                  <div style={sx("display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)")}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" style={sx("flex:none")}><path d="M9 5.5v13M15 5.5v13" /></svg>
-                    {v.L.paused}
-                  </div>
-                  <div className="card-title" style={sx("font-size:19px")}>{v.story.pausedUntil}</div>
-                  <p className="card-body" style={sx("margin:0;font-size:14px")}>{v.story.pausedLine}</p>
-                  {v.story.myTurn ? (
-                    <div style={sx("display:flex;margin-top:4px")}>
-                      <button type="button" className="btn btn-primary" onClick={v.resumeNow}>{v.L.pauseResume}</button>
-                    </div>
-                  ) : null}
-                </section>
               ) : null}
               {v.story.isWait ? (
                 <>
@@ -5081,6 +5081,7 @@ export default function render(v) {
                   </div>
                 ) : null}
               </div>
+              {v.bookSet ? <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px")}><NotebookSetting n={v.book} /></div> : null}
               {v.story.canPause ? (
                 <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px;display:flex;flex-direction:column;gap:10px")}>
                   <div style={sx("display:flex;flex-direction:column;gap:3px")}>
@@ -5101,7 +5102,6 @@ export default function render(v) {
                   <button type="button" className="btn btn-secondary" onClick={v.resumeNow} style={sx("align-self:flex-start")}>{v.L.pauseResume}</button>
                 </div>
               ) : null}
-              {v.bookSet ? <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px")}><NotebookSetting n={v.book} /></div> : null}
               {v.story.canCancel || v.story.canLeaveStory ? (
                 <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px;display:flex;flex-direction:column;gap:10px")}>
                   {v.story.canCancel ? <button type="button" className="btn btn-secondary" style={sx("align-self:flex-start;color:#9a3b2f;border-color:#9a3b2f")} onClick={v.askCancelInvite}>{v.story.cancelLabel}</button> : null}

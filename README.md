@@ -41,7 +41,7 @@ Once the co-author declined or the invitation was cancelled, the owner can "Supp
 
 ## Pause
 
-Settings → "Mettre en pause" / "Pause", only on one's own turn and before the deadline: 1 week, 2 weeks or 1 month, as many times as wanted. The author keeps the pen, the clock and the reminders stop, both see "Paused until …", and the co-author gets an e-mail. The pause ends by itself on the date (e-mail to the author who paused) or earlier with "Resume the story" (shown in the app only). The time that was left is given back, at least 2 days. Stored in the story as `pause` = `{ by, at, until, resumedAt }`; the deadline is moved as soon as the pause starts, so nothing has to run when it ends. Not to be confused with "asleep" (nobody wrote; whoever wakes the story takes the pen).
+Settings → "Mettre en pause" / "Pause", only on one's own turn and before the deadline: 1 week, 2 weeks or 1 month, as many times as wanted. The author keeps the pen and can go on writing (committing ends the pause), the clock and the reminders stop, both see "Paused until …", and the co-author gets an e-mail. The pause ends by itself on the date (e-mail to the author who paused) or earlier with "Resume the story" (shown in the app only). The time that was left is given back, at least 2 days. Stored in the story as `pause` = `{ by, at, until, resumedAt }`; the deadline is moved as soon as the pause starts, so nothing has to run when it ends. Not to be confused with "asleep" (nobody wrote; whoever wakes the story takes the pen).
 
 ## Updates
 

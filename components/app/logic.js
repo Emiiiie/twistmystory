@@ -77,7 +77,7 @@ const STR = {
     grantedLine: n => 'Your turn had run out: instead of taking the pen, ' + cap(n) + ' left it with you. Commit anything and the clock starts over.',
     openAgainLine: n => 'Take the pen, or the story falls asleep. Either of you can wake it later.',
     pauseHead: 'Pause', pauseHint: n => 'The clock stops, you keep the pen, and ' + cap(n) + ' gets an e-mail.', pauseCta: d => 'Pause until ' + d, paused: 'Paused', pausedUntil: d => 'Paused until ' + d, untilDay: d => 'until ' + d,
-    pausedMine: t => 'The clock is stopped and the pen stays yours. When the story resumes, you\u2019ll have ' + t + ' to commit.', pausedTheirs: n => cap(n) + ' paused the story. You\u2019ll get an e-mail as soon as it\u2019s your turn.',
+    pausedMine: t => 'The clock is stopped, but you can keep writing. If you commit your part, the pause ends. When the story resumes, you\u2019ll have ' + t + ' to commit.', pausedTheirs: n => cap(n) + ' paused the story. You\u2019ll get an e-mail as soon as it\u2019s your turn.',
     pauseResume: 'Resume the story', toastPaused: d => 'Paused until ' + d + '.', toastResumed: t => 'Off we go again: ' + t + ' to commit.', resumedEarly: n => cap(n) + ' resumed the story earlier than planned.',
     toastSlept: 'Asleep. You can wake it whenever you like.',
     openOfferSub: n => 'the pen is up for grabs', openLateSub: n => cap(n) + ' may take the pen',
@@ -214,7 +214,7 @@ const STR = {
     grantedLine: n => 'Votre d\u00E9lai s\u2019\u00E9tait \u00E9coul\u00E9 : au lieu de prendre la plume, ' + cap(n) + ' vous a laiss\u00E9 du temps. Validez quoi que ce soit et le compteur repart \u00E0 z\u00E9ro.',
     openAgainLine: n => 'Prenez la plume ou l\u2019histoire s\u2019endormira. L\u2019un de vous pourra la réveiller plus tard.',
     pauseHead: 'Mettre en pause', pauseHint: n => 'Le décompte s\u2019arrête, vous gardez la plume et ' + cap(n) + ' reçoit un e-mail.', pauseCta: d => 'Mettre en pause jusqu\u2019au ' + d, paused: 'En pause', pausedUntil: d => 'En pause jusqu\u2019au ' + d, untilDay: d => 'jusqu\u2019au ' + d,
-    pausedMine: t => 'Le décompte est arrêté et vous gardez la plume. À la reprise, vous aurez ' + t + ' pour valider votre texte.', pausedTheirs: n => cap(n) + ' a mis l\u2019histoire en pause. Vous recevrez un e-mail dès que ce sera à vous.',
+    pausedMine: t => 'Le décompte est arrêté, mais vous pouvez continuer à écrire. Si vous validez votre texte, la pause prend fin. À la reprise, vous aurez ' + t + ' pour valider.', pausedTheirs: n => cap(n) + ' a mis l\u2019histoire en pause. Vous recevrez un e-mail dès que ce sera à vous.',
     pauseResume: 'Reprendre l\u2019histoire', toastPaused: d => 'En pause jusqu\u2019au ' + d + '.', toastResumed: t => 'C\u2019est reparti\u00A0: ' + t + ' pour valider.', resumedEarly: n => cap(n) + ' a repris l\u2019histoire plus tôt que prévu.',
     toastSlept: 'Endormie. Vous pourrez la réveiller quand vous voudrez.',
     openOfferSub: n => 'la plume est \u00E0 prendre', openLateSub: n => cap(n) + ' peut prendre la plume',
@@ -1065,8 +1065,8 @@ class Component extends DCLogic {
       titleWaitNote: s.titleProposal ? T().titleWaitNote(them.name, s.titleProposal.title) : '',
       isEnded: eff === 'ended' && !s.titleProposal, isStalled: eff === 'stalled', isGrace: eff === 'grace' && !myTurn, isGraceMine: eff === 'grace' && myTurn,
       isOpenOffer: live && eff === 'open' && !myTurn, isOpenLate: live && eff === 'open' && myTurn,
-      isRespond: !paused && live && myTurn && theirProposal,
-      isWrite: !paused && live && myTurn && !theirProposal && !(eff === 'open' && !hasGrace),
+      isRespond: live && myTurn && theirProposal,
+      isWrite: live && myTurn && !theirProposal && !(eff === 'open' && !hasGrace),
       isPaused: paused, canPause: live && eff === 'active' && myTurn && !awaiting && !paused,
       pausedUntil: paused ? L.pausedUntil(fmtDay(s.pause.until)) : '', pausedDay: paused ? L.untilDay(fmtDay(s.pause.until)) : '', pausedLine: paused ? (myTurn ? L.pausedMine(durLeft(s.deadline - s.pause.until)) : L.pausedTheirs(theirName)) : '',
       resumedEarly: !myTurn && s.pause && s.pause.resumedAt && s.pause.by === s.turn ? L.resumedEarly(theirName) : '',
@@ -1094,7 +1094,7 @@ class Component extends DCLogic {
       graceTitle: myTurn ? L.graceMineTitle(per, graceDur) : L.graceTheirsTitle(theirName, per, graceDur),
       graceLine: myTurn ? L.graceMineLine(graceDur, theirName) : L.graceTheirsLine(theirName, graceDur),
       nextLabel: myTurn ? L.yourTurn : L.theirTurn(theirName), writeKicker: n === 0 ? L.writeBeginning : L.yourTurn,
-      leftLine: (this.state && this.state.vfGuest) ? '' : awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : L.toCommit(fmtLeft(eff === 'active' ? left : eff === 'grace' ? graceLeft : sleepLeft)),
+      leftLine: (this.state && this.state.vfGuest) ? '' : paused ? L.pausedUntil(fmtDay(s.pause.until)) : awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : L.toCommit(fmtLeft(eff === 'active' ? left : eff === 'grace' ? graceLeft : sleepLeft)),
       leftColor: awaiting ? 'var(--color-neutral-500)' : (eff === 'active' ? left : eff === 'grace' ? graceLeft : sleepLeft) < DAY ? 'var(--color-accent-300)' : 'var(--color-neutral-400)',
       leftBig: awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : L.leftBig(fmtLeft(eff === 'active' ? left : eff === 'grace' ? graceLeft : sleepLeft)),
       waitLine: pending ? L.waitPending : L.waitLine(them.name),
@@ -1144,7 +1144,7 @@ class Component extends DCLogic {
     else if (s.partner.declined && !this.flip()) { sub = L.withDeclined(s.partner.name) + ' \u00B7 ' + L.declinedNext; clock = ''; group = 'mine'; }
     else { sub = (v.pending ? withPart : L.isWriting(tn)) + (v.myProposal ? ' \u00B7 ' + L.youProposed : ''); clock = v.awaiting ? L.noClock : leftDigits(v.left); group = 'theirs'; }
     const open = () => { const pv = this.state.view; this.setState({ view: { name: 'story', id: s.id, from: pv.name, fromKey: pv.key }, activeCh: null }); window.scrollTo(0, 0); };
-    const cta = themLeft ? L.inviteSomeoneCta : iLeft ? L.readCta : s.partner.declined && !this.flip() ? L.inviteSomeoneCta : s.partner.invited && !this.flip() && !v.myTurn ? L.openCta2 : v.eff === 'stalled' ? L.readCta : v.eff === 'open' && !v.myTurn ? (v.leaves ? L.claimAgainCta : L.claimCta) : v.eff === 'grace' && !v.myTurn ? L.nudgedCta : v.eff === 'ended' ? (s.titleProposal && s.titleProposal.by !== this.keys().meKey ? L.answerCta : L.readCta) : v.isPaused ? L.openCta2 : v.theirProposal ? L.answerCta : L.writeCta;
+    const cta = themLeft ? L.inviteSomeoneCta : iLeft ? L.readCta : s.partner.declined && !this.flip() ? L.inviteSomeoneCta : s.partner.invited && !this.flip() && !v.myTurn ? L.openCta2 : v.eff === 'stalled' ? L.readCta : v.eff === 'open' && !v.myTurn ? (v.leaves ? L.claimAgainCta : L.claimCta) : v.eff === 'grace' && !v.myTurn ? L.nudgedCta : v.eff === 'ended' ? (s.titleProposal && s.titleProposal.by !== this.keys().meKey ? L.answerCta : L.readCta) : v.isPaused && !v.myTurn ? L.openCta2 : v.theirProposal ? L.answerCta : L.writeCta;
     const urgent = v.eff === 'grace' || v.eff === 'open' || (v.eff === 'active' && v.left > 0 && v.left < DAY);
     const detail = sub.indexOf(withPart + ' \u00B7 ') === 0 ? ' \u00B7 ' + sub.slice(withPart.length + 3) : (sub === withPart ? '' : ' \u00B7 ' + sub);
     const named = !v.pending;
