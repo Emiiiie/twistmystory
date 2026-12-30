@@ -3225,11 +3225,6 @@ export default function render(v) {
                   </div>
                   <div className="card-title" style={sx("font-size:19px")}>{v.story.pausedUntil}</div>
                   <p className="card-body" style={sx("margin:0;font-size:14px")}>{v.story.pausedLine}</p>
-                  {v.story.myTurn ? (
-                    <div style={sx("display:flex;margin-top:4px")}>
-                      <button type="button" className="btn btn-primary" onClick={v.resumeNow}>{v.L.pauseResume}</button>
-                    </div>
-                  ) : null}
                 </section>
               ) : null}
               {v.story.isRespond ? (
