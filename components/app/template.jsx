@@ -3601,12 +3601,15 @@ export default function render(v) {
               ) : null}
               {v.invC ? (
                 <>
-                  <section style={sx("display:flex;flex-direction:column;gap:10px")}>
-                    <div style={sx("display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)")}>
-                      <span style={sx("width:28px;height:0;border-top:1px solid var(--color-accent);flex:none")} />
+                  <section className="card elev-sm" style={sx("width:100%;max-width:480px;box-sizing:border-box;margin:0 auto;padding:22px 20px;gap:14px;text-align:center;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)")}>
+                    <div style={sx("display:flex;align-items:center;justify-content:center;gap:9px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)")}>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={sx("flex:none")}>
+                        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+                        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+                      </svg>
                       {v.L.inviteLinkKicker}
                     </div>
-                    <p data-tms-linkline={v.invCardIsLinkLine ? "" : undefined} style={sx("margin:0;font-size:14px;line-height:1.45;color:var(--color-neutral-300);text-wrap:pretty")}>
+                    <p data-tms-linkline={v.invCardIsLinkLine ? "" : undefined} style={sx("margin:0 0 4px;font-size:15px;line-height:1.45;color:var(--color-text);text-wrap:balance")}>
                       {v.invCardLine}
                     </p>
                     <SendLink d={v.invSendVals} L={v.L} />
