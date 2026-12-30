@@ -3217,8 +3217,8 @@ export default function render(v) {
                   </section>
                 </>
               ) : null}
-              {v.story.isPaused ? (
-                <section data-tms-paused="" className="card elev-sm" style={sx(`margin-bottom:${v.story.myTurn ? "44px" : "0"};padding:18px;gap:10px;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)`)}>
+              {v.story.isPaused && !v.story.myTurn ? (
+                <section data-tms-paused="" className="card elev-sm" style={sx("padding:18px;gap:10px;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)")}>
                   <div style={sx("display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)")}>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" style={sx("flex:none")}><path d="M9 5.5v13M15 5.5v13" /></svg>
                     {v.L.paused}
@@ -4596,6 +4596,7 @@ export default function render(v) {
               <p className="dialog-body" style={sx("margin:0")}>
                 {v.commitBody}
               </p>
+              {v.story.isPaused ? <p className="dialog-body" style={sx("margin:0;color:var(--color-accent-300)")}>{v.L.commitPause}</p> : null}
               {v.commitOpens ? (
                 <>
                   <p className="dialog-body" style={sx("margin:0;color:var(--color-accent-300)")}>
