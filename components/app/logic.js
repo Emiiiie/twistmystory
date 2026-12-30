@@ -15,6 +15,8 @@ const DAY = 864e5, HOUR = 36e5, MIN = 6e4;
 const HUES = [['rose', 'Red', 27, .21, 0], ['terracotta', 'Orange', 52, .18, .06], ['sage', 'Green', 145, .17, .02], ['teal', 'Turquoise', 195, .12, .02], ['sky', 'Blue', 245, .16, 0], ['amber', 'Indigo', 275, .17, 0], ['blurple', 'Violet', 308, .18, 0], ['plum', 'Pink', 350, .18, .04]];
 const SHADES = [[0.60, 1], [0.48, .9]];
 const PALETTE = SHADES.flatMap(([l, k], si) => HUES.map(([hid, nm, hue, c, dl]) => { const v = 'oklch(' + (l + dl * (si ? .7 : 1)).toFixed(3) + ' ' + (c * k).toFixed(3) + ' ' + hue + ')'; return { id: si === 0 ? hid : hid + '-' + si, hue: hid, shade: si, name: nm, css: v, ink: v }; }));
+// The co-author's color in a new story: the one they had last time, unless it is already mine (two authors never share a color).
+const otherColor = (last, mine) => last && last !== mine ? last : mine === 'sky' ? 'amber-1' : 'sky';
 const PERIODS = [{ days: 3 }, { days: 7 }, { days: 14 }, { days: 30 }];
 const ME = { name: 'Emie' };
 // True once an account has signed in on this device (the guest welcome bubble is for first-timers only).
@@ -1419,7 +1421,7 @@ class Component extends DCLogic {
     if (!form.with && form.pair === 'past') {
       const pp = this.pastPartners(), p = pp.find(x => x.name === form.pastName) || pp[0];
       if (!p) return;
-      const s = { id, title: [STR.fr, STR.en].some(X => form.title.trim() === X.vfWithTitle(p.realName || p.name)) ? '' : form.title.trim(), partner: { name: p.realName || p.name, last: p.last, uid: p.uid, g: p.g, invited: true }, pair: 'invite', colors: { me: 'amber-1', partner: p.color || 'sky' }, period: form.period, status: 'active', turn: 'me', deadline: Date.now() + form.period * DAY, endProposal: null, chapters: [] };
+      const s = { id, title: [STR.fr, STR.en].some(X => form.title.trim() === X.vfWithTitle(p.realName || p.name)) ? '' : form.title.trim(), partner: { name: p.realName || p.name, last: p.last, uid: p.uid, g: p.g, invited: true }, pair: 'invite', colors: { me: 'amber-1', partner: otherColor(p.color, 'amber-1') }, period: form.period, status: 'active', turn: 'me', deadline: Date.now() + form.period * DAY, endProposal: null, chapters: [] };
       this.setState(st => ({ stories: [s, ...st.stories], dialog: null, payFor: null, view: { name: 'story', id }, form: { title: '', later: false, period: 7, pair: 'invite', with: null } }));
       window.scrollTo(0, 0); return;
     }
@@ -2262,7 +2264,7 @@ class Component extends DCLogic {
           reinvBody: ri.kind === 'past' ? L.reinvPastBody(ri.name, ri.g, who) : ri.kind === 'random' ? L.reinvRandomBody(who) : L.reinvLinkBody(who),
           reinvCta: ri.kind === 'past' ? L.reinvPastCta : ri.kind === 'random' ? L.reinvRandomCta : L.reinvLinkCta,
           confirmReinvite: () => { if (!s) return; if (s.leftBy) this.patch(id, () => ({ leftBy: null, leftAt: null }));
-            if (ri.kind === 'past') { this.patch(id, st => ({ partner: { name: ri.name, g: ri.g, invited: true }, invitedAt: Date.now(), remindedAt: null, pair: 'invite', colors: { ...st.colors, partner: ri.color || 'sky' } })); this.toast(L.toastReinvited(ri.name)); }
+            if (ri.kind === 'past') { this.patch(id, st => ({ partner: { name: ri.name, g: ri.g, invited: true }, invitedAt: Date.now(), remindedAt: null, pair: 'invite', colors: { ...st.colors, partner: otherColor(ri.color, st.colors.me) } })); this.toast(L.toastReinvited(ri.name)); }
             else if (ri.kind === 'random') { this.patch(id, () => ({ partner: { name: T().yourMatch, pending: true }, invitedAt: Date.now(), remindedAt: null, pair: 'random' })); this.toast(L.toastRandomLaunched); }
             else { this.patch(id, () => ({ partner: { name: T().coauthorLower, pending: true }, invitedAt: Date.now(), remindedAt: null, rematchFrom: null, pair: 'invite' })); }
             this.setState({ dialog: null, reinv: null }); } }; })(),
