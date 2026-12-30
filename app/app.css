@@ -190,7 +190,8 @@ a{color:var(--color-accent)} a:hover{color:var(--color-accent-400)}
 .tms-switch input:checked::after{transform:translateX(20px)}
 .tms-switch input:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
 
-.tms-book{position:fixed;inset:0;z-index:43;overflow-y:auto;overscroll-behavior:contain;background:#fbf9f4;color:#141311;font:16px/1.55 var(--font-body);animation:tms-type .2s ease both}
+/* the shadow hides the story while the keyboard makes the notebook shorter */
+.tms-book{position:fixed;inset:0;z-index:43;overflow-y:auto;overscroll-behavior:contain;background:#fbf9f4;box-shadow:0 0 0 100vmax #fbf9f4;color:#141311;font:16px/1.55 var(--font-body);animation:tms-type .2s ease both}
 .tms-book *,.tms-book *::before{box-sizing:border-box;min-width:0}
 .tms-book [hidden]{display:none !important}
 .tms-book button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}

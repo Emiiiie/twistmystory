@@ -107,7 +107,7 @@ export function Notebook({ n }) {
       if (!ok) { setState("failed"); return; }
       editor = ed.current = new Editor(edEl.current, {
         me: s.me, them: s.them, inkMe, inkThem,
-        onInput: () => s.touch(), fresh: (doc) => s.fresh(doc),
+        onInput: () => { s.touch(); seeLine.current(); }, fresh: (doc) => s.fresh(doc),
         onState: (x) => setTools((t) => ({ ...t, ...x })),
         imgOff: L.imgOff, onFile: addImage,
         imgAlt: (mine) => L.imgAlt(mine ? n.myName : n.name),
@@ -258,20 +258,51 @@ export function Notebook({ n }) {
   };
 
   // ───────── Tools ─────────
-  // On phones the tools follow the keyboard, just above it.
+  // The on-screen keyboard. The notebook shrinks to what is left above it, the tools sit just over it (phones), and the
+  // line being written stays in sight above them.
+  const seeLine = useRef(() => {});
   useEffect(() => {
-    const vv = window.visualViewport;
-    const dock = () => {
-      const t = toolsEl.current;
-      if (!t) return;
-      const on = vv && window.matchMedia(PHONE).matches && document.activeElement === edEl.current && window.innerHeight - vv.height > 120;
-      t.toggleAttribute("data-kb", !!on);
-      t.style.top = on ? vv.offsetTop + vv.height - t.offsetHeight - 8 + "px" : "";
+    const vv = window.visualViewport, el = edEl.current, b = box.current, t = toolsEl.current, timers = [];
+    let open = false, from = 0, until = 0;
+    const phone = () => window.matchMedia(PHONE).matches;
+    const line = () => {
+      const s = getSelection(), n = s.rangeCount && s.focusNode;
+      if (!n || !el.contains(n)) return null;
+      const r = document.createRange();
+      r.setStart(n, s.focusOffset);
+      const c = r.getClientRects()[0];
+      if (c && c.height) return c;
+      const k = n.nodeType === 1 ? n.childNodes[s.focusOffset] || n.lastChild || n : n.parentElement; // an empty line
+      const q = k.nodeType === 1 ? k.getBoundingClientRect() : (r.selectNodeContents(k), r.getBoundingClientRect());
+      return { top: q.top, bottom: q.top + Math.min(q.height || 25, 40) };
     };
-    const el = edEl.current;
-    if (vv) { vv.addEventListener("resize", dock); vv.addEventListener("scroll", dock); }
-    el.addEventListener("focus", dock); el.addEventListener("blur", dock);
-    return () => { if (vv) { vv.removeEventListener("resize", dock); vv.removeEventListener("scroll", dock); } el.removeEventListener("focus", dock); el.removeEventListener("blur", dock); };
+    const reveal = () => {
+      const c = document.activeElement === el && line();
+      if (!c) return;
+      const o = b.getBoundingClientRect(), low = (t.hasAttribute("data-kb") ? t.getBoundingClientRect().top : o.bottom) - 34, high = o.top + (open || !phone() ? 14 : 74);
+      if (c.bottom > low) b.scrollTop += c.bottom - low;
+      else if (c.top < high) b.scrollTop -= high - c.top;
+    };
+    const dock = () => {
+      const kb = !!vv && vv.scale < 1.05 && b.contains(document.activeElement) && window.innerHeight - vv.height > 120, up = kb && document.activeElement === el;
+      b.style.top = kb ? vv.offsetTop + "px" : "";
+      b.style.height = kb ? vv.height + "px" : "";
+      t.toggleAttribute("data-kb", up && phone());
+      t.style.top = !kb ? "" : phone() ? (up ? vv.offsetTop + vv.height - t.offsetHeight - 8 + "px" : "") : vv.offsetTop + vv.height / 2 + "px";
+      if (up && !open) { until = Date.now() + 800; timers.push(setTimeout(dock, 120), setTimeout(dock, 350), setTimeout(dock, 700)); }
+      open = up;
+      if (!up) return;
+      // While it opens, phones also scroll by themselves, often too far: back to where the page was, then just enough.
+      if (Date.now() < until) b.scrollTop = from;
+      reveal();
+    };
+    const soon = () => requestAnimationFrame(dock);
+    const touch = () => { until = 0; if (!open) from = b.scrollTop; };
+    seeLine.current = () => { if (open || phone()) requestAnimationFrame(reveal); };
+    const on = (x, k, f) => { if (x) { x.addEventListener(k, f); offs.push(() => x.removeEventListener(k, f)); } }, offs = [];
+    on(vv, "resize", dock); on(vv, "scroll", dock);
+    on(b, "pointerdown", touch); on(b, "focusin", soon); on(b, "focusout", soon);
+    return () => { offs.forEach((f) => f()); timers.forEach(clearTimeout); };
   }, []);
   useEffect(() => {
     if (!sizes) return;
