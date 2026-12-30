@@ -19,7 +19,7 @@ export function db(): SupabaseClient {
   return admin;
 }
 
-export const siteUrl = (req: Request) => {
+export const siteUrl = (req: { headers: Headers }) => {
   const h = req.headers;
   const host = h.get("x-forwarded-host") || h.get("host") || "beta.twistmystory.com";
   const proto = h.get("x-forwarded-proto") || (host.startsWith("localhost") ? "http" : "https");
@@ -76,7 +76,7 @@ export type StoryRow = { id: string; owner_id: string | null; coauthor_id: strin
 
 // The story's own title, or "" when it has none. Old stories saved the automatic "Avec Mimi" / "With Mimi"
 // as a real title: that counts as no title (same rule as isAutoTitle in components/app/backend.js).
-const realTitle = (row: StoryRow): string => {
+export const realTitle = (row: StoryRow): string => {
   const d = row.data || {}, t = String(d.title || "").trim(), m = t.match(/^(?:avec|with)\s+(.+)$/i);
   if (!m) return t;
   const names = [d.owner && d.owner.name, d.partner && d.partner.name].filter(Boolean).map((n: string) => String(n).trim().toLowerCase());

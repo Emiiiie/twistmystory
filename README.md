@@ -39,6 +39,10 @@ E-mails to a story's authors link to `/j/<id>?m=1`. Signed out, that link (or an
 
 Once the co-author declined or the invitation was cancelled, the owner can "Supprimer cette histoire" / "Delete this story". `POST /api/story/delete` (`deleteStory` in `lib/server.ts`) deletes the story row and its e-mail log for good (owner only, and only while nobody else is writing in it); the app then deletes the person's draft of it. The story is removed from the screen only once the server confirms, so it never comes back at the next sign-in.
 
+## Shared links
+
+The buttons that send an invitation (`/j/<id>`) or a story (`/r/<id>`) fill in the link only: no ready-made message and no e-mail subject, the words are the sender's own. Messaging apps show a card under the link, built by `lib/preview.ts` ("Emie vous invite à écrire une histoire à deux", or the story's title and its authors), in the language of the story's creator, with the picture `public/icons/link-preview.png`.
+
 ## Pause
 
 Settings → "Mettre en pause" / "Pause", only on one's own turn and before the deadline: 1 week, 2 weeks or 1 month (the switch opens a window to choose, and is on only once confirmed), as many times as wanted. The author keeps the pen and can go on writing (committing ends the pause), the clock and the reminders stop, both see "Paused until …" (a card for the co-author; next to "Commit" for the author), and the co-author gets an e-mail. The pause ends by itself on the date (e-mail to the author who paused) or earlier by turning the same switch off in Settings (shown in the app only). The time that was left is given back, at least 2 days. Stored in the story as `pause` = `{ by, at, until, resumedAt }`; the deadline is moved as soon as the pause starts, so nothing has to run when it ends. Not to be confused with "asleep" (nobody wrote; whoever wakes the story takes the pen).
