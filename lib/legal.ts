@@ -14,7 +14,7 @@ export const OWNER = {
   dataRegion: { fr: "Union européenne (Irlande)", en: "European Union (Ireland)" },
 };
 
-export const UPDATED = { fr: "27 décembre 2026", en: "27 December 2026" };
+export const UPDATED = { fr: "30 décembre 2026", en: "30 December 2026" };
 
 export type Lang = "fr" | "en";
 export type LegalKey = "mentions" | "conditions" | "confidentialite";
@@ -158,7 +158,7 @@ function confidentialite(lang: Lang): Section[] {
     { h: "What we collect, and why", p: [
       `<ul>
 <li><b>Your account</b>: first name, last name (optional), e-mail address, password (stored encrypted, we never see it), language and notification preferences. <i>Why:</i> to create your account and let you sign in. <i>Basis:</i> performance of the service you asked for (contract).</li>
-<li><b>Your stories</b>: the passages you commit, titles, chapter names, turns and deadlines, the drafts you haven’t committed yet (only you can see them), and the short notes you send your co-author outside the story. <i>Why:</i> it is the service itself. <i>Basis:</i> contract.</li>
+<li><b>Your stories</b>: the passages you commit, titles, chapter names, turns and deadlines, the drafts you haven’t committed yet (only you can see them), the short notes you send your co-author outside the story, and the text and images you put in the notebook you share with them. <i>Why:</i> it is the service itself. <i>Basis:</i> contract.</li>
 <li><b>E-mails sent to you</b>: we keep which e-mail was sent for which story, so that it is sent only once. <i>Basis:</i> contract.</li>
 <li><b>Technical logs</b>: like any website, our host records technical information (IP address, date, page requested) to keep the site working and secure. <i>Basis:</i> legitimate interest (security).</li>
 </ul>`,
@@ -166,8 +166,8 @@ function confidentialite(lang: Lang): Section[] {
     ] },
     { h: "Who can see what", p: [
       `<ul>
-<li><b>Your co-author</b> sees your first name, the passages you commit and the notes you send them, never your e-mail address or your drafts.</li>
-<li><b>Anyone with a story’s reading link</b> can read it, with both authors’ first names, but never the notes between the authors.</li>
+<li><b>Your co-author</b> sees your first name, the passages you commit, the notes you send them and everything in your shared notebook, never your e-mail address or your drafts.</li>
+<li><b>Anyone with a story’s reading link</b> can read it, with both authors’ first names, but never the notes between the authors nor their notebook.</li>
 <li><b>Our providers</b>, only to make the app work: Vercel (hosting), Supabase (accounts and database${OWNER.dataRegion.en ? `, region: ${OWNER.dataRegion.en}` : ""}), Resend (sending e-mails).</li>
 </ul>`,
       `Accounts and stories are stored in the European Union (Ireland). Vercel, Resend and the company Supabase are based in the United States: transfers of data outside the European Union are covered by the safeguards provided by the GDPR (European Commission standard contractual clauses and/or the EU-US Data Privacy Framework).`,
@@ -177,6 +177,7 @@ function confidentialite(lang: Lang): Section[] {
 <li>Your account and your drafts: as long as you use the app, until you delete your account. An account unused for <b>3 years</b> is deleted: you get an e-mail 30 days before, and signing in once is enough to keep it.</li>
 <li>Your committed passages: as long as the story exists for your co-author. If you delete your account, they stay in your co-authors’ stories, signed “Former author”, without your name.</li>
 <li>Your notes to your co-author: as long as the story exists. They are deleted with your account.</li>
+<li>Your shared notebook: as long as the story exists. A deleted page and the earlier versions of a page are kept for 30 days, then erased; a removed image is erased within a few days at most after it is on no page any more. If you delete your account, what you wrote in it stays with your co-author, without your name.</li>
 <li>Technical logs: a few days at most, at our providers.</li>
 </ul>`,
     ] },
@@ -198,7 +199,7 @@ function confidentialite(lang: Lang): Section[] {
     { h: "Ce que nous collectons, et pourquoi", p: [
       `<ul>
 <li><b>Votre compte</b> : prénom, nom (facultatif), adresse e-mail, mot de passe (enregistré chiffré, nous ne le voyons jamais), langue et préférences de notifications. <i>Pourquoi :</i> créer votre compte et vous permettre de vous connecter. <i>Base légale :</i> exécution du service que vous demandez (contrat).</li>
-<li><b>Vos histoires</b> : les passages que vous validez, les titres, les noms de chapitres, les tours et délais, vos brouillons pas encore validés (vous seul pouvez les voir), ainsi que les petits mots que vous envoyez à votre coauteur en dehors de l’histoire. <i>Pourquoi :</i> c’est le service lui-même. <i>Base légale :</i> contrat.</li>
+<li><b>Vos histoires</b> : les passages que vous validez, les titres, les noms de chapitres, les tours et délais, vos brouillons pas encore validés (vous seul pouvez les voir), les petits mots que vous envoyez à votre coauteur en dehors de l’histoire, ainsi que les textes et images que vous mettez dans votre carnet à deux. <i>Pourquoi :</i> c’est le service lui-même. <i>Base légale :</i> contrat.</li>
 <li><b>Les e-mails qui vous sont envoyés</b> : nous gardons la trace de l’e-mail envoyé pour chaque histoire, afin qu’il ne parte qu’une fois. <i>Base légale :</i> contrat.</li>
 <li><b>Les journaux techniques</b> : comme tout site, notre hébergeur enregistre des informations techniques (adresse IP, date, page demandée) pour faire fonctionner et sécuriser le site. <i>Base légale :</i> intérêt légitime (sécurité).</li>
 </ul>`,
@@ -206,8 +207,8 @@ function confidentialite(lang: Lang): Section[] {
     ] },
     { h: "Qui voit quoi", p: [
       `<ul>
-<li><b>Votre coauteur</b> voit votre prénom, les passages que vous validez et les petits mots que vous lui envoyez, jamais votre adresse e-mail ni vos brouillons.</li>
-<li><b>Toute personne qui a le lien de lecture</b> d’une histoire peut la lire, avec les prénoms des deux auteurs, mais jamais les petits mots échangés entre eux.</li>
+<li><b>Votre coauteur</b> voit votre prénom, les passages que vous validez, les petits mots que vous lui envoyez et tout ce qui est dans votre carnet à deux, jamais votre adresse e-mail ni vos brouillons.</li>
+<li><b>Toute personne qui a le lien de lecture</b> d’une histoire peut la lire, avec les prénoms des deux auteurs, mais jamais les petits mots échangés entre eux ni leur carnet.</li>
 <li><b>Nos prestataires</b>, uniquement pour faire fonctionner l’app : Vercel (hébergement), Supabase (comptes et base de données${OWNER.dataRegion.fr ? `, région : ${OWNER.dataRegion.fr}` : ""}), Resend (envoi des e-mails).</li>
 </ul>`,
       `Les comptes et les histoires sont stockés dans l’Union européenne (Irlande). Vercel, Resend et la société Supabase sont établis aux États-Unis : les transferts de données hors de l’Union européenne sont encadrés par les garanties prévues par le RGPD (clauses contractuelles types de la Commission européenne et/ou Data Privacy Framework UE–États-Unis).`,
@@ -217,6 +218,7 @@ function confidentialite(lang: Lang): Section[] {
 <li>Votre compte et vos brouillons : tant que vous utilisez l’app, jusqu’à la suppression de votre compte. Un compte inutilisé pendant <b>3 ans</b> est supprimé : vous recevez un e-mail 30 jours avant, et il suffit de vous connecter une fois pour le garder.</li>
 <li>Vos passages validés : tant que l’histoire existe chez votre coauteur. Si vous supprimez votre compte, ils restent dans ses histoires, signés « Ancien auteur », sans votre nom.</li>
 <li>Vos petits mots à votre coauteur : tant que l’histoire existe. Ils sont supprimés avec votre compte.</li>
+<li>Votre carnet à deux : tant que l’histoire existe. Une page supprimée et les anciennes versions d’une page sont gardées 30 jours, puis effacées ; une image retirée est effacée au plus tard quelques jours après n’être plus sur aucune page. Si vous supprimez votre compte, ce que vous y avez écrit reste chez votre coauteur, sans votre nom.</li>
 <li>Les journaux techniques : quelques jours au plus, chez nos prestataires.</li>
 </ul>`,
     ] },

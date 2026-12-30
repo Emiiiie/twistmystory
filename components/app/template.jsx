@@ -6,6 +6,7 @@ import { Fragment, useEffect, useState } from "react";
 import { sx } from "./sx";
 import { H } from "./H";
 import { CommitNote, NotesButton, NotesOverlay } from "./Notes";
+import { Notebook, NotebookButton, NotebookSetting } from "./Notebook";
 
 const CopyIcon = () => (
   <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
@@ -124,6 +125,7 @@ export default function render(v) {
               </>
             ) : null}
             {v.isStory && v.notesOn ? <NotesButton n={v.notes} /> : null}
+            {v.isStory && v.bookOn ? <NotebookButton n={v.book} /> : null}
             {" "}
             <nav className="nav" style={sx("max-width:1200px;margin:0 auto;padding:14px clamp(16px,4vw,48px);border:0;background:none;box-shadow:none")}>
               {" "}
@@ -2628,7 +2630,7 @@ export default function render(v) {
                 </>
               ) : null}
               {" "}
-              <div style={sx("display:flex;align-items:flex-start;gap:10px;margin:0 0 12px")}>
+              <div className={v.bookOn ? "tms-book-gap" : undefined} style={sx("display:flex;align-items:flex-start;gap:10px;margin:0 0 12px")}>
                 <h1 data-tms-stitle="" style={sx("flex:1 1 auto;min-width:0;font-family:'EB Garamond','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:400;font-size:clamp(32px,5.2vw,46px);line-height:1.08;letter-spacing:0;margin:0;text-wrap:wrap")}>
                   {v.story.title}
                 </h1>
@@ -2645,7 +2647,7 @@ export default function render(v) {
                 ) : null}
                 {" "}
               </div>
-              <div style={sx("display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:13px;color:var(--color-neutral-400)")}>
+              <div className={v.bookOn ? "tms-book-gap" : undefined} style={sx("display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:13px;color:var(--color-neutral-400)")}>
                 {" "}
                 {v.story.notInbound ? (
                   <>
@@ -4607,6 +4609,7 @@ export default function render(v) {
           </div>
         </>
       ) : null}
+      {v.isStory && v.bookOpen ? <Notebook key={v.book.id} n={v.book} /> : null}
       {v.isStory && v.notesOpen ? <NotesOverlay key={v.notes.name + v.notesOpen} n={v.notes} /> : null}
       <div ref={v.rtTipRef} role="tooltip" style={sx("position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .4s;padding:4px 9px;border-radius:6px;background:var(--color-neutral-800);border:1px solid var(--color-neutral-700);box-shadow:var(--shadow-sm);font-size:12px;line-height:1.3;color:var(--color-neutral-200);white-space:nowrap")}>
         {v.L.retouchTip}
@@ -5077,6 +5080,7 @@ export default function render(v) {
               </label>
                 </div>
               ) : null}
+              {v.bookSet ? <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px")}><NotebookSetting n={v.book} /></div> : null}
               {v.story.canCancel || v.story.canLeaveStory ? (
                 <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px;display:flex;flex-direction:column;gap:10px")}>
                   {v.story.canCancel ? <button type="button" className="btn btn-secondary" style={sx("align-self:flex-start;color:#9a3b2f;border-color:#9a3b2f")} onClick={v.askCancelInvite}>{v.story.cancelLabel}</button> : null}

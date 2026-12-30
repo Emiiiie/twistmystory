@@ -261,6 +261,55 @@ export async function markNoteRead(id) {
   return !error;
 }
 
+// ───────── Notebook shared by the two authors (supabase/notebook.sql) ─────────
+// Results: true = done, false = refused, null = the server can't be reached.
+
+// Every notebook of the person (or one story's), without the text of the pages. Null when it can't be read
+// (offline, or supabase/notebook.sql not run yet: the notebook is then hidden).
+export async function loadBooks(storyId) {
+  const { data, error } = await sb.rpc("my_notebooks", storyId ? { p_story: storyId } : {});
+  return error || !Array.isArray(data) ? null : data;
+}
+export async function setBook(storyId, on) {
+  const { data, error } = await sb.rpc("set_notebook", { p_story: storyId, p_on: on });
+  return error ? null : !!data;
+}
+export async function loadPage(id) {
+  const { data, error } = await sb.from("notebook_pages").select("rev, doc, added").eq("id", id).maybeSingle();
+  return error || !data ? null : data;
+}
+export async function loadSeen(uid, id) {
+  const { data, error } = await sb.from("notebook_seen").select("rev, doc").eq("user_id", uid).eq("page_id", id).maybeSingle();
+  return error ? null : data || { rev: 0, doc: null };
+}
+export async function saveSeen(uid, id, rev, doc) {
+  const { error } = await sb.from("notebook_seen").upsert({ user_id: uid, page_id: id, rev, doc });
+  return !error;
+}
+export async function addPage(row) {
+  const { error } = await sb.from("notebook_pages").insert(row);
+  return !error || error.code === "23505" ? true : error.code ? false : null; // 23505: a first try whose answer got lost
+}
+// Only goes through if nobody saved the page since `rev`.
+export async function savePage(id, rev, doc, added) {
+  const { data, error } = await sb.from("notebook_pages").update({ doc, rev: rev + 1, added }).eq("id", id).eq("rev", rev).select("rev");
+  return error ? null : data.length === 1;
+}
+export async function changePage(id, fields) {
+  const { data, error } = await sb.from("notebook_pages").update(fields).eq("id", id).select("id");
+  return error ? null : data.length === 1;
+}
+export async function addImage(path, blob) {
+  const { error } = await sb.storage.from("notebook").upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+  if (!error) return true;
+  return /row-level security|policy|unauthorized/i.test(error.message || "") ? false : null;
+}
+// Private images: links that work for one day.
+export async function imageUrls(paths) {
+  const { data, error } = await sb.storage.from("notebook").createSignedUrls(paths, 86400);
+  return error || !data ? {} : Object.fromEntries(data.filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]));
+}
+
 // ───────── Invitations and public pages ─────────
 
 export async function getInvite(id) {

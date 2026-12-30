@@ -1,5 +1,5 @@
-// Called every hour by Supabase (pg_cron): sends the turn reminders and handles accounts unused for 3 years. Protected by CRON_SECRET.
-import { sendReminders, sweepInactive, siteUrl } from "@/lib/server";
+// Called every hour by Supabase (pg_cron): sends the turn reminders, handles accounts unused for 3 years and cleans the notebooks. Protected by CRON_SECRET.
+import { sendReminders, sweepInactive, sweepNotebooks, siteUrl } from "@/lib/server";
 
 async function run(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -8,7 +8,8 @@ async function run(req: Request) {
   const out = await sendReminders(base);
   // Accounts unused for 3 years: warning, then deletion. A failure here must not stop the reminders.
   const inactive = await sweepInactive(base).catch((e) => { console.error("inactive sweep failed", e instanceof Error ? e.message : e); return null; });
-  return Response.json({ ok: true, ...out, inactive });
+  const images = await sweepNotebooks().catch((e) => { console.error("notebook sweep failed", e instanceof Error ? e.message : e); return null; });
+  return Response.json({ ok: true, ...out, inactive, images });
 }
 
 export const GET = run;

@@ -296,6 +296,9 @@ export async function deleteAccount(uid: string): Promise<{ ok: boolean; stories
     kept++;
   }
   await db().from("notifications").delete().eq("story_id", "user:" + uid);
+  // The images they added to notebooks stay there, like their text, without belonging to anyone (Supabase refuses to
+  // delete an account that still owns files). Does nothing if supabase/notebook.sql hasn't been run.
+  await db().rpc("release_notebook_images", { p_user: uid });
   // Removes the account itself; the profile and the drafts go with it (on delete cascade).
   const { error: e } = await db().auth.admin.deleteUser(uid);
   if (e) throw new Error("delete user: " + e.message);
@@ -342,4 +345,17 @@ export async function sweepInactive(base: string): Promise<{ warned: number; del
     try { await deleteAccount(r.id); deleted++; } catch (e) { console.error("inactive deletion failed", e instanceof Error ? e.message : e); }
   }
   return { warned, deleted };
+}
+
+// Notebooks (see supabase/notebook.sql): deleted pages and earlier versions go after 30 days, then the images that are
+// on no page any more. Called every hour with the reminders.
+export async function sweepNotebooks(): Promise<number> {
+  const { data, error } = await db().rpc("sweep_notebooks");
+  if (error) { if (error.code !== "PGRST202") throw new Error("notebooks: " + error.message); return 0; } // PGRST202: notebook.sql not run yet
+  const names = ((data || []) as string[]).filter(Boolean);
+  for (let i = 0; i < names.length; i += 100) {
+    const { error: e } = await db().storage.from("notebook").remove(names.slice(i, i + 100));
+    if (e) throw new Error("notebook images: " + e.message);
+  }
+  return names.length;
 }

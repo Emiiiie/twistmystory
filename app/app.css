@@ -168,3 +168,108 @@ a{color:var(--color-accent)} a:hover{color:var(--color-accent-400)}
   .tms-note-tip{right:auto;left:calc(50% + 376px)}
   .tms-note-tip::before{right:auto;left:16px}
 }
+
+/* Notebook shared by the two authors (components/app/Notebook.jsx). */
+[data-tms-book]{position:absolute;right:12px;top:calc(100% + 66px);z-index:29}
+.tms-book-badge{position:absolute;top:0;right:0;width:12px;height:12px;box-sizing:border-box;border:2px solid #fffdf8;border-radius:50%}
+.tms-book-tip{top:calc(100% + 122px)}
+@media (min-width:900px){[data-tms-book]{right:auto;left:min(calc(50% + 376px), calc(100% - 56px))}}
+
+/* the two round buttons don't cover the title's pencil nor the line under it */
+@media (max-width:899px){.tms-book-gap{padding-right:50px !important}}
+
+/* The switch in the story's settings */
+.tms-switch{display:flex;align-items:center;justify-content:space-between;gap:18px;cursor:pointer;font-size:14px;line-height:1.45;color:var(--color-text)}
+.tms-switch b{display:block;margin-bottom:4px;font-weight:500;line-height:1.55}
+.tms-switch-subs{display:grid}
+.tms-switch small{grid-area:1/1;font-size:13px;color:var(--color-neutral-500)}
+.tms-switch small[aria-hidden=true]{visibility:hidden}
+.tms-switch input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:50px;height:30px;margin:0;border:0;border-radius:999px;background:#c9c8d0;cursor:pointer;transition:background .2s ease}
+.tms-switch input::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(28,30,42,.28);transition:transform .2s ease}
+.tms-switch input:checked{background:var(--color-accent)}
+.tms-switch input:checked::after{transform:translateX(20px)}
+.tms-switch input:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+
+.tms-book{position:fixed;inset:0;z-index:43;overflow-y:auto;overscroll-behavior:contain;background:#fbf9f4;color:#141311;font:16px/1.55 var(--font-body);animation:tms-type .2s ease both}
+.tms-book *,.tms-book *::before{box-sizing:border-box;min-width:0}
+.tms-book [hidden]{display:none !important}
+.tms-book button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+.tms-book-head{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:900px;margin:0 auto;padding:14px 14px 10px}
+.tms-book-head button{min-height:44px;padding:0 4px;border:0;background:none;font:500 16px/1.4 var(--font-body);white-space:nowrap;color:var(--color-accent)}
+.tms-book-head .tms-book-trash{padding:0;font-size:13px;color:#6d7180;text-decoration:underline;text-underline-offset:3px}
+.tms-book-head .tms-book-trash:hover{color:var(--color-accent)}
+.tms-book-wrap{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:start;max-width:900px;margin:0 auto;padding:0 14px 60px}
+.tms-book-tools{position:fixed;z-index:10;left:max(10px,calc(50% - 440px));top:50%;transform:translateY(-50%);display:grid;padding:5px;border:1px solid rgba(28,30,42,.14);border-radius:999px;background:#fffdf8;box-shadow:0 3px 12px rgba(28,30,42,.12)}
+.tms-book-tools>button{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#4d4770;display:grid;place-items:center;font:18px/1 var(--font-body)}
+.tms-book-tools>button:hover{background:#efece4}
+.tms-book-tools>[aria-pressed=true],.tms-book-tools>[aria-expanded=true]{background:var(--color-accent) !important;color:#fff}
+.tms-book-sizes{position:absolute;z-index:20;left:64px;top:0;width:190px;padding:6px;border-radius:12px;background:#fff;box-shadow:0 10px 30px rgba(50,40,90,.22)}
+.tms-book-sizes button{display:block;width:100%;min-height:44px;padding:4px 14px;border:0;border-radius:8px;background:none;color:#4d4770;text-align:left;font-family:'EB Garamond','Iowan Old Style',Georgia,serif;line-height:1.2}
+.tms-book-sizes button:hover{background:#efece4}
+.tms-book-sizes [aria-pressed=true]{background:var(--color-accent) !important;color:#fff}
+
+.tms-book-tabs{grid-area:1/2;display:flex;flex-wrap:wrap;gap:5px}
+.tms-book-tabs button{position:relative;min-height:47px;max-width:100%;margin:0 0 -1px;padding:0 17px;border:1px solid transparent;border-bottom:0;border-radius:11px 11px 0 0;background:var(--c);background-clip:padding-box;color:#35323f;font:500 16px/1.3 var(--font-body);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tms-book-tabs button:hover{filter:brightness(.96)}
+.tms-book-tabs [aria-selected=true]{z-index:1;border-color:#dcd8cf;background:#fff;color:#141311}
+.tms-book-tabs .tms-book-add{border:1px dashed #a89fd0;border-bottom:0;background:none;color:var(--color-accent);touch-action:manipulation}
+.tms-book-tabs .drag{z-index:5;cursor:grabbing;border-radius:11px;box-shadow:0 8px 20px rgba(40,35,20,.28)}
+/* on two lines, the tabs that don't touch the page are closed at the bottom */
+.tms-book-tabs [data-up]{border-radius:11px}
+.tms-book-tabs [data-up][aria-selected=true]{box-shadow:inset 0 -1px #dcd8cf}
+.tms-book-dot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--them)}
+.tms-book-x{position:absolute;z-index:2;top:6px;right:6px;width:7px;height:7px;color:#8b8e9b}
+.tms-book-x svg{display:block;overflow:visible}
+.tms-book-x::after{content:'';position:absolute;inset:-13px -13px -9px -9px}
+.tms-book-x:hover{color:#141311}
+.tms-book-tabs .drag .tms-book-x{display:none}
+
+.tms-book-page{grid-area:2/2;position:relative;min-height:calc(100dvh - 130px);padding:46px clamp(26px,9vw,96px) 80px;border:1px solid #dcd8cf;border-radius:0 10px 10px 10px;background:#fff;box-shadow:0 10px 28px rgba(60,50,30,.09)}
+.tms-book-name{display:block;width:100%;margin:0 0 22px;padding:0;border:0;border-radius:0;outline:0;background:none;color:#141311;font:400 40px/1.15 'IM Fell English',Georgia,serif}
+.tms-book-name::placeholder{color:#7c8093;opacity:1}
+.tms-book-fail{color:#5b5f6d}
+.tms-book-ed{min-height:44vh;outline:0;font:20px/1.5 'EB Garamond','Iowan Old Style',Georgia,serif;color:var(--me);white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-modify:read-write}
+.tms-book-ed[data-loading]{visibility:hidden}
+.tms-book-ed p,.tms-book-ed ul{position:relative;margin:0 0 13px}
+.tms-book-ed ul{padding-left:26px;list-style:disc}
+.tms-book-ed li{position:relative}
+.tms-book-ed font[size="2"]{font-size:16px}
+.tms-book-ed font[size="3"]{font-size:20px}
+.tms-book-ed font[size="5"]{font-size:26px}
+.tms-book-ed font[size="6"]{font:32px/1.2 'IM Fell English',Georgia,serif}
+.tms-book-ed p+p:has(font[size="6"]),.tms-book-ed ul+p:has(font[size="6"]){margin-top:28px}
+.tms-book-ed a{cursor:pointer;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--color-accent)}
+.tms-book-ed a:hover{text-decoration-thickness:2px}
+.tms-book-ed img{display:block;width:60%;height:auto;min-height:40px;margin:14px auto;border-radius:6px;cursor:pointer}
+.tms-book-ed img[data-s="1"]{width:32%}
+.tms-book-ed img[data-s="3"]{width:100%}
+/* what the other author just wrote glows softly, until the page is left */
+.tms-book-ed ins{text-decoration:none;text-shadow:0 0 3px #fff36b,0 0 7px #ffef3d,0 0 12px #ffec1f,0 0 20px #ffe91a}
+.tms-book-ed ins img:not([data-me]){box-shadow:0 0 22px 6px #ffec2e}
+.tms-book-ed:has(>p:only-child:empty)::before,.tms-book-ed:has(>p:only-child>br:only-child)::before{content:attr(data-ph);position:absolute;color:#6d7180;font-style:italic;pointer-events:none}
+
+.tms-book-dlg{outline:0;max-height:calc(100dvh - 40px);overflow:auto;animation:tms-rise .25s ease-out}
+.tms-book-gone{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.tms-book-gone li{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.tms-book-gone b{display:block;font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.tms-book-gone small{display:block;font-size:13px;line-height:1.4;color:#6d7180}
+.tms-book-gone .btn{flex:none}
+
+@media (min-width:640px) and (max-height:530px){.tms-book-tools>button{height:36px}}
+@media (max-width:800px){.tms-book-tabs button{padding:0 12px;font-size:15px}}
+/* Phones (also held sideways): the tools lie down, on one line */
+@media (max-width:639px),(max-height:430px){
+  .tms-book-wrap{display:block;padding:0 8px 60px}
+  .tms-book-tabs button{min-height:44px;padding:0 13px;font-size:15px}
+  .tms-book-tools{position:sticky;left:auto;top:8px;transform:none;display:flex;justify-content:space-between;max-width:430px;margin:0 auto 14px;padding:3px 6px}
+  .tms-book-tools>button{flex:0 1 42px;width:auto;height:42px}
+  .tms-book-sizes{left:4px;top:56px}
+  .tms-book-page{padding:28px 24px 60px}
+  .tms-book-name{font-size:33px}
+  .tms-book-tools[data-kb]{position:fixed;left:8px;right:8px;margin:0 auto;box-shadow:0 4px 18px rgba(28,30,42,.2)}
+  .tms-book-tools[data-kb] .tms-book-sizes{top:auto;bottom:56px}
+  .tms-book-wrap:has([data-kb]){padding-top:64px;padding-bottom:50vh}
+}
+@media (max-width:639px){.tms-book-ed img{width:100%}}
+@media (max-width:350px){.tms-book-head button{font-size:14px}.tms-book-head .tms-book-trash{font-size:12px}}
+@media (hover:none){.tms-book button:focus-visible{outline:0}}

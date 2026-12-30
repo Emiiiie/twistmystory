@@ -47,6 +47,17 @@ When the app comes back to the screen, it asks `/api/version` which version is o
 
 Once both authors are in a story, a sticky-note button (top right) opens their private notes ("petits mots"): 300 characters at most, any time, not only on one's turn. A note can also be slipped in when committing a turn. Notes live in their own table (`notes` in `supabase/schema.sql`), readable only by the two authors: they are never part of the story data nor of the public reading page. Their writer can edit or delete them until the other author has read them (`edit_note` / `delete_note`); there is no read receipt and no e-mail, and they disappear with the story or with their writer's account. If the table can't be read, the button is simply hidden.
 
+## Shared notebook
+
+"Carnet à deux" / "Shared notebook": pages of notes for the two authors, outside the story (`components/app/Notebook.jsx`). It is off until one author switches it on in the story's settings (nothing in the app suggests it). The first time opens it for both; after that each author shows or hides it for themselves only (`notebooks.hidden`).
+
+- **Database**: `supabase/notebook.sql` (tables, access rules, private image storage). Until it is run, the app hides the whole feature. The local sample mode (no Supabase) hides it too.
+- **Text**: a page is a list of blocks and runs, each run signed with its author's id (`notebookDoc.js`), never HTML. `notebookEditor.js` turns it into editable text and back.
+- **Two people writing at once**: a page has a revision number; a save only goes through if nobody saved in between, otherwise the two texts are merged word by word (`merge`) and saved again. While the notebook is open, changes are fetched every 4 s. Words not saved yet are also kept on the device.
+- **What is new**: `notebook_seen` keeps what each author last saw of each page. The other author's words added since then glow until the page is left; a dot shows on the tab and on the notebook button.
+- **Deleting**: a deleted page can be recovered for 30 days ("Supprimées récemment"). Earlier versions of each page are kept 30 days in `notebook_versions` (not shown in the app). The hourly job (`sweepNotebooks` in `lib/server.ts`) erases what is older and the images that are on no page.
+- **Limits**: 60 pages and 20 images per story; images are reduced to 1000 px before being sent.
+
 ## Structure
 
 - `app/layout.tsx`: fonts, icons, `noindex` outside production.
@@ -56,6 +67,7 @@ Once both authors are in a story, a sticky-note button (top right) opens their p
 - `components/app/logic.js`: the app's state, screens and logic, plus **all FR / EN copy** (the `STR` object at the top).
 - `components/app/template.jsx`: the app's markup. Every value it shows comes from `renderVals()` in `logic.js`.
 - `components/app/Notes.jsx`: the notes between the two authors (button, reading screen, note slipped in when committing a turn).
+- `components/app/Notebook.jsx`, `notebookEditor.js`, `notebookDoc.js`: the shared notebook (screens, writing area and saving, comparing and merging texts).
 - `components/app/backend.js`: everything that talks to Supabase. Stories are stored as seen by their creator ("me" = owner) and flipped for the co-author.
 - `components/app/dc.js`, `H.js`, `sx.js`: small helpers (render the markup, hover/focus/press styles, inline CSS strings).
 - `design-handoff/`: the design delivered by Claude Design (mockup, tokens, logos, emails, extra screens). It is the reference.

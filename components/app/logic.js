@@ -5,6 +5,7 @@ import React from "react";
 import { DCLogic } from "./dc";
 import * as api from "./backend";
 import { NOTE_MAX } from "./Notes";
+import { forgetNotebooks, settled as bookSettled, unsaved as bookUnsaved } from "./notebookEditor";
 
 // Address of this site (beta.twistmystory.com, or localhost while developing), used in shared links.
 const HOST = () => (typeof window !== 'undefined' ? window.location.host : 'twistmystory.app');
@@ -149,6 +150,8 @@ const STR = {
     payNotePass: 'One story, however long it runs, with no subscription. Your co-author pays nothing.',
     priceSub: '€2.99', paySubTitle: 'Subscribe', subscribe: 'Subscribe', takePass: 'Take a pass', currentPlan: 'In use',
     toastSub: 'Host\u2019s pen in hand. Invite whoever you like. They pay nothing.', toastPass: 'Pass in hand. Your next story is covered, however long it runs.',
+    // Notebook shared by the two authors (Notebook.jsx).
+    book: { title: 'Shared notebook', off: n => 'A page of notes for two, outside the story: characters, places, ideas\u2026' + (n ? ' It opens for ' + n + ' too.' : ''), on: 'If you turn it off, it only disappears for you. Your notes will come back untouched if you turn it on again.', tipMine: n => 'Your notebook is here. ' + n + ' can see it too.', tipTheirs: n => n + ' opened a notebook for the two of you: characters, places, ideas\u2026', gotIt: 'Got it', fresh: 'Something new', back: 'Back to the story', trash: 'Recently deleted', daysLeft: n => n === 1 ? '1 day left' : n + ' days left', restore: 'Recover', pages: 'Notebook pages', page: 'Notebook page', add: '+ Page', untitled: 'Untitled', name: 'Page name', placeholder: 'Write here\u2026', delPage: 'Delete the page', delAsk: 'Delete this page?', delBody: t => '\u201C' + t + '\u201D will disappear for both of you. You can recover it for 30 days.', del: 'Delete', cancel: 'Cancel', close: 'Close', deletedBy: (n, t) => n + ' deleted the page \u201C' + t + '\u201D.', tools: 'Formatting', tSize: 'Text size', tBold: 'Bold', tItalic: 'Italic', tUnder: 'Underline', tCenter: 'Centre', tList: 'List', tImage: 'Image', tUndo: 'Undo', tRedo: 'Redo', kBold: 'B', kUnder: 'U', sizes: ['Small', 'Normal', 'Large', 'Very large'], imgS: 'Small', imgM: 'Medium', imgL: 'Large', imgOff: 'Remove the image', imgAlt: n => 'Image added by ' + n, imgAdding: 'Adding the image\u2026', imgBad: 'This image can\u2019t be read. Try a JPG or PNG photo.', imgFull: 'The image wasn\u2019t added. A notebook holds 20 images at most.', notSaved: 'Your latest notes aren\u2019t saved yet. Check your connection.', loadErr: 'This page couldn\u2019t be opened.', retry: 'Try again', netErr: 'Something went wrong. Try again.' },
     // Notes between the two authors (Notes.jsx).
     notes: { open: n => 'Notes with ' + n, unread: n => n === 1 ? '1 unread' : n + ' unread', slip: n => '+ Slip ' + n + ' a note', add: n => '+ New note for ' + n, field: n => 'A note for ' + n, placeholder: 'Write your note here\u2026', remove: 'Remove the note', send: 'Send', cancel: 'Cancel', edit: 'Edit', save: 'Save', delete: 'Delete', deleteAsk: 'Delete this note?', keep: 'No', tooLate: n => n + ' has just read this note: it can\u2019t be changed any more.', netErr: 'Something went wrong. Please try again.', close: 'Close', prev: 'Previous note', next: 'Next note', pos: (i, n) => i + ' of ' + n, fresh: 'New', left: n => n + (n === 1 ? ' character left' : ' characters left'), full: 'Limit reached', sent: n => 'Note sent to ' + n + '.', failed: 'Your note didn\u2019t go through. Please try again.', tip: n => 'A little something to tell ' + n + ', outside the story? It\u2019s right here.', gotIt: 'Got it', now: 'just now', today: 'today', yesterday: 'yesterday', daysAgo: n => n + ' days ago' },
     commitTitle: 'Commit your turn?', commitOpens: (n, nm) => 'This turn opens chapter ' + n + (nm ? ': \u201C' + nm + '\u201D.' : ', untitled for now.'), commitOpensPlain: n => 'This turn opens chapter ' + n + '.', commitBody: (n, per) => cap(n) + ' gets your text immediately and has ' + per + ' to answer it.', commitBodyAwait: (n, per) => cap(n) + ' hasn\u2019t accepted the invitation yet: they\u2019ll read your text when they do, and their ' + per + ' starts then.', commitBodyRandom: () => 'We\u2019re still looking for your co-author; their clock starts once they join.', retouchTip: 'Edit?', showRetouches: 'Show edits', retouchCount: n => n === 0 ? 'No passage edited yet' : (n === 1 ? '1 passage edited' : n + ' passages edited'), retouched: 'edited', retouchedTip: 'Edited after it was committed', retouchTitle: 'Edit your passage', toastRetouched: 'Passage updated.', toastCommittedAwait: n => 'Committed. ' + cap(n) + ' will read it when they accept the invitation, no clock until then.',
@@ -281,6 +284,8 @@ const STR = {
     payNotePass: 'Une histoire, quelle que soit sa dur\u00E9e, sans abonnement. Votre coauteur ne paie rien.',
     priceSub: '2,99 €', paySubTitle: 'S\u2019abonner', subscribe: 'S\u2019abonner', takePass: 'Prendre un pass', currentPlan: 'En cours',
     toastSub: 'Plume d\u2019h\u00F4te en main. Invitez qui vous voulez. Ils ne paient rien.', toastPass: 'Pass en main. Votre prochaine histoire est couverte, quelle que soit sa dur\u00E9e.',
+    // Notebook shared by the two authors (Notebook.jsx).
+    book: { title: 'Carnet \u00E0 deux', off: n => 'Une page de notes \u00E0 deux, en dehors de l\u2019histoire\u00A0: personnages, lieux, id\u00E9es\u2026' + (n ? ' Elle s\u2019ouvre aussi pour ' + n + '.' : ''), on: 'Si vous le d\u00E9sactivez, il dispara\u00EEt seulement pour vous. Vos notes reviendront intactes si vous le r\u00E9activez.', tipMine: n => 'Votre carnet est ici. ' + n + ' le voit aussi.', tipTheirs: n => n + ' a ouvert un carnet pour vous deux\u00A0: personnages, lieux, id\u00E9es\u2026', gotIt: 'Compris', fresh: 'Du nouveau', back: 'Retour \u00E0 l\u2019histoire', trash: 'Supprim\u00E9es r\u00E9cemment', daysLeft: n => n === 1 ? '1 jour restant' : n + ' jours restants', restore: 'R\u00E9cup\u00E9rer', pages: 'Pages du carnet', page: 'Page du carnet', add: '+ Page', untitled: 'Sans nom', name: 'Nom de la page', placeholder: '\u00C9crivez ici\u2026', delPage: 'Supprimer la page', delAsk: 'Supprimer cette page\u00A0?', delBody: t => '\u00AB\u00A0' + t + '\u00A0\u00BB dispara\u00EEtra pour vous deux. Vous pourrez la r\u00E9cup\u00E9rer pendant 30 jours.', del: 'Supprimer', cancel: 'Annuler', close: 'Fermer', deletedBy: (n, t) => n + ' a supprim\u00E9 la page \u00AB\u00A0' + t + '\u00A0\u00BB.', tools: 'Mise en forme', tSize: 'Taille du texte', tBold: 'Gras', tItalic: 'Italique', tUnder: 'Soulign\u00E9', tCenter: 'Centrer', tList: 'Liste', tImage: 'Image', tUndo: 'Annuler', tRedo: 'R\u00E9tablir', kBold: 'G', kUnder: 'S', sizes: ['Petit', 'Normal', 'Grand', 'Tr\u00E8s grand'], imgS: 'Petite', imgM: 'Moyenne', imgL: 'Grande', imgOff: 'Retirer l\u2019image', imgAlt: n => 'Image ajout\u00E9e par ' + n, imgAdding: 'Ajout de l\u2019image\u2026', imgBad: 'Cette image n\u2019a pas pu \u00EAtre lue. Essayez une photo JPG ou PNG.', imgFull: 'L\u2019image n\u2019a pas \u00E9t\u00E9 ajout\u00E9e. Un carnet contient 20 images au maximum.', notSaved: 'Vos derni\u00E8res notes ne sont pas encore enregistr\u00E9es. V\u00E9rifiez votre connexion.', loadErr: 'Cette page n\u2019a pas pu s\u2019ouvrir.', retry: 'R\u00E9essayer', netErr: 'Un probl\u00E8me est survenu. R\u00E9essayez.' },
     // Notes between the two authors (Notes.jsx).
     notes: { open: n => 'Petits mots avec ' + n, unread: n => n === 1 ? '1 non lu' : n + ' non lus', slip: n => '+ Glisser un mot \u00E0 ' + n, add: n => '+ Nouveau mot pour ' + n, field: n => 'Un mot pour ' + n, placeholder: '\u00C9crivez votre mot ici\u2026', remove: 'Retirer le mot', send: 'Envoyer', cancel: 'Annuler', edit: 'Modifier', save: 'Enregistrer', delete: 'Supprimer', deleteAsk: 'Supprimer ce mot\u00A0?', keep: 'Non', tooLate: n => n + ' vient de lire ce mot\u00A0: il ne peut plus \u00EAtre modifi\u00E9.', netErr: 'Un probl\u00E8me est survenu. R\u00E9essayez.', close: 'Fermer', prev: 'Mot pr\u00E9c\u00E9dent', next: 'Mot suivant', pos: (i, n) => i + ' sur ' + n, fresh: 'Nouveau', left: n => 'Encore ' + n + (n === 1 ? ' caract\u00E8re' : ' caract\u00E8res'), full: 'Maximum atteint', sent: n => 'Mot envoy\u00E9 \u00E0 ' + n + '.', failed: 'Votre mot n\u2019est pas parti. R\u00E9essayez.', tip: n => 'Un petit mot \u00E0 dire \u00E0 ' + n + ', en dehors de l\u2019histoire\u00A0? C\u2019est ici.', gotIt: 'Compris', now: '\u00E0 l\u2019instant', today: 'aujourd\u2019hui', yesterday: 'hier', daysAgo: n => 'il y a ' + n + ' jours' },
     commitTitle: 'Valider votre tour ?', commitOpens: (n, nm) => 'Ce tour ouvrira le chapitre ' + n + (nm ? ' : « ' + nm + ' ».' : ', sans titre pour l\u2019instant.'), commitOpensPlain: n => 'Ce tour ouvrira le chapitre ' + n + '.', commitBody: (n, per) => cap(n) + ' accédera à votre texte immédiatement et aura ' + per + ' pour y répondre.', commitBodyAwait: (n, per) => cap(n) + ' n\u2019a pas encore accepté l\u2019invitation, son décompte démarrera à partir de ce moment-là.', retouchTip: 'Retoucher\u00A0?', showRetouches: 'Afficher les retouches', retouchCount: n => n === 0 ? 'Aucun passage retouché pour l\u2019instant' : (n === 1 ? '1 passage retouché' : n + ' passages retouchés'), retouched: 'retouché', retouchedTip: 'Retouché après validation', retouchTitle: 'Retoucher votre passage', toastRetouched: 'Passage retouché.', commitBodyRandom: () => 'Le jumelage est en cours, le décompte de votre coauteur démarrera dès qu\u2019il vous aura rejoint.', toastCommittedAwait: (n, g) => 'Validé. ' + cap(n) + ' le découvrira en acceptant l\u2019invitation, pas de décompte d\u2019ici là.',
@@ -636,6 +641,7 @@ class Component extends DCLogic {
   };
   fbackCheck() { const el = document.querySelector('[data-tms-back]'), bar = document.querySelector('[data-tms-bar]'); const on = !!el && el.getBoundingClientRect().bottom < (bar ? bar.getBoundingClientRect().bottom : 0) + 4; if (on !== !!this.state.fbackOn) this.setState({ fbackOn: on }); }
   componentDidUpdate(pp, ps) {
+    if (this.state.bookWant && ps.dialog === 'settings' && this.state.dialog !== 'settings') { const w = this.state.bookWant; this.setState({ bookWant: null }); this.bookApply(w.id, w.on); }
     this.syncChanges(ps);
     if (this.state.view.name === 'read' && (ps.view.name !== 'read' || ps.view.id !== this.state.view.id)) { const rid = this.state.view.id; let ry = 0; try { ry = (JSON.parse(localStorage.getItem('tms-readpos') || '{}'))[rid] || 0; } catch (e) {} if (ry > 0) { this._rdRestoring = true; setTimeout(() => { window.scrollTo(0, ry); requestAnimationFrame(() => { window.scrollTo(0, ry); this._rdRestoring = false; }); }, 120); } }
     if (!this.fbackL) { this.fbackL = () => this.fbackCheck(); window.addEventListener('scroll', this.fbackL, { passive: true }); }
@@ -743,7 +749,7 @@ class Component extends DCLogic {
     // Already reloaded once for this version and still on the old one (browser cache): don't loop.
     try { if (sessionStorage.getItem('tms-reloaded-for') === v) return; } catch (e) {}
     try { await this.flushDrafts(); } catch (e) {}
-    const typing = this.state.notesOpen || (this._nOut && this._nOut.size) || Object.values(this.state.noteDrafts || {}).some(x => (x || '').trim()) || this.state.acctEditing || this.state.acctPw || this.state.retouchEdit || Object.values(this.state.chapterDrafts || {}).some(x => x != null);
+    const typing = this.state.notesOpen || this.state.bookOpen || bookUnsaved() || (this._nOut && this._nOut.size) || Object.values(this.state.noteDrafts || {}).some(x => (x || '').trim()) || this.state.acctEditing || this.state.acctPw || this.state.retouchEdit || Object.values(this.state.chapterDrafts || {}).some(x => x != null);
     if (typing || this.state.dialog || this.state.booting || (this.sync && this.sync.saving) || (this._dDirty && this._dDirty.size) || this._dBusy || this._busy) { this._verAt = 0; return; }
     const vw = this.state.view || {};
     try { sessionStorage.setItem('tms-resume', JSON.stringify(['story', 'account', 'archive'].includes(vw.name) ? { name: vw.name, id: vw.id } : null)); } catch (e) {}
@@ -1565,6 +1571,85 @@ class Component extends DCLogic {
     };
   }
 
+  // ───────── Notebook shared by the two authors (Notebook.jsx, supabase/notebook.sql) ─────────
+  // `state.books` (one entry per opened notebook, without the text) stays null as long as it can't be read: the
+  // feature is then hidden. The pages' text is loaded and saved by notebookEditor.js.
+
+  async pullBooks(id) {
+    if (!api.backendOn || !this.uid) return;
+    const uid = this.uid, at = Date.now(), rows = await api.loadBooks(id).catch(() => null);
+    if (!rows || this.uid !== uid || at < (this._bAt || 0)) return;
+    const others = id ? (this.state.books || []).filter(b => b.story_id !== id) : [];
+    // Changes made here that the server may not have received yet win over its answer.
+    const over = this._bOver || new Map(), list = [...others, ...rows.map(b => {
+      const mine = [...over.values()].filter(o => o.story === b.story_id && at < o.until), pages = b.pages.map(p => { const o = mine.find(x => x.id === p.id); const sn = (this._bSeen || {})[p.id] || 0, q = sn > (p.seen || 0) ? { ...p, seen: sn } : p; return o ? { ...q, ...o.fields } : q; });
+      mine.forEach(o => { if (o.row && !pages.some(p => p.id === o.id)) pages.push({ ...o.row, ...o.fields }); });
+      return { ...b, pages };
+    })].sort((a, b) => a.story_id < b.story_id ? -1 : 1);
+    if (JSON.stringify(list) !== JSON.stringify(this.state.books)) this.setState({ books: list });
+  }
+
+  // Shows a page's change at once, then saves it.
+  async bookChange(story, pid, fields, { local = {}, row = null, save } = {}) {
+    this._bOver = this._bOver || new Map();
+    const had = this._bOver.get(pid), o = had && had.n ? had : { id: pid, story, fields: {}, n: 0 };
+    o.fields = { ...o.fields, ...fields, ...local }; o.row = row || o.row; o.until = Infinity; o.n++;
+    this._bOver.set(pid, o);
+    this.setState(st => ({ books: (st.books || []).map(b => b.story_id !== story ? b : { ...b, pages: row ? [...b.pages, { ...row, ...local }] : b.pages.map(p => p.id === pid ? { ...p, ...fields, ...local } : p) }) }));
+    let ok = null;
+    for (let i = 0; i < 4 && ok === null; i++) { if (i) await new Promise(r => setTimeout(r, 1500 * i)); ok = await save().catch(() => null); }
+    o.n--;
+    // Once saved, the server's next answer is the right one (its earlier ones may still be on their way).
+    if (!o.n) { if (ok) o.until = Date.now() + 1; else this._bOver.delete(pid); }
+    if (!ok) { this.notice(T().book.netErr); this.pullBooks(story); }
+    return !!ok;
+  }
+
+  // The switch in the settings only counts once the window is closed (see componentDidUpdate).
+  async bookApply(id, on) {
+    const b = (this.state.books || []).find(x => x.story_id === id);
+    if (on === !!(b && b.on)) return;
+    const ok = await api.setBook(id, on).catch(() => null);
+    if (!ok) { this.notice(T().book.netErr); return; }
+    this._bAt = Date.now();
+    if (b) this.setState(st => ({ books: st.books.map(x => x.story_id === id ? { ...x, on } : x) }));
+    await this.pullBooks(id);
+  }
+
+  bookTipKey(id) { return 'tms-book-tip:' + this.uid + ':' + id; }
+
+  bookVals(s, story, nv) {
+    const off = { bookOn: false, bookOpen: false, bookSet: false }, books = this.state.books;
+    if (!s || s._public || s._invite || s.inbound || !books) return off;
+    const L = T().book, id = s.id, b = books.find(x => x.story_id === id), name = story.theirName, uid = this.uid;
+    const them = s.partner && s.partner.uid;
+    // It takes two to open a notebook; once opened, it stays with the story.
+    if (!b && (story.awaiting || s.leftBy || s.status === 'ended')) return off;
+    const pages = b ? b.pages.map(p => ({ ...p, news: !p.deleted_at && Object.entries(p.added || {}).some(([k, v]) => k !== uid && v > (p.seen || 0)) })).sort((x, y) => x.pos - y.pos) : [];
+    const on = !!(b && b.on), isOpen = on && this.state.bookOpen === id, first = !b;
+    let known = true;
+    if (on && !pages.some(p => p.seen !== null && p.seen !== undefined)) { try { known = !!localStorage.getItem(this.bookTipKey(id)); } catch (e) { known = !!(this._bTip || {})[id]; } }
+    const seen = () => { this._bTip = { ...this._bTip, [id]: 1 }; try { localStorage.setItem(this.bookTipKey(id), '1'); } catch (e) {} };
+    const tip = !known && !(this._bTip || {})[id] && !isOpen && !this.state.dialog && !this.state.arrival && !this.state.sealed && !this.state.invPop && !this.state.notesOpen;
+    return {
+      bookOn: on, bookOpen: isOpen, bookSet: true,
+      book: {
+        L, id, name, myName: story.myName, me: uid, them, pages, first, tip, alone: !nv.notesOn,
+        myColor: story.myColor, theirColor: story.theirColor,
+        news: pages.some(p => p.news), label: L.title + (pages.some(p => p.news) ? ', ' + L.fresh.toLowerCase() : ''),
+        tipText: b && b.opened_by === uid ? L.tipMine(name) : L.tipTheirs(name), tipClose: () => { seen(); this.forceUpdate(); },
+        want: this.state.bookWant && this.state.bookWant.id === id ? this.state.bookWant.on : on,
+        setWant: x => this.setState({ bookWant: { id, on: x } }),
+        open: () => { seen(); this.setState({ bookOpen: id }); }, close: () => this.setState({ bookOpen: null }),
+        notice: m => this.notice(m), refresh: () => this.pullBooks(id),
+        addPage: row => this.bookChange(id, row.id, {}, { row: { ...row, rev: 1, added: {}, deleted_at: null, blank: true, seen: 1 }, save: () => api.addPage(row) }),
+        changePage: (pid, fields, local) => this.bookChange(id, pid, fields, { local, save: () => api.changePage(pid, fields) }),
+        // The page is on screen, or was just left: no dot on its tab.
+        seePage: (pid, rev) => { const p0 = pages.find(p => p.id === pid), sn = Math.max((this._bSeen || {})[pid] || 0, rev || (p0 && p0.rev) || 0); this._bSeen = { ...this._bSeen, [pid]: sn }; this.setState(st => ({ books: (st.books || []).map(x => x.story_id !== id ? x : { ...x, pages: x.pages.map(p => p.id === pid ? { ...p, seen: Math.max(p.seen || 0, sn) } : p) }) })); },
+      },
+    };
+  }
+
   // ───────── Supabase: start-up, sessions, saving (see backend.js) ─────────
 
   async boot() {
@@ -1626,10 +1711,11 @@ class Component extends DCLogic {
     await this.pullDrafts();
     this.flushDrafts();
     this.pullNotes();
+    this.pullBooks();
     clearInterval(this.pullT);
-    this.pullT = setInterval(() => { if (this.sync) { this.sync.pull(); this.pullDrafts(); this.pullNotes(); } }, 15000);
-    if (!this._onFocus) { this._onFocus = () => { if (this.sync) { this.sync.pull(); this.pullDrafts(); this.pullNotes(); } }; window.addEventListener('focus', this._onFocus); }
-    if (!this._onHide) { this._onHide = () => { if (document.visibilityState === 'hidden') this.flushDrafts(); else if (this.sync) { this.sync.pull(); this.pullDrafts(); this.pullNotes(); } }; document.addEventListener('visibilitychange', this._onHide); }
+    this.pullT = setInterval(() => { if (this.sync) { this.sync.pull(); this.pullDrafts(); this.pullNotes(); if (!this.state.bookOpen) this.pullBooks(); } }, 15000);
+    if (!this._onFocus) { this._onFocus = () => { if (this.sync) { this.sync.pull(); this.pullDrafts(); this.pullNotes(); this.pullBooks(); } }; window.addEventListener('focus', this._onFocus); }
+    if (!this._onHide) { this._onHide = () => { if (document.visibilityState === 'hidden') this.flushDrafts(); else if (this.sync) { this.sync.pull(); this.pullDrafts(); this.pullNotes(); this.pullBooks(); } }; document.addEventListener('visibilitychange', this._onHide); }
   }
 
   // Changes saved by the co-author (or on another device) arrive here.
@@ -1704,9 +1790,9 @@ class Component extends DCLogic {
     clearInterval(this.pullT);
     this._dDirty = new Set(); this._pD = {}; this._dAt = {}; this.saveDraftAt();
     try { localStorage.setItem('tms-drafts', '{}'); } catch (e) {}
-    this.sync = null; this.uid = null; this._nOut = this._nSeen = null; this._tipSeen = false;
+    this.sync = null; this.uid = null; this._nOut = this._nSeen = null; this._tipSeen = false; this._bOver = this._bSeen = this._bTip = null; forgetNotebooks();
     try { await api.signOut(); } catch (e) {}
-    this.setState({ dialog: null, delAcctOk: false, delAcctBusy: false, drafts: {}, notes: null, noteDrafts: {}, notesOpen: null, accountOpen: false, hasAccount: false, acctVia: null, acct: null, stories: [], view: { name: 'welcome' } });
+    this.setState({ dialog: null, delAcctOk: false, delAcctBusy: false, drafts: {}, notes: null, noteDrafts: {}, notesOpen: null, books: null, bookOpen: null, bookWant: null, accountOpen: false, hasAccount: false, acctVia: null, acct: null, stories: [], view: { name: 'welcome' } });
     window.scrollTo(0, 0);
     this.notice(T().acct.delDone);
   }
@@ -1727,6 +1813,7 @@ class Component extends DCLogic {
   }
 
   async signOutNow() {
+    await bookSettled();
     clearInterval(this.pullT);
     try { await this.flushDrafts(); } catch (e) {}
     if (api.backendOn && !(this._dDirty && this._dDirty.size)) {
@@ -1735,9 +1822,9 @@ class Component extends DCLogic {
       try { localStorage.setItem('tms-drafts', '{}'); } catch (e) {}
       this.setState({ drafts: {} });
     }
-    this.sync = null; this.uid = null; this._nOut = this._nSeen = null; this._tipSeen = false;
+    this.sync = null; this.uid = null; this._nOut = this._nSeen = null; this._tipSeen = false; this._bOver = this._bSeen = this._bTip = null; forgetNotebooks();
     try { await api.signOut(); } catch (e) {}
-    this.setState({ notes: null, noteDrafts: {}, notesOpen: null, accountOpen: false, hasAccount: false, acctVia: null, acct: null, stories: [], view: { name: 'welcome' }, vfGuest: false, vfGuestId: null, vfGuestName: null, vfArrGuest: false });
+    this.setState({ notes: null, noteDrafts: {}, notesOpen: null, books: null, bookOpen: null, bookWant: null, accountOpen: false, hasAccount: false, acctVia: null, acct: null, stories: [], view: { name: 'welcome' }, vfGuest: false, vfGuestId: null, vfGuestName: null, vfArrGuest: false });
     window.scrollTo(0, 0);
   }
 
@@ -1843,7 +1930,8 @@ class Component extends DCLogic {
     const waiting = theirs.filter(c => !c.sub.startsWith('with whoever') && !c.sub.startsWith('with a stranger'));
     const draft = (id && drafts[id]) || '', draftText = htmlToText(draft), w = words(draftText), sv = id && saving[id];
     const close = () => this.setState({ dialog: null, payFor: null, shareCopied: false });
-    const nv = this.notesVals(s, story);
+    const nv = this.notesVals(s, story), bv = this.bookVals(s, story, nv);
+    if (bv.bookOn && bv.book.tip && nv.notesOn) nv.notes.tip = false; // one bubble at a time
     const { themKey, meKey } = this.keys();
     const L = T();
     const nextCh = (story.blocks || []).filter(b => b.isHeading).length + 1;
@@ -2346,7 +2434,7 @@ class Component extends DCLogic {
         return { mine, initial: (story.theirName || '?').charAt(0).toUpperCase(), bg: p.css, hoverTf: taken ? 'none' : 'scale(1.1)', css: p.css, label: taken ? L.swatchTaken(story.theirName) : cn, taken, title: taken ? L.swatchTitle(story.theirName, cn) : cn, ring: mine ? 'inset 0 0 0 2px ' + p.css + ', inset 0 0 0 5px var(--color-bg)' : 'inset 0 0 0 0 transparent, inset 0 0 0 0 transparent', cursor: taken ? 'default' : 'pointer',
           pick: () => this.patch(id, st => { const colors = { ...st.colors, [meKey]: p.id }; if (st.partner.pending && colors[themKey] === p.id) colors[themKey] = PALETTE.find(q => q.id !== p.id).id; return { colors }; }) };
       }) : [],
-      ...nv,
+      ...nv, ...bv,
       hasToast: !!toast, toast,
       arrivalOn: !!this.state.arrival,
       arrivalHead: this.state.vfArrGuest ? L.vfArrHead : L.arrivalHead(this.state.arrivalInfo ? this.state.arrivalInfo.name : ((this.state.acct || ACCT0).first || ME.name || '').split(' ')[0]),
