@@ -15,38 +15,42 @@ export function caretLine(el) {
   return { top: q.top, bottom: q.top + Math.min(q.height || 25, 40) };
 }
 
-// Text edited in the page itself (not in a window with its own scrolling): when the keyboard comes up, the page moves
-// just enough for the cursor's line to stay above it, then follows the writing. `after`: the buttons under the text,
-// kept in sight too when the cursor is near them. Returns what stops it.
+// Text edited in the page itself (not in a window with its own scrolling): when the keyboard is up, the page moves just
+// enough for the cursor's line to stay above it, then follows the writing. `after`: the buttons under the text, kept in
+// sight too when the cursor is near them. Returns what stops it.
+//
+// Phones also scroll by themselves when the keyboard comes up, and apply our scrolling a little later. So: wait until
+// nothing moves any more, correct once, and never answer to a scroll (the two would fight and the screen would flicker).
 export function followCaret(el, after) {
-  const vv = window.visualViewport, body = document.body, pad = body.style.paddingBottom, timers = [], offs = [];
-  let open = false, until = 0, from = window.scrollY;
-  const reveal = () => {
+  const vv = window.visualViewport, body = document.body, pad = body.style.paddingBottom, offs = [];
+  let open = false, settling = 0, soon = 0, last = 0, start = null;
+  const top = () => (vv ? vv.offsetTop : 0);
+  const fix = (opening) => {
     const c = document.activeElement === el && caretLine(el);
     if (!c) return;
-    const top = vv ? vv.offsetTop : 0, end = top + (vv ? vv.height : window.innerHeight), bar = document.querySelector("[data-tms-bar]");
+    const end = top() + (vv ? vv.height : window.innerHeight), bar = document.querySelector("[data-tms-bar]");
     const b = after && after.isConnected ? after.getBoundingClientRect().bottom + 12 : 0, need = b > c.bottom && b - c.bottom < 130 ? b : c.bottom + 34;
-    const high = Math.max(top, bar ? bar.getBoundingClientRect().bottom : 0) + 14;
-    if (need > end) window.scrollBy(0, need - end);
-    else if (c.top < high) window.scrollBy(0, c.top - high);
+    const high = Math.max(top(), bar ? bar.getBoundingClientRect().bottom : 0) + 14;
+    let by = need > end ? need - end : c.top < high ? c.top - high : 0;
+    // The phone went too far: back towards where the line was when it was touched.
+    if (opening && start !== null && by <= 0) { const back = Math.min(start - (c.bottom - top()), end - need); if (back > 40) by = -back; }
+    if (Math.abs(by) < 2) return;
+    last = Date.now();
+    window.scrollBy(0, by);
   };
-  const check = () => {
-    const kb = !!vv && vv.scale < 1.05 && document.activeElement === el && window.innerHeight - vv.height > 120;
-    if (kb !== open) {
-      open = kb;
-      body.style.paddingBottom = kb ? window.innerHeight - vv.height + "px" : pad; // room to scroll at the end of the page
-      if (kb) { until = Date.now() + 800; timers.push(setTimeout(check, 120), setTimeout(check, 350), setTimeout(check, 700)); }
-    }
-    if (!kb) return;
-    // While it opens, phones also scroll by themselves, often too far: back to where the page was, then just enough.
-    if (Date.now() < until) window.scrollTo(0, from);
-    reveal();
-  };
+  // While writing: at most one move every 150 ms, so that the previous one has been applied.
+  const write = () => { if (!soon && !settling) soon = setTimeout(() => { soon = 0; fix(); }, Math.max(30, last + 150 - Date.now())); };
+  const settle = () => { clearTimeout(settling); settling = setTimeout(() => { settling = 0; fix(true); }, 180); };
   const on = (x, k, f, p) => { if (x) { x.addEventListener(k, f, p); offs.push(() => x.removeEventListener(k, f, p)); } };
-  on(vv, "resize", check); on(vv, "scroll", () => { if (Date.now() < until) check(); });
-  on(el, "input", () => requestAnimationFrame(reveal));
-  on(el, "focus", () => requestAnimationFrame(check)); on(el, "blur", () => requestAnimationFrame(check));
-  on(document, "pointerdown", () => { until = 0; if (!open) from = window.scrollY; }, true);
-  requestAnimationFrame(() => { reveal(); if (!open) from = window.scrollY; });
-  return () => { offs.forEach((f) => f()); timers.forEach(clearTimeout); body.style.paddingBottom = pad; };
+  on(vv, "resize", () => {
+    const kb = vv.scale < 1.05 && window.innerHeight - vv.height > 120;
+    if (kb && (!open || settling)) settle();
+    open = kb;
+  });
+  on(vv, "scroll", () => { if (settling) settle(); }); // still moving: wait a little more
+  on(document, "touchmove", () => { clearTimeout(settling); settling = 0; }, { passive: true }); // the person scrolls: hands off
+  on(el, "input", write);
+  if (window.matchMedia("(pointer:coarse)").matches) body.style.paddingBottom = "50vh"; // room to scroll at the end of the page
+  const first = requestAnimationFrame(() => { const c = caretLine(el); if (c) start = c.bottom - top(); if (!vv || window.innerHeight - vv.height < 120) fix(); });
+  return () => { offs.forEach((f) => f()); clearTimeout(settling); clearTimeout(soon); cancelAnimationFrame(first); body.style.paddingBottom = pad; };
 }
