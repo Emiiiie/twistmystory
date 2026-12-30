@@ -95,7 +95,7 @@ function conditions(lang: Lang): Section[] {
       `We can remove such content and suspend or delete the account that published it. To report a problem: ${mail()}.`,
     ] },
     { h: "E-mails", p: [
-      `The app sends e-mails needed to use it (account confirmation, password, invitations, “your turn”, reminders before the deadline, end of a story). You can turn off reminders in <b>My account → Notifications</b> or with the link at the bottom of the e-mails.`,
+      `The app sends e-mails needed to use it (account confirmation, password, invitations, “your turn”, reminders before the deadline, start and end of a pause, end of a story). You can turn off reminders in <b>My account → Notifications</b> or with the link at the bottom of the e-mails.`,
     ] },
     { h: "Price", p: [
       `During the beta, <b>no payment is taken</b>: payment screens are only a simulation.`,
@@ -132,7 +132,7 @@ function conditions(lang: Lang): Section[] {
       `Nous pouvons retirer un tel contenu et suspendre ou supprimer le compte qui l’a publié. Pour signaler un problème : ${mail()}.`,
     ] },
     { h: "E-mails", p: [
-      `L’app envoie les e-mails nécessaires à son fonctionnement (confirmation du compte, mot de passe, invitations, « à vous d’écrire », rappels avant la fin du délai, fin d’une histoire). Vous pouvez couper les rappels dans <b>Mon compte → Notifications</b> ou avec le lien en bas des e-mails.`,
+      `L’app envoie les e-mails nécessaires à son fonctionnement (confirmation du compte, mot de passe, invitations, « à vous d’écrire », rappels avant la fin du délai, début et fin d’une pause, fin d’une histoire). Vous pouvez couper les rappels dans <b>Mon compte → Notifications</b> ou avec le lien en bas des e-mails.`,
     ] },
     { h: "Prix", p: [
       `Pendant la bêta, <b>aucun paiement n’est encaissé</b> : les écrans de paiement ne sont qu’une simulation.`,

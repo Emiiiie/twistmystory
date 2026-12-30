@@ -3544,6 +3544,21 @@ export default function render(v) {
                   </section>
                 </>
               ) : null}
+              {v.story.isPaused ? (
+                <section data-tms-paused="" className="card elev-sm" style={sx("padding:18px;gap:10px;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)")}>
+                  <div style={sx("display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)")}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" style={sx("flex:none")}><path d="M9 5.5v13M15 5.5v13" /></svg>
+                    {v.L.paused}
+                  </div>
+                  <div className="card-title" style={sx("font-size:19px")}>{v.story.pausedUntil}</div>
+                  <p className="card-body" style={sx("margin:0;font-size:14px")}>{v.story.pausedLine}</p>
+                  {v.story.myTurn ? (
+                    <div style={sx("display:flex;margin-top:4px")}>
+                      <button type="button" className="btn btn-primary" onClick={v.resumeNow}>{v.L.pauseResume}</button>
+                    </div>
+                  ) : null}
+                </section>
+              ) : null}
               {v.story.isWait ? (
                 <>
                   <section style={sx("display:flex;flex-direction:column;gap:10px")}>
@@ -3554,6 +3569,7 @@ export default function render(v) {
                     <div style={sx("font-family:var(--font-heading);font-weight:500;font-size:clamp(34px,5vw,46px);line-height:1.1;letter-spacing:-.015em;font-feature-settings:'tnum' 1")}>
                       {v.story.leftBig}
                     </div>
+                    {v.story.resumedEarly ? <p style={sx("margin:0;font-size:14px;font-style:italic;color:var(--color-neutral-400)")}>{v.story.resumedEarly}</p> : null}
                     {v.story.myProposal ? (
                       <>
                         <p style={sx("margin:0;font-size:13px;color:var(--color-accent-300)")}>
@@ -5065,6 +5081,26 @@ export default function render(v) {
                   </div>
                 ) : null}
               </div>
+              {v.story.canPause ? (
+                <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px;display:flex;flex-direction:column;gap:10px")}>
+                  <div style={sx("display:flex;flex-direction:column;gap:3px")}>
+                    <div style={sx("font-size:14px;font-weight:500")}>{v.L.pauseHead}</div>
+                    <div style={sx("font-size:13px;line-height:1.45;color:var(--color-neutral-400)")}>{v.pauseHint}</div>
+                  </div>
+                  <div role="group" aria-label={v.L.pauseHead} style={sx("display:flex;flex-wrap:wrap;gap:6px")}>
+                    {(v.pauseOpts || []).map((p, __i0) => (
+                      <H key={__i0} tag="button" type="button" onClick={p.pick} aria-pressed={p.sel} style={sx(`font:inherit;font-size:13px;padding:5px 9px;white-space:nowrap;flex:none;border-radius:999px;border:1.5px solid ${p.bd};background:${p.bg};color:var(--color-text);cursor:pointer;transition:border-color .12s ease, background .12s ease`)} sHover={sx("border-color:var(--color-accent-500)")}>{p.label}</H>
+                    ))}
+                  </div>
+                  {v.pausePicked ? <button type="button" className="btn btn-primary" onClick={v.pauseNow} style={sx("align-self:flex-start;margin-top:4px")}>{v.pauseCtaLabel}</button> : null}
+                </div>
+              ) : null}
+              {v.story.isPaused && v.story.myTurn ? (
+                <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px;display:flex;flex-direction:column;gap:10px")}>
+                  <div style={sx("font-size:14px;font-weight:500")}>{v.story.pausedUntil}</div>
+                  <button type="button" className="btn btn-secondary" onClick={v.resumeNow} style={sx("align-self:flex-start")}>{v.L.pauseResume}</button>
+                </div>
+              ) : null}
               {v.bookSet ? <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px")}><NotebookSetting n={v.book} /></div> : null}
               {v.story.canCancel || v.story.canLeaveStory ? (
                 <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px;display:flex;flex-direction:column;gap:10px")}>

@@ -76,6 +76,9 @@ const STR = {
     grantedTitle: (n, per) => cap(n) + ' left you another ' + per + '.',
     grantedLine: n => 'Your turn had run out: instead of taking the pen, ' + cap(n) + ' left it with you. Commit anything and the clock starts over.',
     openAgainLine: n => 'Take the pen, or the story falls asleep. Either of you can wake it later.',
+    pauseHead: 'Pause', pauseHint: n => 'The clock stops, you keep the pen, and ' + cap(n) + ' gets an e-mail.', pauseCta: d => 'Pause until ' + d, paused: 'Paused', pausedUntil: d => 'Paused until ' + d, untilDay: d => 'until ' + d,
+    pausedMine: t => 'The clock is stopped and the pen stays yours. When the story resumes, you\u2019ll have ' + t + ' to commit.', pausedTheirs: n => cap(n) + ' paused the story. You\u2019ll get an e-mail as soon as it\u2019s your turn.',
+    pauseResume: 'Resume the story', toastPaused: d => 'Paused until ' + d + '.', toastResumed: t => 'Off we go again: ' + t + ' to commit.', resumedEarly: n => cap(n) + ' resumed the story earlier than planned.',
     toastSlept: 'Asleep. You can wake it whenever you like.',
     openOfferSub: n => 'the pen is up for grabs', openLateSub: n => cap(n) + ' may take the pen',
     passedSub: n => cap(n) + ' may take the pen or grant you extra time.',
@@ -210,6 +213,9 @@ const STR = {
     grantedTitle: (n, per) => cap(n) + ' vous a laiss\u00E9 ' + per + ' suppl\u00E9mentaires.',
     grantedLine: n => 'Votre d\u00E9lai s\u2019\u00E9tait \u00E9coul\u00E9 : au lieu de prendre la plume, ' + cap(n) + ' vous a laiss\u00E9 du temps. Validez quoi que ce soit et le compteur repart \u00E0 z\u00E9ro.',
     openAgainLine: n => 'Prenez la plume ou l\u2019histoire s\u2019endormira. L\u2019un de vous pourra la réveiller plus tard.',
+    pauseHead: 'Mettre en pause', pauseHint: n => 'Le décompte s\u2019arrête, vous gardez la plume et ' + cap(n) + ' reçoit un e-mail.', pauseCta: d => 'Mettre en pause jusqu\u2019au ' + d, paused: 'En pause', pausedUntil: d => 'En pause jusqu\u2019au ' + d, untilDay: d => 'jusqu\u2019au ' + d,
+    pausedMine: t => 'Le décompte est arrêté et vous gardez la plume. À la reprise, vous aurez ' + t + ' pour valider votre texte.', pausedTheirs: n => cap(n) + ' a mis l\u2019histoire en pause. Vous recevrez un e-mail dès que ce sera à vous.',
+    pauseResume: 'Reprendre l\u2019histoire', toastPaused: d => 'En pause jusqu\u2019au ' + d + '.', toastResumed: t => 'C\u2019est reparti\u00A0: ' + t + ' pour valider.', resumedEarly: n => cap(n) + ' a repris l\u2019histoire plus tôt que prévu.',
     toastSlept: 'Endormie. Vous pourrez la réveiller quand vous voudrez.',
     openOfferSub: n => 'la plume est \u00E0 prendre', openLateSub: n => cap(n) + ' peut prendre la plume',
     passedSub: n => cap(n) + ' peut prendre la plume ou vous accorder du temps suppl\u00E9mentaire.',
@@ -319,6 +325,8 @@ const css = id => (PALETTE.find(p => p.id === id) || PALETTE[0]).css;
 const ink = id => (PALETTE.find(p => p.id === id) || PALETTE[0]).ink;
 const fmtDateY = ts => new Date(ts).toLocaleDateString(T().locale, { month: 'short', day: 'numeric', year: 'numeric' });
 const fmtDate = ts => new Date(ts).toLocaleDateString(T().locale, { month: 'short', day: 'numeric' });
+// "14 janvier", "1er janvier" / "January 14".
+const fmtDay = ts => new Date(ts).toLocaleDateString(T().locale, { month: 'long', day: 'numeric' }).replace(/^1 /, '1er ');
 const fmtLeft = ms => {
   const U = T().units;
   if (ms <= 0) return '0' + U.m;
@@ -360,9 +368,15 @@ const vfQue = n => /^[aeiouy\u00E0\u00E2\u00E4\u00E9\u00E8\u00EA\u00EB\u00EE\u00
 // A turn starts: the length agreed by both authors (nextPeriod) takes effect now. The turn already running never changes,
 // so its deadline and reminders stay right. nextPeriod is only written when it was set, to not erase an agreement saved at the same moment.
 const turnDays = s => s.nextPeriod || s.period;
-const startTurn = s => ({ deadline: Date.now() + turnDays(s) * DAY, ...(s.nextPeriod ? { period: s.nextPeriod, nextPeriod: null } : {}) });
+const startTurn = s => ({ deadline: Date.now() + turnDays(s) * DAY, ...(s.pause ? { pause: null } : {}), ...(s.nextPeriod ? { period: s.nextPeriod, nextPeriod: null } : {}) });
+// Pause (Settings, on one's own turn): `pause` = { by, at, until }. The deadline is moved at once to what it will be after
+// the pause, so the story resumes by itself on time, with nothing to save. Same rule in lib/schedule.ts (isPaused).
+const PAUSES = [7, 14, 30], PAUSE_MIN_LEFT = 2 * DAY;
+const isPaused = (s, now) => !!s.pause && !s.pause.resumedAt && s.status === 'active' && !s.leftBy && s.pause.by === s.turn && now < s.pause.until && s.pause.until < s.deadline;
+const startPause = (s, days) => { const at = Date.now(), until = at + days * DAY; return { pause: { by: s.turn, at, until }, deadline: until + Math.max(s.deadline - at, PAUSE_MIN_LEFT) }; };
+const endPause = s => { const at = Date.now(); return { pause: { ...s.pause, resumedAt: at }, deadline: at + s.deadline - s.pause.until }; };
 // Someone else is being invited: whatever was suggested to the previous co-author no longer counts.
-const dropPeriodTalk = s => (s.partner && (s.partner.pending || s.partner.invited) && (s.periodProposal || s.periodAnswer || s.nextPeriod)) ? { ...s, periodProposal: null, periodAnswer: null, nextPeriod: null } : s;
+const dropPeriodTalk = s => (s.partner && (s.partner.pending || s.partner.invited) && (s.periodProposal || s.periodAnswer || s.nextPeriod || s.pause)) ? { ...s, periodProposal: null, periodAnswer: null, nextPeriod: null, pause: null } : s;
 // Everything the "send a link" buttons need (invitation and story sharing): the phone's share menu,
 // or (on a computer) e-mail, WhatsApp and copy-paste.
 const sendVals = ({ msg, subject, link, cta, note, qrNote, copied, copy }) => ({
@@ -971,7 +985,7 @@ class Component extends DCLogic {
   silentStranger(s, now) { return s.status === 'active' && s.pair === 'random' && s.partner && !s.partner.pending && !s.partner.declined && s.turn === 'partner' && s.deadline && now >= s.deadline && !s.chapters.some(c => c.author === 'partner'); }
   autoRematch() {
     const now = Date.now(); if (!this.state.stories.some(s => this.silentStranger(s, now))) return;
-    this.setState(st => ({ stories: st.stories.map(s => this.silentStranger(s, now) ? { ...s, periodProposal: null, periodAnswer: null, nextPeriod: null, rematchFrom: s.partner.name, rematchG: s.partner.g, partner: { name: '', pending: true }, deadline: null, matchedNew: false, invitedAt: now } : s) }));
+    this.setState(st => ({ stories: st.stories.map(s => this.silentStranger(s, now) ? { ...s, periodProposal: null, periodAnswer: null, nextPeriod: null, pause: null, rematchFrom: s.partner.name, rematchG: s.partner.g, partner: { name: '', pending: true }, deadline: null, matchedNew: false, invitedAt: now } : s) }));
   }
   spendGrace() {}
 
@@ -996,6 +1010,7 @@ class Component extends DCLogic {
     const myTurn = s.turn === meKey, theirProposal = s.endProposal === themKey, myProposal = s.endProposal === meKey || !!this.state.proposals[s.id];
     const n = s.chapters.length, next = n + 1, left = awaiting ? s.period * DAY : s.deadline - now, per = periodLabel(s.period), perNext = periodLabel(turnDays(s));
     const total = s.chapters.reduce((a, c) => a + words(c.text), 0);
+    const paused = live && eff === 'active' && !awaiting && isPaused(s, now);
     const whoTurn = myTurn ? 'you' : theirName;
     return {
       id: s.id, title: s.title || (!them.name && them.declined ? (them.cancelled ? L.untitled : L.untitledWith(L.yourFriend)) : null) || L.untitledWith(pending ? (s.pair === 'random' ? L.anonPen : (them.name && them.name !== L.coauthorLower ? them.name : L.yourFriend)) : them.name, me.name), myColor, theirColor, myInk: ink(s.colors[meKey]), theirInk: pending ? NEUTRAL : ink(s.colors[themKey]), theirName, myName: me.name, per, perNext, next, eff, myTurn, theirProposal, myProposal, left, pending,
@@ -1050,13 +1065,16 @@ class Component extends DCLogic {
       titleWaitNote: s.titleProposal ? T().titleWaitNote(them.name, s.titleProposal.title) : '',
       isEnded: eff === 'ended' && !s.titleProposal, isStalled: eff === 'stalled', isGrace: eff === 'grace' && !myTurn, isGraceMine: eff === 'grace' && myTurn,
       isOpenOffer: live && eff === 'open' && !myTurn, isOpenLate: live && eff === 'open' && myTurn,
-      isRespond: live && myTurn && theirProposal,
-      isWrite: live && myTurn && !theirProposal && !(eff === 'open' && !hasGrace),
-      isWait: !s.inbound && (eff === 'active' || eff === 'grace') && !myTurn && !awaiting,
+      isRespond: !paused && live && myTurn && theirProposal,
+      isWrite: !paused && live && myTurn && !theirProposal && !(eff === 'open' && !hasGrace),
+      isPaused: paused, canPause: live && eff === 'active' && myTurn && !awaiting && !paused,
+      pausedUntil: paused ? L.pausedUntil(fmtDay(s.pause.until)) : '', pausedDay: paused ? L.untilDay(fmtDay(s.pause.until)) : '', pausedLine: paused ? (myTurn ? L.pausedMine(durLeft(s.deadline - s.pause.until)) : L.pausedTheirs(theirName)) : '',
+      resumedEarly: !myTurn && s.pause && s.pause.resumedAt && s.pause.by === s.turn ? L.resumedEarly(theirName) : '',
+      isWait: !paused && !s.inbound && (eff === 'active' || eff === 'grace') && !myTurn && !awaiting,
       isWaitInvite: !s.inbound && !myTurn && awaiting && !them.declined, waitInviteKicker: pending && s.pair === 'random' ? L.randomKicker : L.waitInviteKicker, waitInviteTitle: pending ? (s.pair === 'random' ? L.randomTitle : L.waitInviteTitleLink) : L.waitInviteTitle(them.name), waitInviteLine: pending ? (s.pair === 'random' ? L.waitRandomLine(per) : L.waitInviteLineLink(per)) : L.waitInviteLine(them.name, per, them.g),
       isInbound: !!s.inbound, notInbound: !s.inbound, inboundLine: L.inboundLine(them.name, them.g), inboundSub: L.inboundSub(per),
-      isGranted: eff === 'active' && myTurn && leaves > 0,
-      isClaimed: eff === 'active' && myTurn && s.claimedBy === meKey,
+      isGranted: !paused && eff === 'active' && myTurn && leaves > 0,
+      isClaimed: !paused && eff === 'active' && myTurn && s.claimedBy === meKey,
       notClaimed: !(eff === 'active' && myTurn && s.claimedBy === meKey),
       claimedNote: L.claimedNote(theirName),
       claimedLeft: L.beforeSleep(durLeft(left)),
@@ -1119,13 +1137,14 @@ class Component extends DCLogic {
     else if (v.eff === 'grace' && !v.myTurn) { sub = L.graceTheirsNote(tn); clock = L.leftBig(fmtLeft(v.graceLeft)); group = 'theirs'; }
     else if (v.eff === 'grace') { sub = cap(L.graceMineSub); clock = ''; group = 'mine'; }
     else if (v.eff === 'open') { const passed = v.myTurn && !v.hasGrace; sub = passed ? L.passedSub(tn) : cap(v.myTurn ? L.openLateSub(tn) : L.openOfferSub(tn)); clock = passed ? leftDigits(v.sleepLeft) : ''; group = passed ? 'theirs' : 'mine'; }
+    else if (v.isPaused) { sub = v.myTurn ? withPart : withPart + ' \u00B7 ' + L.paused.toLowerCase(); clock = v.myTurn ? v.pausedUntil : v.pausedDay; group = v.myTurn ? 'mine' : 'theirs'; }
     else if (v.myTurn && v.theirProposal) { sub = withPart + ' \u00B7 ' + L.proposesEnd(tn); clock = leftDigits(v.left); group = 'mine'; }
     else if (v.myTurn) { const tot = s.chapters.reduce((a, c) => a + words(c.text), 0); sub = withPart + ' \u00B7 ' + L.wordsCount(tot); clock = v.awaiting ? L.noClock : leftDigits(v.left); group = 'mine'; }
     else if (s.partner.invited && !this.flip() && !v.myTurn) { sub = L.withInvitedWait(s.partner.name); clock = L.noClock; group = 'theirs'; }
     else if (s.partner.declined && !this.flip()) { sub = L.withDeclined(s.partner.name) + ' \u00B7 ' + L.declinedNext; clock = ''; group = 'mine'; }
     else { sub = (v.pending ? withPart : L.isWriting(tn)) + (v.myProposal ? ' \u00B7 ' + L.youProposed : ''); clock = v.awaiting ? L.noClock : leftDigits(v.left); group = 'theirs'; }
     const open = () => { const pv = this.state.view; this.setState({ view: { name: 'story', id: s.id, from: pv.name, fromKey: pv.key }, activeCh: null }); window.scrollTo(0, 0); };
-    const cta = themLeft ? L.inviteSomeoneCta : iLeft ? L.readCta : s.partner.declined && !this.flip() ? L.inviteSomeoneCta : s.partner.invited && !this.flip() && !v.myTurn ? L.openCta2 : v.eff === 'stalled' ? L.readCta : v.eff === 'open' && !v.myTurn ? (v.leaves ? L.claimAgainCta : L.claimCta) : v.eff === 'grace' && !v.myTurn ? L.nudgedCta : v.eff === 'ended' ? (s.titleProposal && s.titleProposal.by !== this.keys().meKey ? L.answerCta : L.readCta) : v.theirProposal ? L.answerCta : L.writeCta;
+    const cta = themLeft ? L.inviteSomeoneCta : iLeft ? L.readCta : s.partner.declined && !this.flip() ? L.inviteSomeoneCta : s.partner.invited && !this.flip() && !v.myTurn ? L.openCta2 : v.eff === 'stalled' ? L.readCta : v.eff === 'open' && !v.myTurn ? (v.leaves ? L.claimAgainCta : L.claimCta) : v.eff === 'grace' && !v.myTurn ? L.nudgedCta : v.eff === 'ended' ? (s.titleProposal && s.titleProposal.by !== this.keys().meKey ? L.answerCta : L.readCta) : v.isPaused ? L.openCta2 : v.theirProposal ? L.answerCta : L.writeCta;
     const urgent = v.eff === 'grace' || v.eff === 'open' || (v.eff === 'active' && v.left > 0 && v.left < DAY);
     const detail = sub.indexOf(withPart + ' \u00B7 ') === 0 ? ' \u00B7 ' + sub.slice(withPart.length + 3) : (sub === withPart ? '' : ' \u00B7 ' + sub);
     const named = !v.pending;
@@ -2188,7 +2207,7 @@ class Component extends DCLogic {
       takePen: () => { const { meKey } = this.keys(); this.patch(id, st => ({ turn: meKey, ...startTurn(st), leaves: 0, penTakenAt: Date.now() })); this.toast(L.toastTookPen(story.perNext)); },
       leavePen: () => { this.patch(id, st => ({ deadline: Date.now() + Math.max(DAY, Math.floor(st.period / 2) * DAY), leaves: (st.leaves || 0) + 1, timeGivenAt: Date.now() })); this.toast(L.toastLeft(story.theirName, story.openDur)); },
       sleepNow: () => { this.patch(id, () => ({ status: 'asleep' })); this.setState({ view: { name: 'dash' } }); this.toast(L.toastSlept); },
-      openSettings: () => this.setState({ dialog: 'settings', colorsFor: null, periodPick: null }),
+      openSettings: () => this.setState({ dialog: 'settings', colorsFor: null, periodPick: null, pausePick: null }),
       colorsOpen: !!s && view.name === 'story' && this.state.colorsFor === id && story.showSettings,
       toggleColors: () => this.setState(st => ({ colorsFor: st.colorsFor === id ? null : id })), closeColors: () => this.setState({ colorsFor: null }),
       ...(() => {
@@ -2215,6 +2234,11 @@ class Component extends DCLogic {
           perAnswerOk: () => this.patch(id, () => ({ periodAnswer: null })),
         };
       })(),
+      pauseHint: L.pauseHint(story.theirName || L.coauthorLower),
+      pauseOpts: PAUSES.map(d => { const sel = this.state.pausePick === d; return { label: periodLabel(d), sel, bd: sel ? 'var(--color-accent)' : 'var(--color-divider)', bg: sel ? 'var(--color-accent-900)' : 'var(--color-surface)', pick: () => this.setState({ pausePick: d }) }; }),
+      pausePicked: !!this.state.pausePick, pauseCtaLabel: L.pauseCta(fmtDay(Date.now() + (this.state.pausePick || 0) * DAY)),
+      pauseNow: () => { const d = this.state.pausePick; if (!d || !story.canPause) return; this.patch(id, st => startPause(st, d)); this.setState({ dialog: null, pausePick: null }); this.toast(L.toastPaused(fmtDay(Date.now() + d * DAY))); },
+      resumeNow: () => { if (!story.isPaused || !story.myTurn) return; const left = s.deadline - s.pause.until; this.patch(id, st => isPaused(st, Date.now()) ? endPause(st) : {}); this.setState({ dialog: null }); this.toast(L.toastResumed(durLeft(left))); },
       suggestNote: story.myProposal ? 'Your ending proposal rides along with your next commit \u2014 or is already with ' + story.theirName + '.' : 'Flags your next commit as \u201Cthis could be the end.\u201D ' + cap(story.theirName || 'Your co-author') + ' agrees, or writes on.',
       askNew: () => this.state.vfStep ? this.vfResume() : this.state.draftPending ? this.setState({ dialog: 'new', nhResume: true }) : this.gateNew() || this.setState(st => ({ dialog: 'new', form: { ...st.form, title: '', later: false, period: 7, pair: 'invite', with: null } })),
       waHref: 'https://wa.me/?text=' + encodeURIComponent(L.shareMsg(s ? (s.title || story.title) : '') + ' https://' + HOST() + '/r/' + id), mailHref: 'mailto:?subject=' + encodeURIComponent(s ? (s.title || story.title) : '') + '&body=' + encodeURIComponent(L.shareMsg(s ? (s.title || story.title) : '') + '\n\nhttps://' + HOST() + '/r/' + id),

@@ -9,8 +9,8 @@ This is the `beta` branch, served at **beta.twistmystory.com**. The live market 
 - **Step 2 (done): Supabase.** Real accounts (sign-up, sign-in, forgotten password, profile), stories saved in the database and shared between the two authors (refreshed every 15 s and when the tab comes back), invitation links `/j/<id>` and public reading pages `/r/<id>`. Unvalidated drafts are saved in the account too (table `drafts`, readable only by their writer, never by the co-author), so they follow the writer on every device. The database structure is in `supabase/schema.sql` (run it in Supabase → SQL Editor). Google / Apple sign-in buttons are hidden until set up.
 - **Step 3: Resend (e-mails).** Account e-mails (password reset, e-mail change…) are sent by Supabase through Resend SMTP, with the templates in `supabase/emails/`. App e-mails are sent by the server (`lib/emails.ts` for the content, `lib/server.ts` for who gets what):
   - `POST /api/welcome` — called by the app right after sign-up: welcome e-mail (accounts less than an hour old only);
-  - `POST /api/notify` — called by the app after a save or when an invitation is accepted: invitation of a past co-author, invitation accepted, "your turn", pen taken / more time given, story woken up, "story finished";
-  - `GET /api/cron/reminders` — called every hour by Supabase (pg_cron): reminder 2 days before the deadline (1 day for 3-day turns, none after extra time was given); when the deadline passes, "time's up" to the late author and "your call" to the other; then "story asleep" (to both authors);
+  - `POST /api/notify` — called by the app after a save or when an invitation is accepted: invitation of a past co-author, invitation accepted, "your turn", pen taken / more time given, story paused, story woken up, "story finished";
+  - `GET /api/cron/reminders` — called every hour by Supabase (pg_cron): reminder 2 days before the deadline (1 day for 3-day turns, none after extra time was given); "the pause is over" to the author who paused; when the deadline passes, "time's up" to the late author and "your call" to the other; then "story asleep" (to both authors);
   - `/api/unsubscribe` — "stop reminders" link: the page asks for a click on a button first (`GET`), then turns reminders off (`POST`), because e-mail security scanners open links on their own.
   - "Manage notifications" link (`/?account=notifications`): opens My account → Notifications (after signing in if needed), where the "Reminders before the deadline" switch saves `profiles.no_reminders`.
   Each e-mail is sent once (table `notifications`). Server variables (Vercel, Sensitive, beta): `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `CRON_SECRET`.
@@ -38,6 +38,10 @@ E-mails to a story's authors link to `/j/<id>?m=1`. Signed out, that link (or an
 ## Story deletion
 
 Once the co-author declined or the invitation was cancelled, the owner can "Supprimer cette histoire" / "Delete this story". `POST /api/story/delete` (`deleteStory` in `lib/server.ts`) deletes the story row and its e-mail log for good (owner only, and only while nobody else is writing in it); the app then deletes the person's draft of it. The story is removed from the screen only once the server confirms, so it never comes back at the next sign-in.
+
+## Pause
+
+Settings → "Mettre en pause" / "Pause", only on one's own turn and before the deadline: 1 week, 2 weeks or 1 month, as many times as wanted. The author keeps the pen, the clock and the reminders stop, both see "Paused until …", and the co-author gets an e-mail. The pause ends by itself on the date (e-mail to the author who paused) or earlier with "Resume the story" (shown in the app only). The time that was left is given back, at least 2 days. Stored in the story as `pause` = `{ by, at, until, resumedAt }`; the deadline is moved as soon as the pause starts, so nothing has to run when it ends. Not to be confused with "asleep" (nobody wrote; whoever wakes the story takes the pen).
 
 ## Updates
 

@@ -31,6 +31,10 @@ export function when(ms: number, lang: Lang): string {
   return `${day} at ${t}`;
 }
 
+// "jeudi 14 janvier" / "Thursday 14 January" (Paris time).
+const whenDay = (ms: number, lang: Lang) =>
+  new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }).format(new Date(ms)).replace(",", "").replace(/^(\S+) 1 (?=\S+$)/, lang === "fr" ? "$1 1er " : "$1 1 ");
+
 type Layout = {
   lang: Lang;
   title: string; // <title> and subject
@@ -404,6 +408,46 @@ export function wokenMail(o: { lang: Lang; from: string; story: string; url: str
         ? `${esc(o.from)} a repris la plume de ${ref}. Vous recevrez un e-mail dès que ce sera à vous&nbsp;!`
         : `${esc(o.from)} picked the pen back up in ${ref}. You’ll get an e-mail as soon as it’s your turn!`,
       cta: { label: fr ? "Voir l’histoire" : "See the story", url: o.url },
+      manage: o.manage,
+    }),
+  };
+}
+
+// 11 — the author who holds the pen paused the story (sent to the other one). o.story: own title, empty when it has none.
+export function pausedMail(o: { lang: Lang; from: string; story: string; until: number; url: string; manage: Layout["manage"] }): Mail {
+  const fr = o.lang === "fr";
+  const subject = fr ? `${o.from} a mis votre histoire en pause` : `${o.from} paused your story`;
+  return {
+    subject,
+    html: layout({
+      lang: o.lang, title: subject,
+      preheader: fr ? `L’histoire reprendra au plus tard le ${whenDay(o.until, "fr")}.` : `The story will resume by ${whenDay(o.until, "en")} at the latest.`,
+      kicker: fr ? "En pause" : "Paused",
+      heading: subject,
+      body: fr
+        ? `${esc(o.from)} a mis ${storyRef("fr", o.story)} en pause jusqu’au ${b(whenDay(o.until, "fr"))}. Vous n’avez rien à faire&nbsp;: vous recevrez un e-mail dès que ce sera à vous&nbsp;!`
+        : `${esc(o.from)} paused ${storyRef("en", o.story)} until ${b(whenDay(o.until, "en"))}. There’s nothing you need to do: you’ll get an e-mail as soon as it’s your turn!`,
+      cta: { label: fr ? "Voir l’histoire" : "See the story", url: o.url },
+      manage: o.manage,
+    }),
+  };
+}
+
+// 12 — the pause is over (sent to the author who paused the story and still holds the pen).
+export function resumedMail(o: { lang: Lang; story: string; deadline: number; url: string; manage: Layout["manage"] }): Mail {
+  const fr = o.lang === "fr";
+  const subject = fr ? "La pause est terminée. À vous de jouer !" : "The pause is over. Your turn!";
+  return {
+    subject,
+    html: layout({
+      lang: o.lang, title: subject,
+      preheader: fr ? `Vous avez jusqu’au ${when(o.deadline, "fr")} pour écrire la suite.` : `You have until ${when(o.deadline, "en")} to write what comes next.`,
+      kicker: fr ? "À vous" : "Your turn",
+      heading: fr ? "La pause est terminée !" : "The pause is over!",
+      body: fr
+        ? `Le décompte a repris&nbsp;: vous avez jusqu’au ${b(when(o.deadline, "fr"))} pour écrire la suite${ofTitle("fr", o.story)}.`
+        : `The clock is running again: you have until ${b(when(o.deadline, "en"))} to write what comes next${ofTitle("en", o.story)}.`,
+      cta: { label: fr ? "Écrire la suite" : "Write what comes next", url: o.url },
       manage: o.manage,
     }),
   };

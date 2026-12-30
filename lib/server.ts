@@ -3,8 +3,8 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { dueFor } from "./schedule";
-import { excerpt, inactiveMail, titleMail, welcomeMail, acceptedMail, asleepMail, wokenMail, inviteMail, turnMail, reminderMail, lateMail, chooseMail, grantedMail, claimedMail, endedMail, type Lang, type Mail } from "./emails";
+import { dueFor, isPaused } from "./schedule";
+import { excerpt, inactiveMail, titleMail, welcomeMail, acceptedMail, asleepMail, wokenMail, inviteMail, turnMail, reminderMail, lateMail, pausedMail, resumedMail, chooseMail, grantedMail, claimedMail, endedMail, type Lang, type Mail } from "./emails";
 
 const FROM = "Twist My Story <hello@twistmystory.com>";
 const DAY = 864e5, HOUR = 36e5;
@@ -136,6 +136,14 @@ async function notifyInner(row: StoryRow, callerId: string, base: string) {
     })));
   }
 
+  // The author who holds the pen paused the story (in the last 30 minutes): tell the other one, once.
+  if (isPaused(d, now) && now - d.pause.at < 30 * 60 * 1000 && callerId === holderId(row)) {
+    const [to, from] = await Promise.all([person(otherId(row, callerId)), person(callerId)]);
+    if (to && from) await once(row.id, "paused", String(d.pause.at), () => send(to.email, pausedMail({
+      lang: to.lang, from: from.first, story: realTitle(row), until: d.pause.until, url: `${base}/j/${row.id}?m=1`, manage: manageFor(base, to.id),
+    })));
+  }
+
   // Someone woke the story up (in the last 30 minutes): tell the other author, once.
   if (d.wokeAt && d.status === "active" && now - d.wokeAt < 30 * 60 * 1000) {
     const [to, from] = await Promise.all([person(otherId(row, callerId)), person(callerId)]);
@@ -200,6 +208,13 @@ export async function sendReminders(base: string) {
       if (holder.noReminders) continue;
       await once(row.id, "reminder", due.key, async () => count(await send(holder.email, reminderMail({
         lang: holder.lang, from: other.first, story, deadline: d.deadline, days: due.days, url, manage: manageFor(base, holder.id),
+      }))));
+      continue;
+    }
+    // The pause is over: always sent, like "your turn".
+    if (due.kind === "resumed") {
+      await once(row.id, "resumed", due.key, async () => count(await send(holder.email, resumedMail({
+        lang: holder.lang, story, deadline: d.deadline, url, manage: manageFor(base, holder.id),
       }))));
       continue;
     }
