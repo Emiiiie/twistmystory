@@ -5077,24 +5077,23 @@ export default function render(v) {
                 ) : null}
               </div>
               {v.bookSet ? <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px")}><NotebookSetting n={v.book} /></div> : null}
-              {v.story.canPause ? (
+              {v.pauseRow ? (
                 <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px;display:flex;flex-direction:column;gap:10px")}>
-                  <div style={sx("display:flex;flex-direction:column;gap:3px")}>
-                    <div style={sx("font-size:14px;font-weight:500")}>{v.L.pauseHead}</div>
-                    <div style={sx("font-size:13px;line-height:1.45;color:var(--color-neutral-400)")}>{v.pauseHint}</div>
-                  </div>
-                  <div role="group" aria-label={v.L.pauseHead} style={sx("display:flex;flex-wrap:wrap;gap:6px")}>
-                    {(v.pauseOpts || []).map((p, __i0) => (
-                      <H key={__i0} tag="button" type="button" onClick={p.pick} aria-pressed={p.sel} style={sx(`font:inherit;font-size:13px;padding:5px 9px;white-space:nowrap;flex:none;border-radius:999px;border:1.5px solid ${p.bd};background:${p.bg};color:var(--color-text);cursor:pointer;transition:border-color .12s ease, background .12s ease`)} sHover={sx("border-color:var(--color-accent-500)")}>{p.label}</H>
-                    ))}
-                  </div>
-                  {v.pausePicked ? <button type="button" className="btn btn-primary" onClick={v.pauseNow} style={sx("align-self:flex-start;margin-top:4px")}>{v.pauseCtaLabel}</button> : null}
-                </div>
-              ) : null}
-              {v.story.isPaused && v.story.myTurn ? (
-                <div style={sx("border-top:1px solid var(--color-divider);padding-top:18px;display:flex;flex-direction:column;gap:10px")}>
-                  <div style={sx("font-size:14px;font-weight:500")}>{v.story.pausedUntil}</div>
-                  <button type="button" className="btn btn-secondary" onClick={v.resumeNow} style={sx("align-self:flex-start")}>{v.L.pauseResume}</button>
+                  <label className="tms-switch">
+                    <b style={sx("margin:0")}>{v.pauseLabel}</b>
+                    <input type="checkbox" role="switch" checked={v.pauseOn} onChange={v.pauseToggle} />
+                  </label>
+                  {v.pauseChoose ? (
+                    <>
+                      <div role="group" aria-label={v.L.pauseHead} style={sx("display:flex;flex-wrap:wrap;gap:6px")}>
+                        {(v.pauseOpts || []).map((p, __i0) => (
+                          <H key={__i0} tag="button" type="button" onClick={p.pick} aria-pressed={p.sel} style={sx(`font:inherit;font-size:13px;padding:5px 9px;white-space:nowrap;flex:none;border-radius:999px;border:1.5px solid ${p.bd};background:${p.bg};color:var(--color-text);cursor:pointer;transition:border-color .12s ease, background .12s ease`)} sHover={sx("border-color:var(--color-accent-500)")}>{p.label}</H>
+                        ))}
+                      </div>
+                      {v.pausePicked ? <button type="button" className="btn btn-primary" onClick={v.pauseNow} style={sx("align-self:flex-start;margin-top:4px")}>{v.pauseCtaLabel}</button> : null}
+                      {v.pausePicked ? <div style={sx("font-size:13px;color:var(--color-neutral-500)")}>{v.pauseHint}</div> : null}
+                    </>
+                  ) : null}
                 </div>
               ) : null}
               {v.story.canCancel || v.story.canLeaveStory ? (
