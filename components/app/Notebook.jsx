@@ -52,7 +52,7 @@ export function NotebookSetting({ n }) {
         <b>{n.L.title}</b>
         {/* Both texts share the same place, so the window never changes height. */}
         <span className="tms-switch-subs">
-          <small aria-hidden={n.want}>{n.L.off(n.first ? n.name : "")}</small>
+          <small aria-hidden={n.want}>{n.L.off(n.name)}</small>
           <small aria-hidden={!n.want}>{n.L.on}</small>
         </span>
       </span>
@@ -83,7 +83,7 @@ export function Notebook({ n }) {
   const gone = n.pages.filter((p) => p.deleted_at && !(p.blank && !p.name)).sort((a, b) => (a.deleted_at < b.deleted_at ? 1 : -1));
   const [cur, setCur] = useState(() => (live[0] || {}).id);
   const page = live.find((p) => p.id === cur) || live[0] || null, id = page && page.id;
-  const [dlg, setDlg] = useState(null); // { k: "delete" | "trash" | "image", … }
+  const [dlg, setDlg] = useState(null); // { k: "delete" | "trash", … }
   const [tools, setTools] = useState({ size: 3 });
   const [sizes, setSizes] = useState(false);
   const [state, setState] = useState("loading"); // of the page: loading | ready | failed
@@ -109,7 +109,7 @@ export function Notebook({ n }) {
         me: s.me, them: s.them, inkMe, inkThem,
         onInput: () => s.touch(), fresh: (doc) => s.fresh(doc),
         onState: (x) => setTools((t) => ({ ...t, ...x })),
-        onImage: (im) => setDlg({ k: "image", im }), onFile: addImage,
+        imgOff: L.imgOff, onFile: addImage,
         imgAlt: (mine) => L.imgAlt(mine ? n.myName : n.name),
       });
       s.attach(editor);
@@ -294,6 +294,7 @@ export function Notebook({ n }) {
     n.notice(L.imgAdding);
     const path = n.id + "/" + crypto.randomUUID() + ".jpg", ok = await api.addImage(path, blob).catch(() => null);
     if (!ok) { n.notice(ok === false ? L.imgFull : L.netErr); return; }
+    n.noticeEnd(L.imgAdding);
     if (ed.current === editor) editor.insertImage(path, URL.createObjectURL(blob));
   };
   const T = [
@@ -345,7 +346,7 @@ export function Notebook({ n }) {
               ) : null}
             </button>
           ))}
-          <button type="button" className="tms-book-add" onClick={add}>{L.add}</button>
+          <button type="button" className="tms-book-add" hidden={!n.pages.length} onClick={add}>{L.add}</button>
         </div>
         <div className="tms-book-page" hidden={!page}>
           {page ? <PageName key={id} el={nameEl} name={page.name} L={L} save={(v) => n.changePage(id, { name: v })} next={() => { if (ed.current) ed.current.back(); }} /> : null}
@@ -374,14 +375,6 @@ export function Notebook({ n }) {
               <li key={p.id}><span><b>{p.name || L.untitled}</b><small>{L.daysLeft(daysLeft(p))}</small></span><button type="button" className="btn btn-primary" onClick={() => restore(p)}>{L.restore}</button></li>
             ))}
           </ul>
-        </Dialog>
-      ) : null}
-      {dlg && dlg.k === "image" ? (
-        <Dialog label={L.tImage} close={() => setDlg(null)}>
-          <div style={{ display: "flex", alignItems: "center" }}><div className="dialog-title">{L.tImage}</div>{X}</div>
-          {[[1, L.imgS], [0, L.imgM], [3, L.imgL], [null, L.imgOff]].map(([v, t]) => (
-            <button key={t} type="button" className="btn btn-secondary" style={{ justifyContent: "flex-start" }} onClick={() => { setDlg(null); if (ed.current) ed.current.changeImage(dlg.im, v); }}>{t}</button>
-          ))}
         </Dialog>
       ) : null}
     </div>

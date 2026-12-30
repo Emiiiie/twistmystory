@@ -3,6 +3,7 @@
 // keeps each author's words in their own ink, and saves / merges with the server.
 import * as api from "./backend";
 import { EMPTY, adds, build, clean, flat, follow, merge, news, same } from "./notebookDoc";
+import { Pictures } from "./notebookImages";
 
 const SIZES = [[2, 16], [0, 20], [5, 26], [6, 32]];
 const sizeOf = (px) => SIZES.reduce((a, b) => (Math.abs(b[1] - px) < Math.abs(a[1] - px) ? b : a))[0];
@@ -35,7 +36,7 @@ export const safeHref = (h) => (/^https?:\/\//i.test(String(h || "")) ? String(h
 const cmd = (n, v) => document.execCommand(n, false, v);
 
 export class Editor {
-  // o: { me, them, inkMe, inkThem, onInput(), onState({...}), onImage(el), imgAlt(mine) }
+  // o: { me, them, inkMe, inkThem, onInput(), onState({...}), imgAlt(mine), imgOff, onFile(file) }
   constructor(el, o) {
     this.el = el; this.o = o;
     this.range = null; this.busy = false; this.composing = false;
@@ -50,9 +51,8 @@ export class Editor {
     on("drop", (e) => e.preventDefault());
     on("dragstart", (e) => e.preventDefault());
     on("click", (e) => {
-      const im = e.target.closest("img"), a = e.target.closest("a");
-      if (im) this.o.onImage(im);
-      else if (a) { e.preventDefault(); if (getSelection().isCollapsed && safeHref(a.getAttribute("href"))) window.open(a.href, "_blank", "noopener,noreferrer"); }
+      const a = e.target.closest("a");
+      if (a) { e.preventDefault(); if (getSelection().isCollapsed && safeHref(a.getAttribute("href"))) window.open(a.href, "_blank", "noopener,noreferrer"); }
     });
     on("keydown", (e) => {
       const k = e.key.toLowerCase();
@@ -62,8 +62,32 @@ export class Editor {
     document.addEventListener("selectionchange", sel);
     this.off.push(() => document.removeEventListener("selectionchange", sel));
     cmd("defaultParagraphSeparator", "p");
+    this.pics = new Pictures(this, o.imgOff);
   }
-  destroy() { clearTimeout(this.stepT); this.off.forEach((f) => f()); }
+  // Lines written small are closer together (app.css). An empty line follows the one above.
+  fit() {
+    let was = false;
+    this.el.querySelectorAll("p,li").forEach((b) => {
+      const w = document.createTreeWalker(b, 5), all = [];
+      while (w.nextNode()) { const n = w.currentNode; if (n.nodeType === 3 ? n.data.trim() : n.tagName === "BR") { const f = n.parentElement.closest("font[size]"); all.push([n.nodeType === 3, f && b.contains(f) ? f.getAttribute("size") : ""]); } }
+      const text = all.filter((x) => x[0]), l = text.length ? text : all;
+      const small = l.some((x) => x[1] === "2") || (!text.length && was);
+      if (small !== b.hasAttribute("data-small")) b.toggleAttribute("data-small", small);
+      was = small;
+    });
+    this.pics.sync();
+  }
+  // Changes the page itself (images), as one step that can be undone.
+  edit(f) {
+    this.step();
+    const d = this.read();
+    f(d);
+    const to = clean(d);
+    this.show(to, this.o.fresh(to), true);
+    this.step();
+    this.o.onInput();
+  }
+  destroy() { this.pics.destroy(); clearTimeout(this.stepT); this.off.forEach((f) => f()); }
 
   // ───────── Page -> screen ─────────
   show(doc, fresh, keepCaret) {
@@ -74,20 +98,25 @@ export class Editor {
     const close = (k, c) => {
       const b = document.createElement(k === "li" ? "li" : "p");
       if (c) b.style.textAlign = "center";
-      runs.forEach((x) => b.append(this.node(x, imgs)));
+      let used = 0;
+      runs.forEach((x, q) => {
+        if (x.img) { used += x.x + x.w; x.last = !runs.slice(q + 1).some((y) => y.img); x.rest = 100 - used; }
+        b.append(this.node(x, imgs));
+      });
       const last = runs[runs.length - 1];
-      if (!last || (last.text && last.text.endsWith("\n"))) b.append(document.createElement("br"));
+      if (!last || last.img || (last.text && last.text.endsWith("\n"))) b.append(document.createElement("br"));
       if (k === "li") { if (!ul) { ul = document.createElement("ul"); frag.append(ul); } ul.append(b); } else { ul = null; frag.append(b); }
       runs = [];
     };
     flat(doc).forEach((t, q) => {
       if (t.end) { close(t.k, t.c); return; }
       const isNew = !!(fresh && fresh.has(q)), last = runs[runs.length - 1];
-      if (t.img) runs.push({ img: t.img, s: t.s, a: t.a, isNew });
+      if (t.img) runs.push({ img: t.img, w: t.w, x: t.x, a: t.a, isNew });
       else if (last && last.r === t.r && last.isNew === isNew) last.text += t.t;
       else runs.push({ r: t.r, a: t.a, text: t.t, isNew });
     });
     this.el.replaceChildren(frag);
+    this.fit();
     this.range = null;
     if (caret) {
       const A = flat(from), to = (p) => this.fromFlat(doc, follow(from, doc, this.toFlat(A, p)));
@@ -102,7 +131,10 @@ export class Editor {
       el = imgs.get(x.img) || document.createElement("img");
       imgs.delete(x.img);
       el.dataset.p = x.img; el.alt = this.o.imgAlt(mine); el.draggable = false;
-      if (x.s) el.dataset.s = x.s; else delete el.dataset.s;
+      el.dataset.w = x.w; el.dataset.x = x.x;
+      // Little room left beside it: the text goes on below.
+      const rest = Math.max(0, x.rest);
+      el.style.cssText = `width:${x.w}%;margin-left:${x.x}%;margin-right:${!x.last ? 0 : rest < 30 ? rest + "%" : "14px"}`;
       if (mine) el.dataset.me = ""; else delete el.dataset.me;
       if (!el.getAttribute("src")) this.image(el);
     } else {
@@ -172,9 +204,7 @@ export class Editor {
       if (T === "IMG") {
         if (!n.dataset.p) return;
         if (!cur) start(x.k, x.c);
-        const im = { img: n.dataset.p, a: n.dataset.me === undefined ? them : me };
-        if (n.dataset.s) im.s = +n.dataset.s;
-        cur.r.push(im); cur.n++;
+        cur.r.push({ img: n.dataset.p, w: +n.dataset.w, x: +n.dataset.x, a: n.dataset.me === undefined ? them : me }); cur.n++;
         return;
       }
       const color = hex(st.color) || hex(n.getAttribute("color"));
@@ -262,6 +292,7 @@ export class Editor {
 
   // ───────── Undo / redo: only what this person wrote, never what the other one added meanwhile ─────────
   changed() {
+    if (!this.composing) this.fit();
     this.o.onInput();
     if (!this.stepAt) this.stepAt = Date.now();
     clearTimeout(this.stepT);
@@ -369,28 +400,25 @@ export class Editor {
       else if (k === "center") cmd(document.queryCommandState("justifyCenter") ? "justifyLeft" : "justifyCenter");
       else cmd({ bold: "bold", italic: "italic", underline: "underline", list: "insertUnorderedList" }[k]);
     });
+    this.fit();
     this.state();
     if (k !== "size") return;
     this.o.onState({ size: +v });
   }
   insertImage(path, url) {
-    this.step();
     this.back();
     Editor.urls.set(path, { url, until: Infinity });
-    const im = document.createElement("img");
-    im.dataset.p = path; im.dataset.me = ""; im.alt = this.o.imgAlt(true); im.src = url; im.draggable = false;
-    const r = getSelection().getRangeAt(0);
-    r.deleteContents(); r.insertNode(im);
-    const block = im.closest("p,li");
-    if (block && block.lastChild === im) { // Writing goes on below the image.
-      const p = document.createElement("p");
-      p.append(document.createElement("br"));
-      (block.tagName === "LI" ? block.parentNode : block).after(p);
-      getSelection().collapse(p, 0);
-    } else { r.setStartAfter(im); r.collapse(true); getSelection().removeAllRanges(); getSelection().addRange(r); }
-    this.changed();
+    const c = this.caret();
+    let at = 0;
+    this.edit((d) => { // On its own line, under the one being written; writing goes on below it.
+      const b = c ? Math.min(c.a.b, d.length - 1) : d.length - 1;
+      at = d[b].r.length ? b + 1 : b;
+      d.splice(at, 0, { k: "p", r: [{ img: path, w: 60, x: 20, a: this.o.me }] });
+      if (!d[at + 1]) d.push({ k: "p", r: [] });
+    });
+    this.place({ b: at + 1, ch: 0 });
+    this.pics.select(path);
   }
-  changeImage(im, size) { this.step(); if (size === null) im.remove(); else if (size) im.dataset.s = size; else delete im.dataset.s; this.changed(); }
 }
 Editor.urls = new Map();
 

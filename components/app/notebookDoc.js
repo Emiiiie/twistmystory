@@ -3,7 +3,8 @@
 //
 // A page is a list of blocks: { k: "p" | "li", c: 1 if centred, r: runs }.
 // A run is { t: text, a: author id, b, i, u: 1, z: size (2, 5, 6; normal = none), h: link }
-// or an image { img: path in the storage, s: size (1, 3; medium = none), a: author id }.
+// or an image { img: path in the storage, w: width in %, x: space on its left in %, a: author id }.
+// (The first images had a size `s` instead: 1 small, 3 large.)
 
 export const EMPTY = [{ k: "p", r: [] }];
 
@@ -12,11 +13,14 @@ const fmtOf = (r) => FMT.map((k) => r[k] || "").join("|");
 
 // ───────── Page <-> flat list of words ─────────
 
+const wide = (r) => Math.max(1, Math.min(100, Math.round(r.w) || { 1: 32, 3: 100 }[r.s] || 60));
+const off = (r, w) => Math.max(0, Math.min(100 - w, Number.isFinite(r.x) ? Math.round(r.x) : Math.floor((100 - w) / 2)));
+
 export function flat(doc) {
   const out = [];
   for (const b of doc && doc.length ? doc : EMPTY) {
     for (const r of b.r || []) {
-      if (r.img) { out.push({ img: r.img, s: r.s || 0, a: r.a, key: "\u0001" + r.img + "|" + (r.s || 0), txt: "\u0001" + r.img }); continue; }
+      if (r.img) { const w = wide(r), x = off(r, w); out.push({ img: r.img, w, x, a: r.a, key: "\u0001" + r.img + "|" + w + "|" + x, txt: "\u0001" + r.img }); continue; }
       const f = fmtOf(r);
       for (const w of String(r.t || "").match(/\s|[^\s]+/g) || []) out.push({ t: w, r, a: r.a, key: w + "\u0002" + r.a + "\u0002" + f, txt: w + "\u0002" + r.a });
     }
@@ -30,7 +34,7 @@ export function build(tokens) {
   let runs = [];
   for (const t of tokens) {
     if (t.end) { doc.push(t.c ? { k: t.k, c: 1, r: runs } : { k: t.k, r: runs }); runs = []; continue; }
-    if (t.img) { const im = { img: t.img, a: t.a }; if (t.s) im.s = t.s; runs.push(im); continue; }
+    if (t.img) { runs.push({ img: t.img, w: t.w, x: t.x, a: t.a }); continue; }
     const last = runs[runs.length - 1];
     if (last && !last.img && last.a === t.a && fmtOf(last) === fmtOf(t.r)) { last.t += t.t; continue; }
     const r = { t: t.t, a: t.a };
@@ -110,7 +114,19 @@ export function merge(base, mine, theirs) {
     i = j + 1; m = me + 1; t = te + 1;
     if (j >= B.length) break;
   }
-  return build(out);
+  // An image moved by both, or moved by one and resized by the other, stays in one place.
+  const once = new Set();
+  const left = out.filter((w) => !w.img || (!once.has(w.img) && once.add(w.img)));
+  // An image that had its own line keeps it.
+  const alone = (X) => new Set(X.filter((w, q) => w.img && X[q + 1].end && (!q || X[q - 1].end)).map((w) => w.img)), am = alone(M), at = alone(T), all = [];
+  const cut = { end: 1, k: "p", c: 0 };
+  left.forEach((w, q) => {
+    const own = w.img && (am.has(w.img) || at.has(w.img)), prev = left[q - 1], next = left[q + 1];
+    if (own && prev && !prev.end && !prev.img) all.push(cut);
+    all.push(w);
+    if (own && next && !next.end && !next.img) all.push(cut);
+  });
+  return build(all);
 }
 
 // Places (in flat(doc)) of what the other author wrote since `seen` (null: page never opened).
