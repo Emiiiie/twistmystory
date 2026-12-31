@@ -939,7 +939,7 @@ export default function render(v) {
                           <Fragment key={__i0}>
                             {c.isClaim ? (
                               <>
-                                <H tag="div" role="button" tabIndex="0" onClick={c.open} onKeyDown={c.key} onMouseEnter={c.hover} onMouseLeave={c.unhover} onFocus={c.hover} onBlur={c.unhover} style={sx("background:#fffdf8;border:1px solid var(--color-accent);box-shadow:0 1px 0 var(--color-accent-800);padding:18px 22px 15px;display:flex;flex-direction:column;gap:6px;min-height:136px;box-sizing:border-box;cursor:pointer;transition:border-color .15s, box-shadow .15s")} sHover={sx("border-color:var(--color-accent-200);box-shadow:1px 3px 8px -2px rgba(84,72,150,.2)")}>
+                                <H tag="div" role="button" tabIndex="0" onClick={c.open} onKeyDown={c.key} onMouseEnter={c.hover} onMouseLeave={c.unhover} onFocus={c.hover} onBlur={c.unhover} style={sx(`background:#fffdf8;border:1px solid ${c.claimBorder};box-shadow:0 1px 0 ${c.claimShadow};padding:18px 22px 15px;display:flex;flex-direction:column;gap:6px;min-height:136px;box-sizing:border-box;cursor:pointer;transition:border-color .15s, box-shadow .15s`)} sHover={sx("border-color:var(--color-accent-200);box-shadow:1px 3px 8px -2px rgba(84,72,150,.2)")}>
                                   <div style={sx("display:flex;align-items:flex-start;gap:8px")}>
                                     <div data-tms-ctitle="" style={sx("font-size:21px;line-height:1.25;text-wrap:wrap;flex:1;min-width:0")}>
                                       {c.title}
@@ -3038,7 +3038,7 @@ export default function render(v) {
               ) : null}
               {v.story.isRespond ? (
                 <>
-                  <section className="card elev-md" style={sx("padding:18px;gap:10px")}>
+                  <section className="card elev-md" style={sx(`padding:18px;gap:10px;margin-bottom:${v.story.isWrite ? "28px" : "0"}`)}>
                     <div style={sx(`display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:${v.story.theirColor}`)}>
                       <span style={sx(`width:28px;height:0;border-top:1px solid ${v.story.theirColor};flex:none`)} />
                       {v.story.respondKicker}

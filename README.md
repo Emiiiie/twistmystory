@@ -50,7 +50,9 @@ Database functions: `supabase/pen.sql` (run it once in Supabase → SQL Editor).
 - Tonny can still write and commit, as long as Jean hasn't taken the pen back. There is no "give more time" button and stories never fall asleep.
 - Tonny has no draft: "Reprendre la plume" / "Take the pen back" (after a confirmation window) gives Jean the pen at once (`take_pen`).
 - Tonny has a draft (even one started late): the same button starts 48 hours (`penClaim` in the story). Tonny gets an e-mail at the start and one 6 hours before the end. If the draft is committed, the story goes on as usual.
-- The 48 hours end (`settle_pen`, called by the app or the hourly job): the pen and a full turn go to Jean, but Tonny can still commit until Jean writes the first words (`lateOk` in the story, cleared by Jean's app). A passage that reaches the server too late is not added: `StorySync.save` refuses it and the text goes back to the draft.
+- The 48 hours end (`settle_pen`, called by the app or the hourly job): the pen and a full turn go to Jean, but Tonny can still commit as long as Jean's page is empty (`lateOk` in the story: Jean's app clears it at the first words and puts it back if everything is erased, see `lateToggle`). A passage that reaches the server too late is not added: `StorySync.save` refuses it and the text goes back to the draft.
+- If the passage on hold proposes the end, cards and e-mails ask for an answer instead of a text, and taking the pen back cancels the proposal.
+- After a month without news, the story goes to the bottom of its section in My stories, without the purple frame.
 - A draft never disappears: during the other author's turn it stays on screen and can be edited, not committed.
 - The other author only ever learns whether a draft exists, and only after the deadline (`late_drafts`), never what it says.
 

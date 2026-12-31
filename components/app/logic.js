@@ -67,6 +67,13 @@ const STR = {
       confirm: 'Take the pen back?', confirmDraft: n => cap(n) + ' will still have 48 hours to commit their text. Otherwise, it will be up to you to write what comes next.',
       confirmNone: n => 'It will be your turn to write right away, and ' + cap(n) + ' will get an e-mail.', keepWaiting: 'Keep waiting',
       soon: h => 'The pen is yours in ' + h, soonLine: (n, d) => cap(n) + ' has until ' + d + ' to commit their text. Otherwise, it will be up to you to write what comes next. You\u2019ll get an e-mail either way.',
+      lateEnd: n => cap(n) + ' is waiting for your answer', lateEndLine: n => cap(n) + ' proposes to end the story. You can still answer, but be quick: ' + cap(n) + ' can now decide to take the pen back!',
+      askedEnd: h => 'Only ' + h + ' left to answer', askedEndLine: (d, n) => 'You have until ' + d + ' to answer ' + cap(n) + '\u2019s proposal to end the story. Otherwise, the pen goes to ' + cap(n) + '!',
+      offerEnd: n => cap(n) + ' hasn\u2019t answered your proposal to end the story. You can keep waiting, or take the pen back and write on.',
+      confirmDraftEnd: n => cap(n) + ' will still have 48 hours to answer. Otherwise, your proposal to end the story will be cancelled and it will be up to you to write what comes next.',
+      confirmNoneEnd: n => 'Your proposal to end the story will be cancelled. It will be your turn to write right away, and ' + cap(n) + ' will get an e-mail.',
+      soonEndLine: (n, d) => cap(n) + ' has until ' + d + ' to answer your proposal to end the story. Otherwise, it will be up to you to write what comes next. You\u2019ll get an e-mail either way.',
+      answerFirst: n => 'Answer ' + cap(n) + '\u2019s proposal first',
       won: 'The pen is yours!', wonLine: n => cap(n) + ' didn\u2019t commit in time, but still can as long as you haven\u2019t started writing.',
       cardLate: 'you can still commit', cardSoon: h => 'the pen is yours in ' + h,
     },
@@ -187,6 +194,13 @@ const STR = {
       confirm: 'Reprendre la plume\u00A0?', confirmDraft: n => cap(n) + ' aura encore 48\u00A0h pour valider son texte. Sinon, ce sera à vous d\u2019écrire la suite.',
       confirmNone: n => 'Ce sera tout de suite à vous d\u2019écrire la suite, et ' + cap(n) + ' recevra un e-mail.', keepWaiting: 'Attendre encore',
       soon: h => 'La plume est à vous dans ' + h, soonLine: (n, d) => cap(n) + ' a jusqu\u2019à ' + d + ' pour valider son texte. Sinon, ce sera à vous d\u2019écrire la suite. Vous recevrez un e-mail dans les deux cas.',
+      lateEnd: n => cap(n) + ' attend votre réponse', lateEndLine: n => cap(n) + ' propose de terminer l\u2019histoire. Vous pouvez encore répondre, mais faites vite\u00A0: ' + cap(n) + ' peut maintenant décider de reprendre la plume\u00A0!',
+      askedEnd: h => 'Plus que ' + h + ' pour répondre', askedEndLine: (d, n) => 'Vous avez jusqu\u2019à ' + d + ' pour répondre à la proposition de fin ' + vfDe(cap(n)) + '. Sinon, la plume passera à ' + cap(n) + '\u00A0!',
+      offerEnd: n => cap(n) + ' n\u2019a pas encore répondu à votre proposition de terminer l\u2019histoire. Vous pouvez attendre, ou reprendre la plume pour écrire la suite.',
+      confirmDraftEnd: n => cap(n) + ' aura encore 48\u00A0h pour répondre. Sinon, votre proposition de fin sera annulée et ce sera à vous d\u2019écrire la suite.',
+      confirmNoneEnd: n => 'Votre proposition de fin sera annulée. Ce sera tout de suite à vous d\u2019écrire la suite, et ' + cap(n) + ' recevra un e-mail.',
+      soonEndLine: (n, d) => cap(n) + ' a jusqu\u2019à ' + d + ' pour répondre à votre proposition de fin. Sinon, ce sera à vous d\u2019écrire la suite. Vous recevrez un e-mail dans les deux cas.',
+      answerFirst: n => 'Répondez d\u2019abord à la proposition ' + vfDe(cap(n)),
       won: 'La plume est à vous\u00A0!', wonLine: n => cap(n) + ' n\u2019a pas validé à temps, mais peut encore le faire tant que vous n\u2019avez pas commencé à écrire.',
       cardLate: 'vous pouvez encore valider', cardSoon: h => 'la plume est à vous dans ' + h,
     },
@@ -344,7 +358,10 @@ const hoursLeft = ms => { const m = Math.max(1, Math.ceil(ms / MIN)); return m >
 const written = html => !!String(html || '').replace(/<[^>]*>|&nbsp;|[\s\u00a0]/g, '');
 // The other author asked for the pen while the late one had a draft: it is theirs at `until`. Same rule in lib/schedule.ts.
 const penClaim = s => s.penClaim && s.status === 'active' && !s.leftBy && s.penClaim.by !== s.turn && s.penClaim.for === s.deadline ? s.penClaim : null;
-const PEN_CLEAR = s => ({ ...(s.penClaim ? { penClaim: null } : {}), ...(s.lateOk ? { lateOk: null } : {}) });
+const PEN_CLEAR = s => ({ ...(s.penClaim ? { penClaim: null } : {}), ...(s.lateOk ? { lateOk: null } : {}), ...(s.penWonAt ? { penWonAt: null } : {}) });
+// This turn was won after the late author's 48 hours: they may still commit whenever the new holder's page is empty (lateOk).
+const lateWindow = s => s.status === 'active' && !s.leftBy && !!s.penWonAt && !(s.penTakenAt > s.penWonAt) && !(s.chapters || []).some(c => c.at > s.penWonAt);
+const FORGOTTEN = 30 * DAY; // nobody moved for a month after the deadline (same as the last e-mail, lib/schedule.ts)
 // A turn starts: the length agreed by both authors (nextPeriod) takes effect now. The turn already running never changes,
 // so its deadline and reminders stay right. nextPeriod is only written when it was set, to not erase an agreement saved at the same moment.
 const turnDays = s => s.nextPeriod || s.period;
@@ -621,8 +638,6 @@ class Component extends DCLogic {
     this.barCheck(); this.italPos();
     this.persistDrafts();
     if (this.edKeep && !(this.current() && this.current().id === this.edKeep)) this.edKeep = null;
-    // First words after the other author's 48 hours: from now on they can't commit any more.
-    { const { meKey, themKey } = this.keys(); this.state.stories.forEach(s => { if (s.lateOk === themKey && s.turn === meKey && !s._public && !s._invite && written(this.state.drafts[s.id])) this.patch(s.id, () => ({ lateOk: null })); }); }
     { const v = this.state.view || {}, k = v.name === 'story' ? v.id : null; if (k !== this.lastParaKey) { this.lastParaKey = k; const ks = k && this.state.stories.find(x => x.id === k); if (ks && ks.status === 'ended') { window.scrollTo(0, 0); } else if (k) requestAnimationFrame(() => requestAnimationFrame(() => { const th = document.querySelectorAll('[data-tms-row] > p[data-turn="theirs"]'), st = document.querySelectorAll('[data-tms-row] > p[data-turn]'); const el = th[th.length - 1] || st[st.length - 1]; if (!el) return; const bar = document.querySelector('[data-tms-bar]'); const pad = (bar ? bar.getBoundingClientRect().height : 0) + 24 + 2 * 17 * 1.58 + 12; window.scrollTo(0, Math.max(0, window.scrollY + el.getBoundingClientRect().top - pad)); })); } }
     { const c = this.current && this.current(), k = (this.state.view || '') + '|' + (c ? c.id : ''); if (this.chPageKey !== k) { this.chPageKey = k; if (this.state.chFold || this.state.chHover) this.setState({ chFold: false, chHover: false }); } }
     { const cs = this.current && this.current(), mk = this.keys().meKey; if (cs && cs.status === 'ended' && !cs.titleProposal && cs.celebrated && !cs.celebrated[mk] && !this.state.dialog) { this.patch(cs.id, x => ({ celebrated: { ...x.celebrated, [mk]: true } })); this.setState({ dialog: 'afterEnd' }); } }
@@ -794,6 +809,7 @@ class Component extends DCLogic {
     const el = this.ed, s = this.current();
     if (!el || !s) return;
     const id = s.id, html = el.innerHTML;
+    this.lateToggle(id, html);
     this.setState(st => ({ drafts: { ...st.drafts, [id]: html }, saving: { ...st.saving, [id]: 'saving' }, italicOn: this.italicState() }), () => this.persistDrafts());
     clearTimeout(this.saveT);
     this.saveT = setTimeout(() => this.setState(st => ({ saving: { ...st.saving, [id]: 'saved' } })), 700);
@@ -1013,6 +1029,15 @@ class Component extends DCLogic {
     this.setState({ dialog: null }, () => { const s = this.current(); if (!s || s.id !== id || !this.view(s).canCommit) return; this._lateOk = true; try { this._commit(); } finally { this._lateOk = false; } });
   }
 
+  // While the holder has something written, the late author can't commit; when they erase it all, they can again.
+  // Only follows what is typed here, so another device with an older draft changes nothing.
+  lateToggle(id, html) {
+    const { meKey, themKey } = this.keys(), s = this.state.stories.find(x => x.id === id);
+    if (!s || s._public || s._invite || s.turn !== meKey) return;
+    if (written(html)) { if (s.lateOk === themKey) this.patch(id, () => ({ lateOk: null })); }
+    else if (!s.lateOk && written(this.state.drafts[id]) && lateWindow(s)) this.patch(id, () => ({ lateOk: themKey }));
+  }
+
   // The passage reached the server too late: the text goes back to the draft.
   commitRefused(id) {
     const k = this._sent && this._sent.id === id ? this._sent : null;
@@ -1025,15 +1050,19 @@ class Component extends DCLogic {
   penCard(s, x) {
     const L = T().pen, n = x.theirName, c = x.claim, { now } = this.state, wait = c ? c.until - now : 0;
     if (!x.live || x.awaiting) return null;
+    // The passage on hold proposes the end: what is awaited is an answer, not a text.
+    if (x.myTurn && x.theirProposal && (c || x.open)) return { kicker: T().graceExpired, title: c ? L.askedEnd(hoursLeft(wait)) : L.lateEnd(n), line: c ? L.askedEndLine(fmtSoon(c.until), n) : L.lateEndLine(n) };
     if (x.myTurn) {
       if (c) return { kicker: T().graceExpired, title: L.asked(hoursLeft(wait)), line: L.askedLine(fmtSoon(c.until), n) };
       if (x.open) return { kicker: T().graceExpired, title: L.late, line: L.lateLine(n) };
       return s.lateOk === x.themKey ? { title: L.won, line: L.wonLine(n), kicker: T().yourTurn } : null;
     }
-    if (c) return { kicker: L.turnOf(n), title: L.soon(hoursLeft(wait)), line: L.soonLine(n, fmtSoon(c.until)) };
+    if (c) return { kicker: L.turnOf(n), title: L.soon(hoursLeft(wait)), line: (x.sentEnd ? L.soonEndLine : L.soonLine)(n, fmtSoon(c.until)) };
     if (x.open) {
       const known = !api.backendOn || (Array.isArray(this.state.lateDrafts) && this.state.lateAt >= s.deadline); // the answer must date from after the deadline
-      return { kicker: T().graceExpired, title: L.offer(n), line: !known ? '' : (this.state.lateDrafts || []).includes(s.id) ? L.offerDraft(n) : L.offerNone(n), take: known, confirm: (this.state.lateDrafts || []).includes(s.id) ? L.confirmDraft(n) : L.confirmNone(n) };
+      const has = (this.state.lateDrafts || []).includes(s.id);
+      if (x.sentEnd) return { kicker: T().graceExpired, title: L.offer(n), line: known ? L.offerEnd(n) : '', take: known, confirm: has ? L.confirmDraftEnd(n) : L.confirmNoneEnd(n) };
+      return { kicker: T().graceExpired, title: L.offer(n), line: !known ? '' : has ? L.offerDraft(n) : L.offerNone(n), take: known, confirm: has ? L.confirmDraft(n) : L.confirmNone(n) };
     }
     if (s.lateOk === x.meKey) return { kicker: T().graceExpired, title: L.over, line: L.overLine(n) };
     return x.keepsDraft && !x.paused ? { kicker: L.draft, title: L.lost(n), line: L.lostLine(n) } : null;
@@ -1056,7 +1085,7 @@ class Component extends DCLogic {
     // After a missed deadline (see penCard). One's own draft stays on screen during the other author's turn: it can be edited, not committed.
     const claim = live && !awaiting ? penClaim(s) : null, canCommit = live && ((myTurn && !theirProposal) || (!awaiting && s.lateOk === meKey));
     const keepsDraft = live && !awaiting && !canCommit && (written((this.state.drafts || {})[s.id]) || (!myTurn && this.edKeep === s.id));
-    const penCard = this.penCard(s, { live, awaiting, myTurn, meKey, themKey, theirName, claim, paused, keepsDraft, open: eff === 'open' });
+    const penCard = this.penCard(s, { live, awaiting, myTurn, meKey, themKey, theirName, claim, paused, keepsDraft, theirProposal, sentEnd: s.endProposal === meKey, open: eff === 'open' });
     const whoTurn = myTurn ? 'you' : theirName;
     return {
       id: s.id, title: s.title || (!them.name && them.declined ? (them.cancelled ? L.untitled : L.untitledWith(L.yourFriend)) : null) || L.untitledWith(pending ? (s.pair === 'random' ? L.anonPen : (them.name && them.name !== L.coauthorLower ? them.name : L.yourFriend)) : them.name, me.name), myColor, theirColor, myInk: ink(s.colors[meKey]), theirInk: pending ? NEUTRAL : ink(s.colors[themKey]), theirName, myName: me.name, per, perNext, next, eff, myTurn, theirProposal, myProposal, left, pending,
@@ -1120,7 +1149,7 @@ class Component extends DCLogic {
       isInbound: !!s.inbound, notInbound: !s.inbound, inboundLine: L.inboundLine(them.name, them.g), inboundSub: L.inboundSub(per),
       canLeaveStory: !s.inbound && !s.leftBy && s.status === 'active' && !awaiting,
       nextLabel: myTurn ? L.yourTurn : keepsDraft || canCommit ? L.pen.draft : L.theirTurn(theirName), writeKicker: n === 0 ? L.writeBeginning : L.yourTurn,
-      leftLine: (this.state && this.state.vfGuest) ? '' : paused ? L.pausedUntil(fmtDay(s.pause.until)) : awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : !canCommit ? L.pen.turnOf(theirName) : eff === 'active' ? (myTurn ? L.toCommit(fmtLeft(left)) : L.graceExpired) : claim ? L.toCommit(hoursLeft(claim.until - now)) : L.graceExpired,
+      leftLine: (this.state && this.state.vfGuest) ? '' : paused ? L.pausedUntil(fmtDay(s.pause.until)) : awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : !canCommit ? (myTurn && theirProposal ? L.pen.answerFirst(theirName) : L.pen.turnOf(theirName)) : eff === 'active' ? (myTurn ? L.toCommit(fmtLeft(left)) : L.graceExpired) : claim ? L.toCommit(hoursLeft(claim.until - now)) : L.graceExpired,
       leftColor: awaiting ? 'var(--color-neutral-500)' : canCommit && (left < DAY || !myTurn) ? 'var(--color-accent-300)' : 'var(--color-neutral-400)',
       leftBig: awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : L.leftBig(fmtLeft(left)),
       waitLine: pending ? L.waitPending : L.waitLine(them.name),
@@ -1156,8 +1185,8 @@ class Component extends DCLogic {
     else if (v.eff === 'ended' && s.shelved) { sub = withPart + ' \u00B7 ' + L.wordsCount(s.chapters.reduce((a, c) => a + words(c.text), 0)); clock = L.shelvedOn(fmtDateY(s.endedAt || Date.now())); group = 'ended'; }
     else if (v.eff === 'ended' && s.titleProposal) { const mineAsk = s.titleProposal.by !== this.keys().meKey; sub = withPart + ' \u00B7 ' + (mineAsk ? L.titlePendingMine(tn) : L.titlePendingTheirs(tn)); clock = ''; group = mineAsk ? 'mine' : 'theirs'; }
     else if (v.eff === 'ended') { sub = withPart + ' \u00B7 ' + L.wordsCount(s.chapters.reduce((a, c) => a + words(c.text), 0)); clock = L.theEnd(fmtDateY(s.endedAt || s.deadline)); group = 'ended'; }
-    else if (v.claim) { const h = hoursLeft(v.claim.until - this.state.now); sub = withPart + ' \u00B7 ' + (v.myTurn ? L.pen.cardLate : L.pen.cardSoon(h)); clock = v.myTurn ? L.toCommit(h) : ''; group = v.myTurn ? 'mine' : 'theirs'; }
-    else if (v.eff === 'open') { sub = withPart + ' \u00B7 ' + (v.myTurn ? L.pen.cardLate : L.wordsCount(s.chapters.reduce((a, c) => a + words(c.text), 0))); clock = v.myTurn ? L.graceExpired : ''; group = 'mine'; }
+    else if (v.claim) { const h = hoursLeft(v.claim.until - this.state.now); sub = withPart + ' \u00B7 ' + (!v.myTurn ? L.pen.cardSoon(h) : v.theirProposal ? L.proposesEnd(tn) : L.pen.cardLate); clock = v.myTurn ? L.toCommit(h) : ''; group = v.myTurn ? 'mine' : 'theirs'; }
+    else if (v.eff === 'open') { sub = withPart + ' \u00B7 ' + (v.myTurn ? (v.theirProposal ? L.proposesEnd(tn) : L.pen.cardLate) : L.wordsCount(s.chapters.reduce((a, c) => a + words(c.text), 0))); clock = v.myTurn ? L.graceExpired : ''; group = 'mine'; }
     else if (!v.myTurn && v.canCommit) { sub = withPart + ' \u00B7 ' + L.pen.cardLate; clock = L.graceExpired; group = 'mine'; }
     else if (v.isPaused) { sub = v.myTurn ? withPart : withPart + ' \u00B7 ' + L.paused.toLowerCase(); clock = v.myTurn ? v.pausedUntil : v.pausedDay; group = v.myTurn ? 'mine' : 'theirs'; }
     else if (v.myTurn && v.theirProposal) { sub = withPart + ' \u00B7 ' + L.proposesEnd(tn); clock = leftDigits(v.left); group = 'mine'; }
@@ -1168,11 +1197,13 @@ class Component extends DCLogic {
     const open = () => { const pv = this.state.view; this.setState({ view: { name: 'story', id: s.id, from: pv.name, fromKey: pv.key }, activeCh: null }); window.scrollTo(0, 0); };
     const isClaim = v.eff === 'open' && !v.myTurn && !v.claim && !themLeft;
     const cta = themLeft ? L.inviteSomeoneCta : iLeft ? L.readCta : s.partner.declined && !this.flip() ? L.inviteSomeoneCta : s.partner.invited && !this.flip() && !v.myTurn ? L.openCta2 : isClaim ? L.takePenCta : v.claim && !v.myTurn ? L.openCta2 : v.eff === 'ended' ? (s.titleProposal && s.titleProposal.by !== this.keys().meKey ? L.answerCta : L.readCta) : v.isPaused && !v.myTurn ? L.openCta2 : v.theirProposal ? L.answerCta : L.writeCta;
-    const urgent = v.eff === 'open' || (!v.myTurn && v.canCommit) || (v.eff === 'active' && v.left > 0 && v.left < DAY);
+    const forgotten = v.eff === 'open' && !v.claim && group === 'mine' && this.state.now - s.deadline > FORGOTTEN;
+    const urgent = (v.eff === 'open' && !forgotten) || (!v.myTurn && v.canCommit) || (v.eff === 'active' && v.left > 0 && v.left < DAY);
     const detail = sub.indexOf(withPart + ' \u00B7 ') === 0 ? ' \u00B7 ' + sub.slice(withPart.length + 3) : (sub === withPart ? '' : ' \u00B7 ' + sub);
     const named = !v.pending;
     const editTitle = e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dialog: 'title', titleEdit: { id: s.id, text: s.title } }); };
-    return { id: s.id, title: v.title, sub, clock, group, series: s.series || '', volume: s.volume || 1, volLabel: L.volume(s.volume || 1), isEndedCard: iLeft || v.eff === 'ended', notEndedCard: !iLeft && v.eff !== 'ended', canEditTitle: !iLeft && v.eff !== 'ended' && !s.endProposal && !this.state.proposals[s.id], canShare: s.chapters.length > 0, showPencil: !(s.chapters.length > 0) && !iLeft && v.eff !== 'ended' && !s.endProposal && !this.state.proposals[s.id], share: e => { e.stopPropagation(); this.setState({ dialog: 'libShare', libShareId: s.id, shareCopied: false }); }, shareKey: e => e.stopPropagation(), left: v.left, isClaim, notClaim: !isClaim, withLine: withPart,
+    return { id: s.id, title: v.title, sub, clock, group, series: s.series || '', volume: s.volume || 1, volLabel: L.volume(s.volume || 1), isEndedCard: iLeft || v.eff === 'ended', notEndedCard: !iLeft && v.eff !== 'ended', canEditTitle: !iLeft && v.eff !== 'ended' && !s.endProposal && !this.state.proposals[s.id], canShare: s.chapters.length > 0, showPencil: !(s.chapters.length > 0) && !iLeft && v.eff !== 'ended' && !s.endProposal && !this.state.proposals[s.id], share: e => { e.stopPropagation(); this.setState({ dialog: 'libShare', libShareId: s.id, shareCopied: false }); }, shareKey: e => e.stopPropagation(), left: v.left, forgotten, claimBorder: forgotten ? '#d9d2c5' : 'var(--color-accent)', claimShadow: forgotten ? '#e6e0d4' : 'var(--color-accent-800)',
+      isClaim, notClaim: !isClaim, withLine: withPart,
       words: L.wordsCount(s.chapters.reduce((acc, c2) => acc + words(c2.text), 0)), claimTitle: L.claimTitle(tn), endedAt: iLeft ? (s.leftAt || 0) : (s.endedAt || s.deadline || 0), theirColor: v.theirColor, open, editTitle, cta, urgent, titleDeco: this.state.hoverCard === s.id ? 'underline' : 'none', subPre: named ? L.withPre : withPart, subName: named ? v.theirName : '', subDetail: detail, inkColor: v.theirInk, clockColor: urgent ? 'var(--color-accent)' : '#3a3632', ctaOpacity: this.state.hoverCard === s.id ? 1 : 0, hover: () => { if (this.state.hoverCard !== s.id) this.setState({ hoverCard: s.id }); }, unhover: () => { if (this.state.hoverCard === s.id) this.setState({ hoverCard: null }); }, editKey: e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }, key: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } } };
   }
 
@@ -1918,7 +1949,7 @@ class Component extends DCLogic {
     const declines = own.filter(isDecl).map(c => ({ title: c.title || this.view(c).title, line: c.partner.cancelled ? T().cancelledLine : T().declinedLine(c.partner.name || cap(T().yourFriend)), kicker: c.partner.cancelled ? T().cancelledKicker : T().declinedKicker, kept: c.chapters.length ? T().declinedKept : T().perTurn(periodLabel(c.period)), open: () => { this.setState({ view: { name: 'story', id: c.id, from: 'dash' } }); window.scrollTo(0, 0); }, key: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setState({ view: { name: 'story', id: c.id, from: 'dash' } }); window.scrollTo(0, 0); } } }));
     const cards = own.filter(c => !isInv(c) && !isDecl(c) && !(this.flip() && c.partner && (c.partner.declined || (c.rematchFrom && c.partner.pending)))).map(c => this.card(c));
     const byLeft = (a, b) => a.left - b.left;
-    const mine = cards.filter(c => c.group === 'mine').sort(byLeft), theirs = cards.filter(c => c.group === 'theirs').sort(byLeft);
+    const mine = cards.filter(c => c.group === 'mine').sort((a, b) => a.forgotten - b.forgotten || byLeft(a, b)), theirs = cards.filter(c => c.group === 'theirs').sort(byLeft);
     const ended = cards.filter(c => c.group === 'ended').sort((a, b) => b.endedAt - a.endedAt), rest = ended;
     const LS = T();
     const libItems = [], seenSeries = {};

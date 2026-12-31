@@ -184,15 +184,18 @@ async function penMails(row: StoryRow, base: string, count = (ok: boolean) => ok
   const toId = holderId(row);
   const [to, other] = await Promise.all([person(toId), person(otherId(row, toId))]);
   if (!to || !other) return true;
-  const url = `${base}/j/${row.id}?m=1`, story = realTitle(row), manage = manageFor(base, to.id);
+  const url = `${base}/j/${row.id}?m=1`, story = realTitle(row), manage = manageFor(base, to.id), end = endAsked(d);
   if (due.kind === "won") {
     await once(row.id, "penwon", due.key, async () => count(await send(to.email, wonMail({ lang: to.lang, from: other.first, story, open: !!d.lateOk, url, manage }))));
     return true;
   }
   const until = penClaim(d)!.until;
-  await once(row.id, due.last ? "penlast" : "penclaim", due.key, async () => count(await send(to.email, claimMail({ lang: to.lang, from: other.first, story, until, last: due.last, url, manage }))));
+  await once(row.id, due.last ? "penlast" : "penclaim", due.key, async () => count(await send(to.email, claimMail({ lang: to.lang, from: other.first, story, until, last: due.last, end, url, manage }))));
   return true;
 }
+
+// The passage on hold proposes the end of the story: the holder has to answer it.
+const endAsked = (d: any): boolean => !!d.endProposal && d.endProposal !== d.turn;
 
 // Does this person have something written in their draft? Yes or no only (see supabase/pen.sql). null: unknown.
 async function hasDraft(storyId: string, uid: string): Promise<boolean | null> {
@@ -220,13 +223,13 @@ export async function sendReminders(base: string) {
     if (!due || due.kind === "settle" || (await penMails(row, base, count))) continue;
     const toId = holderId(row);
     if (!toId) continue;
-    const url = `${base}/j/${row.id}?m=1`, story = realTitle(row);
+    const url = `${base}/j/${row.id}?m=1`, story = realTitle(row), end = endAsked(d);
     const [holder, other] = await Promise.all([person(toId), person(otherId(row, toId))]);
     if (!holder || !other) continue;
     if (due.kind === "reminder") {
       if (holder.noReminders) continue;
       await once(row.id, "reminder", due.key, async () => count(await send(holder.email, reminderMail({
-        lang: holder.lang, from: other.first, story, deadline: d.deadline, days: due.days, url, manage: manageFor(base, holder.id),
+        lang: holder.lang, from: other.first, story, deadline: d.deadline, days: due.days, end, url, manage: manageFor(base, holder.id),
       }))));
       continue;
     }
@@ -241,15 +244,15 @@ export async function sendReminders(base: string) {
       for (const [to, from, late] of [[holder, other, true], [other, holder, false]] as const) {
         if (to.noReminders) continue;
         await once(row.id, due.last ? "nudge2" : "nudge1", `${due.key}:${to.id}`, async () => count(await send(to.email, nudgeMail({
-          lang: to.lang, from: from.first, story, late, last: due.last, url, manage: manageFor(base, to.id),
+          lang: to.lang, from: from.first, story, late, last: due.last, end, url, manage: manageFor(base, to.id),
         }))));
       }
       continue;
     }
     if (due.kind !== "late") continue;
     // Deadline passed: the late author can still commit, the other one may take the pen back.
-    await once(row.id, "late", due.key, async () => count(await send(holder.email, lateMail({ lang: holder.lang, from: other.first, story, url, manage: manageFor(base, holder.id) }))));
-    await once(row.id, "choose", due.key, async () => count(await send(other.email, chooseMail({ lang: other.lang, from: holder.first, story, draft: !!(await hasDraft(row.id, holder.id)), url, manage: manageFor(base, other.id) }))));
+    await once(row.id, "late", due.key, async () => count(await send(holder.email, lateMail({ lang: holder.lang, from: other.first, story, end, url, manage: manageFor(base, holder.id) }))));
+    await once(row.id, "choose", due.key, async () => count(await send(other.email, chooseMail({ lang: other.lang, from: holder.first, story, draft: !!(await hasDraft(row.id, holder.id)), end, url, manage: manageFor(base, other.id) }))));
   }
   return { checked: rows.length, sent };
 }
