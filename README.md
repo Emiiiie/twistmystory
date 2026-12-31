@@ -60,7 +60,7 @@ The card that explains all this is built by `penCard()` in `components/app/logic
 
 ## "Mimi is writing…"
 
-In My stories, the other author's stories say "au tour de Mimi" / "Mimi's turn", or "Mimi est en train d'écrire…" / "Mimi is writing…" when they typed something in the last 45 seconds. Database: `supabase/writing.sql` (until it is run, the app always shows "Mimi's turn"). `writingCheck()` in `logic.js` asks every 5 seconds. The story page says it too, above the time left.
+In My stories, the other author's stories say "au tour de Mimi" / "Mimi's turn", or "Mimi est en train d'écrire…" / "Mimi is writing…" when they typed something in the last 45 seconds. Database: `supabase/writing.sql` (until it is run, the app always shows "Mimi's turn"). `writingCheck()` in `logic.js` asks every 5 seconds. The story page says it too, under the time left.
 
 ## Pause
 

@@ -884,7 +884,7 @@ class Component extends DCLogic {
     if (!this.state.chFold) this.setState({ chFold: true });
   }
   componentWillUnmount() {
-    clearInterval(this.pullT); clearInterval(this.writeT); if (this._onFocus) window.removeEventListener('focus', this._onFocus);
+    clearInterval(this.pullT); clearInterval(this.writeT); if (this._onFocus) window.removeEventListener('focus', this._onFocus); if (this._onAcct) window.removeEventListener('storage', this._onAcct);
     if (this._onHide) document.removeEventListener('visibilitychange', this._onHide); clearTimeout(this._dT);
     if (this._verCheck) { window.removeEventListener('focus', this._verCheck); document.removeEventListener('visibilitychange', this._verCheck); }
     if (this._rdScroll) window.removeEventListener('scroll', this._rdScroll);
@@ -1160,7 +1160,7 @@ class Component extends DCLogic {
       isWaitInvite: !s.inbound && !myTurn && awaiting && !them.declined, waitInviteKicker: pending && s.pair === 'random' ? L.randomKicker : L.waitInviteKicker, waitInviteTitle: pending ? (s.pair === 'random' ? L.randomTitle : L.waitInviteTitleLink) : L.waitInviteTitle(them.name), waitInviteLine: pending ? (s.pair === 'random' ? L.waitRandomLine(per) : L.waitInviteLineLink(per)) : L.waitInviteLine(them.name, per, them.g),
       isInbound: !!s.inbound, notInbound: !s.inbound, inboundLine: L.inboundLine(them.name, them.g), inboundSub: L.inboundSub(per),
       canLeaveStory: !s.inbound && !s.leftBy && s.status === 'active' && !awaiting,
-      nextLabel: myTurn ? L.yourTurn : keepsDraft || canCommit ? L.pen.draft : writing ? L.isWriting(theirName) : L.theirTurn(theirName), writeKicker: n === 0 ? L.writeBeginning : L.yourTurn,
+      nextLabel: myTurn ? L.yourTurn : keepsDraft || canCommit ? L.pen.draft : L.theirTurn(theirName), writingLine: writing ? L.isWriting(theirName) : '', writeKicker: n === 0 ? L.writeBeginning : L.yourTurn,
       leftLine: (this.state && this.state.vfGuest) ? '' : paused ? L.pausedUntil(fmtDay(s.pause.until)) : awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : !canCommit ? (myTurn && theirProposal ? L.pen.answerFirst(theirName) : L.pen.turnOf(theirName)) : eff === 'active' ? (myTurn ? L.toCommit(fmtLeft(left)) : L.graceExpired) : claim ? L.toCommit(hoursLeft(claim.until - now)) : L.graceExpired,
       leftColor: awaiting ? 'var(--color-neutral-500)' : canCommit && (left < DAY || !myTurn) ? 'var(--color-accent-300)' : 'var(--color-neutral-400)',
       leftBig: awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : L.leftBig(fmtLeft(left)),
@@ -1774,6 +1774,16 @@ class Component extends DCLogic {
     clearInterval(this.pullT);
     clearInterval(this.writeT); this.writeT = setInterval(() => this.writingCheck(), 5000);
     this.pullT = setInterval(() => { if (this.sync) { this.sync.pull().then(() => this.penCheck()); this.pullDrafts(); this.pullNotes(); if (!this.state.bookOpen) this.pullBooks(); } }, 15000);
+    // One browser holds one account: when another tab signs in with a different account (or signs out), this page could no
+    // longer save anything. It reloads to show the account really in use. "storage" events only come from other tabs.
+    if (!this._onAcct) {
+      this._onAcct = e => {
+        if (!this.uid || !/^sb-.+-auth-token$/.test(e.key || '')) return;
+        let id = null; try { id = (JSON.parse(e.newValue || 'null') || {}).user.id; } catch (x) {}
+        if (id !== this.uid) window.location.reload();
+      };
+      window.addEventListener('storage', this._onAcct);
+    }
     if (!this._onFocus) { this._onFocus = () => { if (this.sync) { this.sync.pull().then(() => this.penCheck()); this.pullDrafts(); this.pullNotes(); this.pullBooks(); } }; window.addEventListener('focus', this._onFocus); }
     if (!this._onHide) { this._onHide = () => { if (document.visibilityState === 'hidden') this.flushDrafts(); else if (this.sync) { this.sync.pull().then(() => this.penCheck()); this.pullDrafts(); this.pullNotes(); this.pullBooks(); } }; document.addEventListener('visibilitychange', this._onHide); }
   }

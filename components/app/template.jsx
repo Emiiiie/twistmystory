@@ -3331,6 +3331,7 @@ export default function render(v) {
                     <div style={sx("font-family:var(--font-heading);font-weight:500;font-size:clamp(34px,5vw,46px);line-height:1.1;letter-spacing:-.015em;font-feature-settings:'tnum' 1")}>
                       {v.story.leftBig}
                     </div>
+                    {v.story.writingLine ? <p data-tms-writing="" style={sx("margin:0;font-size:15px;font-style:italic;color:var(--color-neutral-400)")}>{v.story.writingLine}</p> : null}
                     {v.story.resumedEarly ? <p style={sx("margin:0;font-size:14px;font-style:italic;color:var(--color-neutral-400)")}>{v.story.resumedEarly}</p> : null}
                     {v.story.myProposal ? (
                       <>
