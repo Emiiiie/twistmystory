@@ -940,12 +940,6 @@ export default function render(v) {
                             {c.isClaim ? (
                               <>
                                 <H tag="div" role="button" tabIndex="0" onClick={c.open} onKeyDown={c.key} onMouseEnter={c.hover} onMouseLeave={c.unhover} onFocus={c.hover} onBlur={c.unhover} style={sx("background:#fffdf8;border:1px solid var(--color-accent);box-shadow:0 1px 0 var(--color-accent-800);padding:18px 22px 15px;display:flex;flex-direction:column;gap:6px;min-height:136px;box-sizing:border-box;cursor:pointer;transition:border-color .15s, box-shadow .15s")} sHover={sx("border-color:var(--color-accent-200);box-shadow:1px 3px 8px -2px rgba(84,72,150,.2)")}>
-                                  <div style={sx("display:flex;align-items:center;gap:10px;flex-wrap:wrap")}>
-                                    <span style={sx("flex:none;background:var(--color-accent);color:#fffdf8;font-size:10px;letter-spacing:.22em;text-transform:uppercase;padding:4px 9px 3px")}>
-                                      {c.claimTag}
-                                    </span>
-                                    {c.claimNote ? <span style={sx("font-size:13px;font-style:italic;color:var(--color-accent)")}>{c.claimNote}</span> : null}
-                                  </div>
                                   <div style={sx("display:flex;align-items:flex-start;gap:8px")}>
                                     <div data-tms-ctitle="" style={sx("font-size:21px;line-height:1.25;text-wrap:wrap;flex:1;min-width:0")}>
                                       {c.title}
@@ -970,6 +964,9 @@ export default function render(v) {
                                         </H>
                                       </>
                                     ) : null}
+                                  </div>
+                                  <div style={sx("font-size:14px;font-style:italic;color:#3a3632")}>
+                                    {c.sub}
                                   </div>
                                   <div style={sx("display:flex;align-items:baseline;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-top:6px;padding-top:11px;border-top:1px solid #ece6da")}>
                                     {" "}

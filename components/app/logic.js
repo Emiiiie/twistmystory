@@ -54,7 +54,7 @@ const STR = {
     newChapter: 'New chapter', createChapters: 'Create chapters', firstChapter: 'Chapter 1', nameThisChapter: 'Name this chapter\u2026 (optional)', nameThisChapterEdit: 'Name this chapter\u2026', nameItOne: 'Name it: \u201COne\u201D works fine',
     rescue10: 'Wake it & take the pen', rescueReopen: '',
     graceExpired: 'Time\u2019s up',
-    claimTag: 'Yours now', claimTitle: n => cap(n) + '\u2019s turn ran out.',
+    claimTitle: n => cap(n) + '\u2019s turn ran out.',
     takePen: 'Take the pen back', takePenCta: 'Take the pen back \u2192',
     pen: {
       draft: 'Your draft', turnOf: n => cap(n) + '\u2019s turn',
@@ -68,7 +68,7 @@ const STR = {
       confirmNone: n => 'It will be your turn to write right away, and ' + cap(n) + ' will get an e-mail.', keepWaiting: 'Keep waiting',
       soon: h => 'The pen is yours in ' + h, soonLine: (n, d) => cap(n) + ' has until ' + d + ' to commit their text. Otherwise, it will be up to you to write what comes next. You\u2019ll get an e-mail either way.',
       won: 'The pen is yours!', wonLine: n => cap(n) + ' didn\u2019t commit in time, but still can as long as you haven\u2019t started writing.',
-      cardLate: 'you can still commit', cardSoon: h => 'the pen is yours in ' + h, cardDraft: n => cap(n) + ' has started writing',
+      cardLate: 'you can still commit', cardSoon: h => 'the pen is yours in ' + h,
     },
     pauseHead: 'Pause', pauseHint: 'The clock stops, but the pen stays yours: you can keep working on your draft during the pause.', pauseAsk: 'For how long?', pauseCta: d => d ? 'Pause until ' + d : 'Pause', paused: 'Paused', pausedUntil: d => 'Paused until ' + d, untilDay: d => 'until ' + d,
     commitPause: 'This will end the pause.', pausedTheirs: n => cap(n) + ' paused the story. You\u2019ll get an e-mail as soon as it\u2019s your turn.',
@@ -174,7 +174,7 @@ const STR = {
     newChapter: 'Démarrer un nouveau chapitre', createChapters: 'Créer des chapitres', firstChapter: 'Chapitre 1', nameThisChapter: 'Nommez ce chapitre\u2026 (facultatif)', nameThisChapterEdit: 'Nommez ce chapitre\u2026', nameItOne: 'Nommez-le\u00A0: « Un » fera l\u2019affaire',
     rescue10: 'R\u00E9veiller et prendre la plume', rescueReopen: '',
     graceExpired: 'D\u00E9lai \u00E9coul\u00E9',
-    claimTag: '\u00C0 vous', claimTitle: n => 'Le d\u00E9lai ' + vfDe(cap(n)) + ' s\u2019est \u00E9coul\u00E9.',
+    claimTitle: n => 'Le d\u00E9lai ' + vfDe(cap(n)) + ' s\u2019est \u00E9coul\u00E9.',
     takePen: 'Reprendre la plume', takePenCta: 'Reprendre la plume \u2192',
     pen: {
       draft: 'Votre brouillon', turnOf: n => 'Au tour ' + vfDe(cap(n)),
@@ -188,7 +188,7 @@ const STR = {
       confirmNone: n => 'Ce sera tout de suite à vous d\u2019écrire la suite, et ' + cap(n) + ' recevra un e-mail.', keepWaiting: 'Attendre encore',
       soon: h => 'La plume est à vous dans ' + h, soonLine: (n, d) => cap(n) + ' a jusqu\u2019à ' + d + ' pour valider son texte. Sinon, ce sera à vous d\u2019écrire la suite. Vous recevrez un e-mail dans les deux cas.',
       won: 'La plume est à vous\u00A0!', wonLine: n => cap(n) + ' n\u2019a pas validé à temps, mais peut encore le faire tant que vous n\u2019avez pas commencé à écrire.',
-      cardLate: 'vous pouvez encore valider', cardSoon: h => 'la plume est à vous dans ' + h, cardDraft: n => cap(n) + ' a commencé à écrire',
+      cardLate: 'vous pouvez encore valider', cardSoon: h => 'la plume est à vous dans ' + h,
     },
     pauseHead: 'Mettre en pause', pauseHint: 'Le décompte s\u2019arrête, mais la plume reste à vous\u00A0: vous pouvez continuer votre brouillon pendant la pause.', pauseAsk: 'Pendant combien de temps\u00A0?', pauseCta: d => d ? 'Mettre en pause jusqu\u2019au ' + d : 'Mettre en pause', paused: 'En pause', pausedUntil: d => 'En pause jusqu\u2019au ' + d, untilDay: d => 'jusqu\u2019au ' + d,
     commitPause: 'Cela mettra fin à la pause.', pausedTheirs: n => cap(n) + ' a mis l\u2019histoire en pause. Vous recevrez un e-mail dès que ce sera à vous.',
@@ -1157,7 +1157,7 @@ class Component extends DCLogic {
     else if (v.eff === 'ended' && s.titleProposal) { const mineAsk = s.titleProposal.by !== this.keys().meKey; sub = withPart + ' \u00B7 ' + (mineAsk ? L.titlePendingMine(tn) : L.titlePendingTheirs(tn)); clock = ''; group = mineAsk ? 'mine' : 'theirs'; }
     else if (v.eff === 'ended') { sub = withPart + ' \u00B7 ' + L.wordsCount(s.chapters.reduce((a, c) => a + words(c.text), 0)); clock = L.theEnd(fmtDateY(s.endedAt || s.deadline)); group = 'ended'; }
     else if (v.claim) { const h = hoursLeft(v.claim.until - this.state.now); sub = withPart + ' \u00B7 ' + (v.myTurn ? L.pen.cardLate : L.pen.cardSoon(h)); clock = v.myTurn ? L.toCommit(h) : ''; group = v.myTurn ? 'mine' : 'theirs'; }
-    else if (v.eff === 'open') { sub = withPart + (v.myTurn ? ' \u00B7 ' + L.pen.cardLate : ''); clock = v.myTurn ? L.graceExpired : ''; group = 'mine'; }
+    else if (v.eff === 'open') { sub = withPart + ' \u00B7 ' + (v.myTurn ? L.pen.cardLate : L.wordsCount(s.chapters.reduce((a, c) => a + words(c.text), 0))); clock = v.myTurn ? L.graceExpired : ''; group = 'mine'; }
     else if (!v.myTurn && v.canCommit) { sub = withPart + ' \u00B7 ' + L.pen.cardLate; clock = L.graceExpired; group = 'mine'; }
     else if (v.isPaused) { sub = v.myTurn ? withPart : withPart + ' \u00B7 ' + L.paused.toLowerCase(); clock = v.myTurn ? v.pausedUntil : v.pausedDay; group = v.myTurn ? 'mine' : 'theirs'; }
     else if (v.myTurn && v.theirProposal) { sub = withPart + ' \u00B7 ' + L.proposesEnd(tn); clock = leftDigits(v.left); group = 'mine'; }
@@ -1173,7 +1173,7 @@ class Component extends DCLogic {
     const named = !v.pending;
     const editTitle = e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dialog: 'title', titleEdit: { id: s.id, text: s.title } }); };
     return { id: s.id, title: v.title, sub, clock, group, series: s.series || '', volume: s.volume || 1, volLabel: L.volume(s.volume || 1), isEndedCard: iLeft || v.eff === 'ended', notEndedCard: !iLeft && v.eff !== 'ended', canEditTitle: !iLeft && v.eff !== 'ended' && !s.endProposal && !this.state.proposals[s.id], canShare: s.chapters.length > 0, showPencil: !(s.chapters.length > 0) && !iLeft && v.eff !== 'ended' && !s.endProposal && !this.state.proposals[s.id], share: e => { e.stopPropagation(); this.setState({ dialog: 'libShare', libShareId: s.id, shareCopied: false }); }, shareKey: e => e.stopPropagation(), left: v.left, isClaim, notClaim: !isClaim, withLine: withPart,
-      claimTag: L.claimTag, words: L.wordsCount(s.chapters.reduce((acc, c2) => acc + words(c2.text), 0)), claimTitle: L.claimTitle(tn), claimNote: (this.state.lateDrafts || []).includes(s.id) ? L.pen.cardDraft(tn) : '', endedAt: iLeft ? (s.leftAt || 0) : (s.endedAt || s.deadline || 0), theirColor: v.theirColor, open, editTitle, cta, urgent, titleDeco: this.state.hoverCard === s.id ? 'underline' : 'none', subPre: named ? L.withPre : withPart, subName: named ? v.theirName : '', subDetail: detail, inkColor: v.theirInk, clockColor: urgent ? 'var(--color-accent)' : '#3a3632', ctaOpacity: this.state.hoverCard === s.id ? 1 : 0, hover: () => { if (this.state.hoverCard !== s.id) this.setState({ hoverCard: s.id }); }, unhover: () => { if (this.state.hoverCard === s.id) this.setState({ hoverCard: null }); }, editKey: e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }, key: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } } };
+      words: L.wordsCount(s.chapters.reduce((acc, c2) => acc + words(c2.text), 0)), claimTitle: L.claimTitle(tn), endedAt: iLeft ? (s.leftAt || 0) : (s.endedAt || s.deadline || 0), theirColor: v.theirColor, open, editTitle, cta, urgent, titleDeco: this.state.hoverCard === s.id ? 'underline' : 'none', subPre: named ? L.withPre : withPart, subName: named ? v.theirName : '', subDetail: detail, inkColor: v.theirInk, clockColor: urgent ? 'var(--color-accent)' : '#3a3632', ctaOpacity: this.state.hoverCard === s.id ? 1 : 0, hover: () => { if (this.state.hoverCard !== s.id) this.setState({ hoverCard: s.id }); }, unhover: () => { if (this.state.hoverCard === s.id) this.setState({ hoverCard: null }); }, editKey: e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }, key: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } } };
   }
 
   isVisitor() { const n = this.state.view.name; return n === 'read' || n === 'welcome' || n === 'wsignup'; }
