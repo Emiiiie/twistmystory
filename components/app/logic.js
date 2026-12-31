@@ -122,7 +122,7 @@ const STR = {
     toastSequel: v => v + ' opened. Blank page waiting, and the first story stays exactly as it was.',
     endedLine: (n, total) => 'Both of you called it. ' + n + ' turns, ' + total + ' words, zero take-backs.',
     turnsCount: w => w + ' turns', theEnd: d => 'The End, ' + d, ranOutYours: 'your turn ran out', ranOutTheirs: n => n + '\u2019s turn ran out',
-    proposesEnd: n => n + ' proposes the end', toAnswer: t => t + ' to answer', chapterAwaits: w => 'chapter ' + w + ' awaits', remain: t => t + ' remain', isWriting: n => n + ' is writing\u2026', youProposed: 'you proposed the end',
+    proposesEnd: n => n + ' proposes the end', toAnswer: t => t + ' to answer', chapterAwaits: w => 'chapter ' + w + ' awaits', remain: t => t + ' remain', theirTurnLow: n => cap(n) + '\u2019s turn', isWriting: n => cap(n) + ' is writing\u2026', youProposed: 'you proposed the end',
     reopened: (mine, n, per) => 'Reopened. ' + (mine ? 'Your' : cap(n) + '\u2019s') + ' turn, ' + per + ' on the clock.',
     rescued: (mine, n, per) => 'Rescued. ' + (mine ? 'You get' : cap(n) + ' gets') + ' a fresh ' + per + '.',
     priceFree: 'Your first story is on us. After that, \u20AC1.99 a story.', pricePaid: '\u20AC1.99 for one story of any length.',
@@ -249,7 +249,7 @@ const STR = {
     toastSequel: v => v + ' ouvert. La page blanche attend, et la pr\u00E9c\u00E9dente histoire reste intacte.',
     endedLine: (n, total) => 'Vous l\u2019avez décidé à deux. ' + n + ' tours, ' + total + ' mots, zéro retour en arrière.',
     turnsCount: w => w + ' tours', theEnd: d => 'Terminée le ' + d, ranOutYours: 'votre tour est écoulé', ranOutTheirs: n => 'le tour de ' + n + ' est écoulé',
-    proposesEnd: n => n + ' propose la fin', toAnswer: t => t + ' pour répondre', chapterAwaits: w => 'le chapitre ' + w + ' attend', remain: t => 'il reste ' + t, isWriting: n => n + ' écrit\u2026', youProposed: 'vous avez proposé la fin',
+    proposesEnd: n => n + ' propose la fin', toAnswer: t => t + ' pour répondre', chapterAwaits: w => 'le chapitre ' + w + ' attend', remain: t => 'il reste ' + t, theirTurnLow: n => 'au tour ' + vfDe(cap(n)), isWriting: n => cap(n) + ' est en train d\u2019écrire\u2026', youProposed: 'vous avez proposé la fin',
     reopened: (mine, n, per) => 'Rouverte. ' + (mine ? 'Votre tour' : 'Au tour de ' + cap(n)) + ', ' + per + ' au compteur.',
     rescued: (mine, n, per) => 'Sauvée. ' + (mine ? 'Vous repartez' : cap(n) + ' repart') + ' avec ' + per + ' de plus.',
     priceFree: 'Votre premi\u00E8re histoire est offerte. Ensuite, 1,99\u00A0\u20AC par histoire.', pricePaid: '1,99\u00A0\u20AC pour une histoire de n\u2019importe quelle dur\u00E9e.',
@@ -993,8 +993,17 @@ class Component extends DCLogic {
   // The late author can still write and commit until the other one takes the pen back (supabase/pen.sql).
 
   // Ends the 48 hours that are over, and asks which late co-authors have started a draft.
+  // Who is typing right now, for My stories ("Mimi is writing…"). Asked every 15 s, only while the page is on screen.
+  async writingCheck() {
+    if (!api.backendOn || !this.sync || !this.uid || document.visibilityState === 'hidden') return;
+    const { meKey } = this.keys(), was = this.state.writing || [];
+    const ids = this.state.stories.some(s => s.status === 'active' && s.turn !== meKey && this.sync.known(s.id)) ? (await api.writingNow().catch(() => null)) || [] : [];
+    if (ids.join() !== was.join()) this.setState({ writing: ids });
+  }
+
   async penCheck() {
     if (!api.backendOn || !this.sync || !this.uid || this._penBusy) return;
+    this.writingCheck();
     this._penBusy = true; this._penAt = Date.now();
     try {
       const { meKey } = this.keys(), now = Date.now(), mine = this.state.stories.filter(s => this.sync.known(s.id));
@@ -1193,7 +1202,7 @@ class Component extends DCLogic {
     else if (v.myTurn) { const tot = s.chapters.reduce((a, c) => a + words(c.text), 0); sub = withPart + ' \u00B7 ' + L.wordsCount(tot); clock = v.awaiting ? L.noClock : leftDigits(v.left); group = 'mine'; }
     else if (s.partner.invited && !this.flip() && !v.myTurn) { sub = L.withInvitedWait(s.partner.name); clock = L.noClock; group = 'theirs'; }
     else if (s.partner.declined && !this.flip()) { sub = L.withDeclined(s.partner.name) + ' \u00B7 ' + L.declinedNext; clock = ''; group = 'mine'; }
-    else { sub = (v.pending ? withPart : L.isWriting(tn)) + (v.myProposal ? ' \u00B7 ' + L.youProposed : ''); clock = v.awaiting ? L.noClock : leftDigits(v.left); group = 'theirs'; }
+    else { sub = (v.pending ? withPart : (this.state.writing || []).includes(s.id) ? L.isWriting(tn) : L.theirTurnLow(tn)) + (v.myProposal ? ' \u00B7 ' + L.youProposed : ''); clock = v.awaiting ? L.noClock : leftDigits(v.left); group = 'theirs'; }
     const open = () => { const pv = this.state.view; this.setState({ view: { name: 'story', id: s.id, from: pv.name, fromKey: pv.key }, activeCh: null }); window.scrollTo(0, 0); };
     const isClaim = v.eff === 'open' && !v.myTurn && !v.claim && !themLeft;
     const cta = themLeft ? L.inviteSomeoneCta : iLeft ? L.readCta : s.partner.declined && !this.flip() ? L.inviteSomeoneCta : s.partner.invited && !this.flip() && !v.myTurn ? L.openCta2 : isClaim ? L.takePenCta : v.claim && !v.myTurn ? L.openCta2 : v.eff === 'ended' ? (s.titleProposal && s.titleProposal.by !== this.keys().meKey ? L.answerCta : L.readCta) : v.isPaused && !v.myTurn ? L.openCta2 : v.theirProposal ? L.answerCta : L.writeCta;

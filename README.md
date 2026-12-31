@@ -58,6 +58,10 @@ Database functions: `supabase/pen.sql` (run it once in Supabase → SQL Editor).
 
 The card that explains all this is built by `penCard()` in `components/app/logic.js`.
 
+## "Mimi is writing…"
+
+In My stories, the other author's stories say "au tour de Mimi" / "Mimi's turn", or "Mimi est en train d'écrire…" / "Mimi is writing…" when they typed something in the last 45 seconds. Database: `supabase/writing.sql` (until it is run, the app always shows "Mimi's turn"). `writingCheck()` in `logic.js` asks every 15 seconds.
+
 ## Pause
 
 Settings → "Mettre en pause" / "Pause", only on one's own turn and before the deadline: 1 week, 2 weeks or 1 month (the switch opens a window to choose, and is on only once confirmed), as many times as wanted. The author keeps the pen and can go on writing (committing ends the pause), the clock and the reminders stop, both see "Paused until …" (a card for the co-author; next to "Commit" for the author), and the co-author gets an e-mail. The pause ends by itself on the date (e-mail to the author who paused) or earlier by turning the same switch off in Settings (shown in the app only). The time that was left is given back, at least 2 days. Stored in the story as `pause` = `{ by, at, until, resumedAt }`; the deadline is moved as soon as the pause starts, so nothing has to run when it ends.

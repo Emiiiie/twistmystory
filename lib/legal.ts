@@ -166,7 +166,7 @@ function confidentialite(lang: Lang): Section[] {
     ] },
     { h: "Who can see what", p: [
       `<ul>
-<li><b>Your co-author</b> sees your first name, the passages you commit, the notes you send them and everything in your shared notebook, never your e-mail address or your drafts. Once your deadline has passed, they can only see whether you have started a draft, not what it says.</li>
+<li><b>Your co-author</b> sees your first name, the passages you commit, the notes you send them and everything in your shared notebook, never your e-mail address or your drafts. When it is your turn, they can see that you are writing. Once your deadline has passed, they can only see whether you have started a draft, not what it says.</li>
 <li><b>Anyone with a story’s reading link</b> can read it, with both authors’ first names, but never the notes between the authors nor their notebook.</li>
 <li><b>Our providers</b>, only to make the app work: Vercel (hosting), Supabase (accounts and database${OWNER.dataRegion.en ? `, region: ${OWNER.dataRegion.en}` : ""}), Resend (sending e-mails).</li>
 </ul>`,
@@ -207,7 +207,7 @@ function confidentialite(lang: Lang): Section[] {
     ] },
     { h: "Qui voit quoi", p: [
       `<ul>
-<li><b>Votre coauteur</b> voit votre prénom, les passages que vous validez, les petits mots que vous lui envoyez et tout ce qui est dans votre carnet à deux, jamais votre adresse e-mail ni vos brouillons. Une fois votre délai écoulé, cette personne voit seulement si vous avez commencé un brouillon, pas ce qu’il contient.</li>
+<li><b>Votre coauteur</b> voit votre prénom, les passages que vous validez, les petits mots que vous lui envoyez et tout ce qui est dans votre carnet à deux, jamais votre adresse e-mail ni vos brouillons. Quand c’est votre tour, cette personne peut voir que vous êtes en train d’écrire. Une fois votre délai écoulé, elle voit seulement si vous avez commencé un brouillon, pas ce qu’il contient.</li>
 <li><b>Toute personne qui a le lien de lecture</b> d’une histoire peut la lire, avec les prénoms des deux auteurs, mais jamais les petits mots échangés entre eux ni leur carnet.</li>
 <li><b>Nos prestataires</b>, uniquement pour faire fonctionner l’app : Vercel (hébergement), Supabase (comptes et base de données${OWNER.dataRegion.fr ? `, région : ${OWNER.dataRegion.fr}` : ""}), Resend (envoi des e-mails).</li>
 </ul>`,

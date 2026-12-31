@@ -320,6 +320,12 @@ export async function lateDrafts() {
   return error || !Array.isArray(data) ? null : data.map((x) => (typeof x === "string" ? x : x.late_drafts));
 }
 
+// Stories where the other author is typing right now (supabase/writing.sql). null: couldn't be asked.
+export async function writingNow() {
+  const { data, error } = await sb.rpc("writing_now");
+  return error || !Array.isArray(data) ? null : data.map((x) => (typeof x === "string" ? x : x.writing_now));
+}
+
 // { ok, waiting }: waiting = the late author has a draft and gets 48 hours first. null: not reached.
 export async function takePen(id) {
   const { data, error } = await sb.rpc("take_pen", { p_id: id });
