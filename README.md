@@ -9,8 +9,8 @@ This is the `beta` branch, served at **beta.twistmystory.com**. The live market 
 - **Step 2 (done): Supabase.** Real accounts (sign-up, sign-in, forgotten password, profile), stories saved in the database and shared between the two authors (refreshed every 15 s and when the tab comes back), invitation links `/j/<id>` and public reading pages `/r/<id>`. Unvalidated drafts are saved in the account too (table `drafts`, readable only by their writer, never by the co-author), so they follow the writer on every device. The database structure is in `supabase/schema.sql` (run it in Supabase → SQL Editor). Google / Apple sign-in buttons are hidden until set up.
 - **Step 3: Resend (e-mails).** Account e-mails (password reset, e-mail change…) are sent by Supabase through Resend SMTP, with the templates in `supabase/emails/`. App e-mails are sent by the server (`lib/emails.ts` for the content, `lib/server.ts` for who gets what):
   - `POST /api/welcome` — called by the app right after sign-up: welcome e-mail (accounts less than an hour old only);
-  - `POST /api/notify` — called by the app after a save or when an invitation is accepted: invitation of a past co-author, invitation accepted, "your turn", pen taken / more time given, story paused, story woken up, "story finished";
-  - `GET /api/cron/reminders` — called every hour by Supabase (pg_cron): reminder 2 days before the deadline (1 day for 3-day turns, none after extra time was given); "the pause is over" to the author who paused; when the deadline passes, "time's up" to the late author and "your call" to the other; then "story asleep" (to both authors);
+  - `POST /api/notify` — called by the app after a save or when an invitation is accepted: invitation of a past co-author, invitation accepted, "your turn", pen taken back, the 48 hours of a late author, story paused, "story finished";
+  - `GET /api/cron/reminders` — called every hour by Supabase (pg_cron): reminder 2 days before the deadline (1 day for 3-day turns); "the pause is over" to the author who paused; when the deadline passes, one e-mail to the late author and one to the other; a reminder to both a week later and a last one a month later if nobody moved; the start, last 6 hours and end of the 48 hours (see below);
   - `/api/unsubscribe` — "stop reminders" link: the page asks for a click on a button first (`GET`), then turns reminders off (`POST`), because e-mail security scanners open links on their own.
   - "Manage notifications" link (`/?account=notifications`): opens My account → Notifications (after signing in if needed), where the "Reminders before the deadline" switch saves `profiles.no_reminders`.
   Each e-mail is sent once (table `notifications`). Server variables (Vercel, Sensitive, beta): `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `CRON_SECRET`.
@@ -43,9 +43,22 @@ Once the co-author declined or the invitation was cancelled, the owner can "Supp
 
 The buttons that send an invitation (`/j/<id>`) or a story (`/r/<id>`) fill in the link only: no ready-made message and no e-mail subject, the words are the sender's own. Messaging apps show a card under the link, built by `lib/preview.ts` ("Emie vous invite à écrire une histoire à deux", or the story's title and its authors), in the language of the story's creator, with the picture `public/icons/link-preview.png`.
 
+## The deadline has passed
+
+Database functions: `supabase/pen.sql` (run it once in Supabase → SQL Editor). The rules, with Tonny late and Jean waiting:
+
+- Tonny can still write and commit, as long as Jean hasn't taken the pen back. There is no "give more time" button and stories never fall asleep.
+- Tonny has no draft: "Reprendre la plume" / "Take the pen back" gives Jean the pen at once (`take_pen`).
+- Tonny has a draft (even one started late): the same button starts 48 hours (`penClaim` in the story). Tonny gets an e-mail at the start and one 6 hours before the end. If the draft is committed, the story goes on as usual.
+- The 48 hours end (`settle_pen`, called by the app or the hourly job): the pen and a full turn go to Jean, but Tonny can still commit until Jean writes the first words (`lateOk` in the story, cleared by Jean's app). A passage that reaches the server too late is not added: `StorySync.save` refuses it and the text goes back to the draft.
+- A draft never disappears: during the other author's turn it stays on screen and can be edited, not committed.
+- The other author only ever learns whether a draft exists, and only after the deadline (`late_drafts`), never what it says.
+
+The card that explains all this is built by `penCard()` in `components/app/logic.js`.
+
 ## Pause
 
-Settings → "Mettre en pause" / "Pause", only on one's own turn and before the deadline: 1 week, 2 weeks or 1 month (the switch opens a window to choose, and is on only once confirmed), as many times as wanted. The author keeps the pen and can go on writing (committing ends the pause), the clock and the reminders stop, both see "Paused until …" (a card for the co-author; next to "Commit" for the author), and the co-author gets an e-mail. The pause ends by itself on the date (e-mail to the author who paused) or earlier by turning the same switch off in Settings (shown in the app only). The time that was left is given back, at least 2 days. Stored in the story as `pause` = `{ by, at, until, resumedAt }`; the deadline is moved as soon as the pause starts, so nothing has to run when it ends. Not to be confused with "asleep" (nobody wrote; whoever wakes the story takes the pen).
+Settings → "Mettre en pause" / "Pause", only on one's own turn and before the deadline: 1 week, 2 weeks or 1 month (the switch opens a window to choose, and is on only once confirmed), as many times as wanted. The author keeps the pen and can go on writing (committing ends the pause), the clock and the reminders stop, both see "Paused until …" (a card for the co-author; next to "Commit" for the author), and the co-author gets an e-mail. The pause ends by itself on the date (e-mail to the author who paused) or earlier by turning the same switch off in Settings (shown in the app only). The time that was left is given back, at least 2 days. Stored in the story as `pause` = `{ by, at, until, resumedAt }`; the deadline is moved as soon as the pause starts, so nothing has to run when it ends.
 
 ## Updates
 

@@ -24,7 +24,7 @@ export function when(ms: number, lang: Lang): string {
     const day = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: tz }).format(d);
     const h = Number(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", hourCycle: "h23", timeZone: tz }).format(d).replace(/\D/g, ""));
     const m = Number(new Intl.DateTimeFormat("fr-FR", { minute: "numeric", timeZone: tz }).format(d));
-    return `${day} à ${h} h${m ? String(m).padStart(2, "0") : ""}`;
+    return `${day} à ${h} h${m ? "\u00a0" + String(m).padStart(2, "0") : ""}`;
   }
   const day = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: tz }).format(d).replace(",", "");
   const t = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: tz }).format(d).toLowerCase().replace(":00", "").replace(/\s/, " ");
@@ -204,8 +204,8 @@ export function reminderMail(o: { lang: Lang; from: string; story: string; deadl
       kicker: fr ? left : (one ? "1 day left" : "2 days left"),
       heading: fr ? "Délai bientôt écoulé !" : "Time is almost up!",
       body: fr
-        ? `Il vous reste ${one ? "un jour" : "2 jours"} pour écrire la suite de ${storyRef("fr", o.story, o.from)}. Attention, votre tour se termine ${b(when(o.deadline, "fr"))}&nbsp;! Passé ce délai, c’est à ${esc(o.from)} de décider&nbsp;: écrire la suite ou vous laisser du temps supplémentaire.`
-        : `You have ${one ? "1 day" : "2 days"} left to write what comes next in ${storyRef("en", o.story, o.from)}. Heads up, your turn ends ${b(when(o.deadline, "en"))}! After that, it’s up to ${esc(o.from)}: write what comes next, or give you extra time.`,
+        ? `Votre tour dans ${storyRef("fr", o.story, o.from)} se termine ${b(when(o.deadline, "fr"))}. Passé ce délai, ${esc(o.from)} pourra décider de reprendre la plume, et ce sera alors à son tour d’écrire la suite.`
+        : `Your turn in ${storyRef("en", o.story, o.from)} ends ${b(when(o.deadline, "en"))}. After that, ${esc(o.from)} can decide to take the pen back, and it will then be their turn to write what comes next.`,
       cta: { label: fr ? "Reprendre l’histoire" : "Back to the story", url: o.url },
       manage: o.manage,
     }),
@@ -213,8 +213,17 @@ export function reminderMail(o: { lang: Lang; from: string; story: string; deadl
 }
 
 // " de <i>Title</i>" / " in <i>Title</i>", or "" when the story has no title (the sentence then stays short).
-const ofTitle = (lang: Lang, title: string, en = "in") => (title ? ` ${lang === "fr" ? "de" : en} <i>${esc(title)}</i>` : "");
-const ofTitlePlain = (lang: Lang, title: string, en = "in") => (title ? ` ${lang === "fr" ? "de" : en} ${title}` : "");
+// French contraction: "la suite de Le Phare" → "la suite du Phare".
+const ofTitleWith = (lang: Lang, title: string, en: string, mark: (s: string) => string) => {
+  if (!title) return "";
+  if (lang !== "fr") return ` ${en} ${mark(title)}`;
+  const m = /^(Le|Les) (?=\S)/.exec(title);
+  return m ? ` ${m[1] === "Le" ? "du" : "des"} ${mark(title.slice(m[0].length))}` : ` de ${mark(title)}`;
+};
+const ofTitle = (lang: Lang, title: string, en = "in") => ofTitleWith(lang, title, en, (s) => `<i>${esc(s)}</i>`);
+const ofTitlePlain = (lang: Lang, title: string, en = "in") => ofTitleWith(lang, title, en, (s) => s);
+// French punctuation: no line break before "!", "?" and ":".
+const nb = (html: string) => html.replace(/ ([!?:])/g, "&nbsp;$1");
 // "de Mimi" / "d’Emie" (French elision before a vowel).
 const deName = (n: string) => (/^[aeiouyàâäéèêëîïôöùûü]/i.test(n) ? "d’" : "de ") + n;
 
@@ -223,8 +232,8 @@ export function lateMail(o: { lang: Lang; from: string; story: string; url: stri
   const fr = o.lang === "fr";
   const subject = fr ? "Votre délai est écoulé" : "Your time is up";
   const text = (h: (s: string) => string, t: string) => fr
-    ? `Vous n’avez pas validé votre suite${t} à temps. ${h(o.from)} peut maintenant écrire la suite ou vous laisser plus de temps. Vous recevrez un e-mail dès que ${h(o.from)} aura choisi.`
-    : `You didn’t commit your part${t} in time. ${h(o.from)} can now write what comes next or give you more time. You’ll get an e-mail as soon as ${h(o.from)} has chosen.`;
+    ? `Vous pouvez encore écrire et valider votre suite${t}, mais faites vite : ${h(o.from)} peut maintenant décider de reprendre la plume !`
+    : `You can still write and commit your part${t}, but be quick: ${h(o.from)} can now decide to take the pen back!`;
   return {
     subject,
     html: layout({
@@ -232,48 +241,106 @@ export function lateMail(o: { lang: Lang; from: string; story: string; url: stri
       preheader: text((x) => x, ofTitlePlain(o.lang, o.story, "of")),
       kicker: fr ? "Délai écoulé" : "Time’s up",
       heading: fr ? "Votre délai s’est écoulé !" : "Your time is up!",
-      body: text(esc, ofTitle(o.lang, o.story, "of")),
+      body: nb(text(esc, ofTitle(o.lang, o.story, "of"))),
+      cta: { label: fr ? "Écrire la suite" : "Write what comes next", url: o.url },
+      manage: o.manage,
+    }),
+  };
+}
+
+// 07b — the deadline passed (sent to the other author, who may take the pen back). o.from: the late author.
+// o.draft: they have started writing, so they would get 48 more hours.
+export function chooseMail(o: { lang: Lang; from: string; story: string; draft: boolean; url: string; manage: Layout["manage"] }): Mail {
+  const fr = o.lang === "fr";
+  const subject = fr ? "Vous pouvez reprendre la plume" : "You can take the pen back";
+  const text = (h: (s: string) => string, t: string) => o.draft
+    ? (fr
+      ? `${h(o.from)} n’a pas validé sa suite${t} à temps, mais a commencé un texte. Vous pouvez attendre, ou reprendre la plume : ${h(o.from)} aura alors encore 48 h pour valider, sinon ce sera à vous.`
+      : `${h(o.from)} didn’t commit their part${t} in time, but has started writing. You can wait, or take the pen back: ${h(o.from)} will then have 48 more hours to commit, otherwise it’s your turn.`)
+    : (fr
+      ? `${h(o.from)} n’a pas écrit la suite${t} à temps. Vous pouvez reprendre la plume dès maintenant si vous le souhaitez.`
+      : `${h(o.from)} didn’t write their part${t} in time. You can take the pen back right now if you like.`);
+  return {
+    subject,
+    html: layout({
+      lang: o.lang, title: subject,
+      preheader: text((x) => x, ofTitlePlain(o.lang, o.story, "of")),
+      kicker: fr ? "Délai écoulé" : "Time’s up",
+      heading: fr ? `Le délai ${deName(o.from)} s’est écoulé !` : `${o.from}’s time is up!`,
+      body: nb(text(esc, ofTitle(o.lang, o.story, "of"))),
       cta: { label: fr ? "Voir l’histoire" : "See the story", url: o.url },
       manage: o.manage,
     }),
   };
 }
 
-// 07b — the deadline passed (sent to the other author, who now chooses). o.from: the late author.
-export function chooseMail(o: { lang: Lang; from: string; story: string; url: string; manage: Layout["manage"] }): Mail {
+// 07c — the other author asked for the pen: the late author has until o.until to commit their draft.
+// Sent when it starts, then 6 hours before the end (o.last).
+export function claimMail(o: { lang: Lang; from: string; story: string; until: number; last: boolean; url: string; manage: Layout["manage"] }): Mail {
   const fr = o.lang === "fr";
-  const subject = fr ? "À vous de choisir !" : "Your call!";
+  const subject = o.last
+    ? (fr ? "Dernières heures pour valider votre texte" : "Last hours to commit your text")
+    : (fr ? "Plus que 48 h pour valider votre texte" : "Only 48 hours left to commit your text");
+  const text = (h: (s: string) => string, t: string, w: string) => o.last
+    ? (fr ? `Votre brouillon n’est pas encore validé. Après ${w}, la plume passera à ${h(o.from)}.` : `Your draft isn’t committed yet. After ${w}, the pen goes to ${h(o.from)}.`)
+    : (fr ? `Vous avez jusqu’au ${w} pour valider votre suite${t}. Sinon, la plume passera à ${h(o.from)} !` : `You have until ${w} to commit your part${t}. Otherwise, the pen goes to ${h(o.from)}!`);
+  // "le mardi 5 janvier à 18 h" after "Après"
+  const at = (o.last && fr ? "le " : "") + when(o.until, o.lang);
   return {
     subject,
     html: layout({
       lang: o.lang, title: subject,
-      preheader: fr ? `Le délai ${deName(o.from)} est écoulé : écrivez la suite à sa place ou laissez-lui plus de temps.` : `${o.from}’s time is up: write what comes next yourself or give them more time.`,
-      kicker: fr ? "À vous de choisir" : "Your call",
-      heading: fr ? `Le délai ${deName(o.from)} s’est écoulé !` : `${o.from}’s time is up!`,
-      body: fr
-        ? `${esc(o.from)} n’a pas validé sa suite${ofTitle("fr", o.story)} à temps. À vous de choisir&nbsp;: écrire la suite de l’histoire, ou lui laisser plus de temps.`
-        : `${esc(o.from)} didn’t commit their part${ofTitle("en", o.story, "of")} in time. It’s your call: write what comes next, or give them more time.`,
-      cta: { label: fr ? "Choisir" : "Choose", url: o.url },
+      preheader: text((x) => x, ofTitlePlain(o.lang, o.story, "of"), at),
+      kicker: fr ? (o.last ? "Dernières heures" : "Plus que 48 h") : (o.last ? "Last hours" : "48 hours left"),
+      heading: subject,
+      body: nb(text(esc, ofTitle(o.lang, o.story, "of"), b(at))),
+      cta: { label: o.last ? (fr ? "Valider mon texte" : "Commit my text") : (fr ? "Finir mon texte" : "Finish my text"), url: o.url },
       manage: o.manage,
     }),
   };
 }
 
-// 07c — the other author gave more time (sent to the late author). o.from: the one who gave time.
-export function grantedMail(o: { lang: Lang; from: string; story: string; deadline: number; url: string; manage: Layout["manage"] }): Mail {
+// 07e — the 48 hours are over: the pen is theirs. o.from: the late author. o.open: they can still commit until this one starts writing.
+export function wonMail(o: { lang: Lang; from: string; story: string; open: boolean; url: string; manage: Layout["manage"] }): Mail {
   const fr = o.lang === "fr";
-  const subject = fr ? `${o.from} vous laisse plus de temps !` : `${o.from} is giving you more time!`;
+  const subject = fr ? "La plume est à vous !" : "The pen is yours!";
+  const text = (h: (s: string) => string, t: string, t2: string) => fr
+    ? `${h(o.from)} n’a pas validé son texte à temps. À vous d’écrire la suite${t} !${o.open ? ` ${h(o.from)} peut encore valider tant que vous n’avez pas commencé à écrire.` : ""}`
+    : `${h(o.from)} didn’t commit their text in time. It’s your turn to write what comes next${t2}!${o.open ? ` ${h(o.from)} can still commit until you start writing.` : ""}`;
   return {
     subject,
     html: layout({
       lang: o.lang, title: subject,
-      preheader: fr ? `Vous avez jusqu’au ${when(o.deadline, "fr")} pour écrire la suite.` : `You have until ${when(o.deadline, "en")} to write what comes next.`,
-      kicker: fr ? "Temps accordé" : "More time",
+      preheader: text((x) => x, ofTitlePlain(o.lang, o.story), ofTitlePlain(o.lang, o.story)),
+      kicker: fr ? "À vous" : "Your turn",
       heading: subject,
-      body: fr
-        ? `Bonne nouvelle&nbsp;: vous avez jusqu’au ${b(when(o.deadline, "fr"))} pour écrire la suite${ofTitle("fr", o.story)}.`
-        : `Good news: you have until ${b(when(o.deadline, "en"))} to write what comes next${ofTitle("en", o.story)}.`,
+      body: nb(text(esc, ofTitle(o.lang, o.story), ofTitle(o.lang, o.story))),
       cta: { label: fr ? "Écrire la suite" : "Write what comes next", url: o.url },
+      manage: o.manage,
+    }),
+  };
+}
+
+// 07f — nobody moved since the deadline: a week later, then a last one a month later (o.last). To both authors.
+// o.late: this person holds the pen; otherwise they may take it back.
+export function nudgeMail(o: { lang: Lang; from: string; story: string; late: boolean; last: boolean; url: string; manage: Layout["manage"] }): Mail {
+  const fr = o.lang === "fr";
+  const subject = o.last ? (fr ? "Et si vous repreniez votre histoire ?" : "How about picking your story back up?") : (fr ? "Rappel pour votre histoire" : "A reminder about your story");
+  const Ref = (h: (s: string) => string) => o.story ? (h === esc ? `<i>${esc(o.story)}</i>` : o.story) : (fr ? "Votre histoire" : "Your story");
+  const text = (h: (s: string) => string) => o.last
+    ? (fr ? `${Ref(h)} n’a pas eu de suite depuis un moment, mais il suffit que l’un de vous deux écrive la suite pour que l’histoire reparte !` : `Nothing has been added to ${o.story ? Ref(h) : "your story"} for a while, but it only takes one of you writing what comes next to get it going again!`)
+    : o.late
+      ? (fr ? "Votre histoire n’a pas eu de suite depuis un petit moment, sachez que vous pouvez encore écrire et valider la suite de votre histoire !" : "Nothing has been added to your story for a little while. You can still write and commit what comes next!")
+      : (fr ? `Votre histoire n’a pas eu de suite depuis un petit moment, vous pouvez continuer d’attendre ${h(o.from)} ou décider de reprendre la plume !` : `Nothing has been added to your story for a little while. You can keep waiting for ${h(o.from)}, or decide to take the pen back!`);
+  return {
+    subject,
+    html: layout({
+      lang: o.lang, title: subject,
+      preheader: text((x) => x),
+      kicker: o.story || (fr ? `Avec ${o.from}` : `With ${o.from}`),
+      heading: subject,
+      body: nb(text(esc)),
+      cta: { label: fr ? "Reprendre l’histoire" : "Back to the story", url: o.url },
       manage: o.manage,
     }),
   };
@@ -367,48 +434,6 @@ export function inactiveMail(o: { lang: Lang; date: number; url: string }): Mail
         ? `Vous ne vous êtes pas connecté à Twist My Story depuis 3 ans. Pour protéger vos données, votre compte sera supprimé le ${b(day)}.<br><br>Pour le garder, il suffit de vous connecter une fois d’ici là. Sinon, vos passages validés resteront dans les histoires de vos coauteurs, signés « Ancien auteur ».`
         : `You haven’t signed in to Twist My Story for 3 years. To protect your data, your account will be deleted on ${b(day)}.<br><br>To keep it, just sign in once before then. Otherwise, the passages you committed will stay in your co-authors’ stories, signed “Former author”.`,
       cta: { label: fr ? "Garder mon compte" : "Keep my account", url: o.url },
-    }),
-  };
-}
-
-// 09 — nobody wrote in time: the story fell asleep (sent to both authors). o.story: own title, empty when it has none.
-export function asleepMail(o: { lang: Lang; other: string; story: string; url: string; manage: Layout["manage"] }): Mail {
-  const fr = o.lang === "fr";
-  const subject = fr ? "Votre histoire s’est endormie" : "Your story has fallen asleep";
-  const ref = storyRef(o.lang, o.story, o.other);
-  return {
-    subject,
-    html: layout({
-      lang: o.lang, title: subject,
-      preheader: fr ? "Personne n’a écrit la suite à temps. La première personne qui la réveille reprend la plume." : "Nobody wrote what comes next in time. The first one to wake it takes the pen.",
-      kicker: fr ? "Endormie" : "Asleep",
-      heading: fr ? "Votre histoire s’est endormie…" : "Your story has fallen asleep…",
-      body: fr
-        ? `Personne n’a écrit la suite de ${ref} à temps. Pas de panique, rien n’est perdu&nbsp;! La première personne qui la réveille reprend la plume.`
-        : `Nobody wrote what comes next in ${ref} in time. Don’t worry, nothing is lost! The first one to wake it takes the pen.`,
-      cta: { label: fr ? "Réveiller l’histoire" : "Wake the story", url: o.url },
-      manage: o.manage,
-    }),
-  };
-}
-
-// 10 — the other author woke the story up and took the pen. o.story: own title, empty when it has none.
-export function wokenMail(o: { lang: Lang; from: string; story: string; url: string; manage: Layout["manage"] }): Mail {
-  const fr = o.lang === "fr";
-  const subject = fr ? `${o.from} a réveillé votre histoire !` : `${o.from} woke your story up!`;
-  const ref = storyRef(o.lang, o.story);
-  return {
-    subject,
-    html: layout({
-      lang: o.lang, title: subject,
-      preheader: fr ? `${o.from} a repris la plume. Vous recevrez un e-mail dès que ce sera à vous !` : `${o.from} picked the pen back up. You’ll get an e-mail as soon as it’s your turn!`,
-      kicker: fr ? "Réveillée" : "Awake again",
-      heading: subject,
-      body: fr
-        ? `${esc(o.from)} a repris la plume de ${ref}. Vous recevrez un e-mail dès que ce sera à vous&nbsp;!`
-        : `${esc(o.from)} picked the pen back up in ${ref}. You’ll get an e-mail as soon as it’s your turn!`,
-      cta: { label: fr ? "Voir l’histoire" : "See the story", url: o.url },
-      manage: o.manage,
     }),
   };
 }

@@ -47,7 +47,7 @@ Twist My Story: a web app where two people write a story together, taking turns,
 - `components/app/H.js`: elements with hover / focus / pressed styles (`sHover`, `sFocus`, `sActive`). `sx.js`: inline CSS strings to React styles.
 - `app/ds.css` + `app/app.css`: styles of the mockup. `public/icons/`: logo and icons (keep them all in this folder).
 - `components/app/Notebook.jsx`, `notebookEditor.js`, `notebookImages.js`, `notebookDoc.js`: the notebook shared by the two authors (see README). Database: `supabase/notebook.sql`.
-- `components/app/backend.js`: Supabase (auth, story sync, invitations, public pages). `supabase/schema.sql`: database structure; when it changes, give the owner the new SQL to run in Supabase → SQL Editor.
+- `components/app/backend.js`: Supabase (auth, story sync, invitations, public pages). `supabase/schema.sql` (and `pen.sql`, `notebook.sql`): database structure; when it changes, give the owner the new SQL to run in Supabase → SQL Editor.
 - Steps 1 (screens) and 2 (Supabase) are done. Next: Resend (step 3). See `README.md`.
 
 ## Design reference: `design-handoff/`

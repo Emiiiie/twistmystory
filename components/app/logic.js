@@ -39,9 +39,8 @@ const STR = {
     acct: { title: 'My account', delLink: 'Delete my account', delHead: 'Delete my account?', delBody: 'Your information will be erased. Passages you already committed stay in your co-authors\u2019 stories, signed \u201CFormer author\u201D.', delCheck: 'I understand, this is permanent.', delCta: 'Delete permanently', delCancel: 'Cancel', delBusy: 'Deleting\u2026', delDone: 'Your account has been deleted.', ntHead: 'Notifications', ntRem: 'Reminders before the deadline', ntRemDesc: 'A short note 2 days before the end of your turn (1 day for 3-day turns).', ntAlways: 'Whatever you choose, you\u2019ll always be told when it\u2019s your turn to write, when your co-author is waiting for you and when a story ends.', ntOn: 'Reminders turned on.', ntOff: 'Reminders turned off.', infoHead: 'Your details', lastPh: 'Not provided', edit: 'Edit details', first: 'First name', last: 'Last name (optional)', email: 'E-mail', save: 'Save changes', emailNote: 'We\u2019ll send a confirmation link to the new address. The change applies once you click it.', pwHead: 'Password', viaText: w => 'You sign in with ' + w + '. No password to manage here: everything goes through your ' + w + ' account.', pwLast: '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 \u00B7 changed 3 months ago', pwChange: 'Change my password', pwCurrent: 'Current password', pwNew: 'New password', pwSave: 'Update password', pwForgotPre: 'Forgot your current one? ', pwForgotLink: 'Get a reset link by e-mail', errCur: 'Enter your current password.', errNew: 'The new password needs at least 8 characters.', toastSaved: 'Details saved.', toastEmail: n => 'Details saved. A confirmation link is on its way to ' + n + '.', toastPw: 'Password updated.', toastReset: n => 'A reset link is on its way to ' + n + '.' }, menuSignOut: 'Sign out', toastAccount: 'Account settings are not wired up in this prototype.', toastSignOut: 'Signed out. In a prototype, nothing to sign back into.',
     langLabel: 'EN', switchLang: 'Passer en français', locale: 'en-US', partnerView: 'Partner view', partner: 'Partner',
     myStories: 'My Stories', emptyHead: 'Your shelf is empty.', emptyLead: 'One first line, and everything begins.', emptyCta: 'Start a story', beginNew: 'Begin a new story \u2192', beginNewShort: 'New story', tagline: 'Two pens, one story, no take-backs.', yourPen: 'Your turn to write what happens next!', theirPen: 'Stories being written',
-    noMine: 'Nothing waits on you. Enjoy it while it lasts.', backHome: '\u2190 My stories', backLibrary: '\u2190 Library', asleepEnded: 'Asleep & ended', tenDollars: '',
-    asleepSection: 'Asleep', library: 'Library', tenReopen: '', wakeCta: 'Wake it \u2192',
-    asleepNote: 'Whoever wakes it takes the pen.',
+    noMine: 'Nothing waits on you. Enjoy it while it lasts.', backHome: '\u2190 My stories', backLibrary: '\u2190 Library', tenDollars: '',
+    library: 'Library', tenReopen: '',
     editSettings: 'Settings', colorBtn: 'Color', qrShow: 'Show the QR code', qrShort: 'QR code', qrHide: 'Hide the QR code', qrScan: 'Scan it with a phone', qrFriends: 'Let your friends scan this code', qrCoauthor: 'Let your co-author scan this code', shrSend: 'Send the story', colorHead: 'Your color', close: 'Close', turnsHead: 'Turn length', perPropose: n => 'Suggest it to ' + cap(n), perSent: per => cap(per) + ' suggested', perWait: n => 'Waiting for ' + cap(n), perWithdraw: 'Withdraw', perAskTitle: (n, per) => cap(n) + ' suggests ' + per + ' per turn', perAskLine: 'If you accept, it will apply from the next turn.', perAccept: 'Accept', perKeep: per => 'Keep ' + per, perYes: n => cap(n) + ' accepted', perYesLine: per => cap(per) + ' per turn, starting with the next turn.', perNo: (n, per) => cap(n) + ' would rather keep ' + per + ' per turn', perOk: 'Got it', inkDialogTitle: 'Your ink color', inviteLinkKicker: 'Invitation link', readBack: '\u2190 Back', readPreviewCta: 'See the public page', readTheEnd: 'The End', readMeta: (t, w) => t + (t === 1 ? ' turn' : ' turns') + ' \u00B7 ' + w + ' words', readInProgress: 'still being written', readSeriesHead: 'In this series', readCtaTitle: 'What if the next one were yours?', readCtaBody: 'You write a page. Someone else writes the next. Then it\u2019s you again, and you never know what\u2019s waiting. Nobody knows the ending, not even you.', readCtaBtn: 'Start a story', readCtaResume: 'Resume my story', themLeftKicker: 'Co-author gone', themLeftTitle: n => n + ' left the story', themLeftBody: 'Your pages are kept: they\u2019re what your next co-author will read first. Who would you like to invite instead?', withLeft: n => n + ' left', shelveCta: 'Put it in the library', shelvedOn: d => 'Stopped on ' + d, unshelveCta: 'Pick this story back up', ctaSaveCont: 'Save and continue', randomKicker: 'Finding a co-author', matchedKicker: 'Match found', matchedTitle: n => 'You\u2019re writing with ' + n, matchedLine: (n, g, p) => n + ' has already started. Read their first turn, then pick up the pen. Your ' + p + ' clock has started.', matchedLineFirst: (n, g, p) => n + ' takes the other pen. Your ' + p + ' clock has started: the first turn is yours.', matchedLineSecond: (n, g, p) => n + ' has the pen for the first turn. Their ' + p + ' clock has started. You\u2019ll see their text as soon as they commit it.', randomTitle: 'Matching in progress', randomLine: 'A stranger will take the other pen soon. You can write the beginning in the meantime, they won\u2019t see anything until you commit. The clock only starts when they join.', waitRandomLine: p => 'Your turn is committed. We\u2019re still looking for your co-author. Their ' + p + ' clock starts as soon as someone joins.', clockOnMatch: 'The clock starts once a co-author joins', invTitle: 'Invite your co-author', invSend: 'Send this link to the person you want to write with.', invOrCopy: 'If the button doesn\u2019t work, copy this link:', invSendColon: 'Send this link to the person you want to write with:', invStep1: 'Send the link', invStep2: 'Write the beginning of the story', invByMail: 'By e-mail', invBySms: 'By text', invShareCta: 'Send the invitation', invCopyMsg: 'Copy the message', invWhatsApp: 'WhatsApp', invMsgLbl: 'Your message', invGmail: 'Gmail', invOtherMail: 'Other e-mail', invAcceptNote: n => 'You\u2019ll get an e-mail as soon as ' + (n || 'your friend') + ' accepts.', copyInvite: 'Copy invitation link', inviteHint: 'Send this to your co-author. Whoever accepts the invitation takes the other pen.', copyLink: 'Copy link', editChapterTitle: 'Edit chapter title', editStoryTitle: 'Edit story title', storyTitleDialog: 'Story title', toastTitleSaved: 'Title updated.',
     blankPage: 'Blank page. Yours. Chapter 1 is where the whole thing starts, so no pressure.',
     suggestLink: 'Opening ideas', suggestBrowse: 'Browse ideas', suggestPrev: 'Previous', suggestPick: 'Choose →', suggestKicker: 'Opening idea', suggestUse: 'Start with this', suggestNext: 'Another one', suggestClose: 'Close', openings: ["I look at my watch and a wave of panic washes over me. I grab my things and run as fast as I can, but too late: the train is pulling out…","Someone knocks at my door. I’m not expecting anyone tonight. I open it carefully, and a cry escapes me. A baby is asleep on my doormat, an envelope resting on its belly.","That’s the fifth time this customer has returned the book he just bought. Five times in a month. As I put it back on the shelf, a scrap of paper slips out.","I look around, dazed. Where am I? A few yards away, I can see my boat run aground, in a sorry state.","That’s it, everything’s ready. My stomach knots at the thought of what awaits me tomorrow. I slip my plane ticket into my bag and go up to bed.","Today, a mark appeared on my wrist. I’ll remember for the rest of my life the look of horror on my mother’s face when she saw it."],
@@ -54,41 +53,25 @@ const STR = {
     nameThisStory: 'Name this story\u2026', defaultTitle: 'Default title', remove: 'Remove', dontName: 'Leave this chapter unnamed', chooseLater: 'Choose title later', optional: '(optional)', chapterHint: 'Your turn opens chapter 1.', chapterHintOpens: n => 'Your turn opens chapter ' + n + '.', chapterHintStarted: 'Everything written so far becomes Chapter 1, at the very top. Your turn opens Chapter 2.',
     newChapter: 'New chapter', createChapters: 'Create chapters', firstChapter: 'Chapter 1', nameThisChapter: 'Name this chapter\u2026 (optional)', nameThisChapterEdit: 'Name this chapter\u2026', nameItOne: 'Name it: \u201COne\u201D works fine',
     rescue10: 'Wake it & take the pen', rescueReopen: '',
-    graceKicker: t => 'Last call \u00B7 ' + t + ' before the pen is up for grabs',
-    graceDur: d => d === 1 ? '24 hours' : d + ' days',
-    graceMineTitle: (per, dur) => 'Your ' + per + ' ran out. ' + cap(dur) + ' more have been granted to you.',
-    graceTheirsTitle: (n, per, dur) => cap(n) + '\u2019s ' + per + ' ran out. ' + cap(dur) + ' more have been granted.',
-    graceMineLine: (dur, n) => 'This extra time is granted once per person. In ' + dur + ', if you have still not written, ' + cap(n) + ' may either take the pen and write the next chapter, or grant you more time.',
-    graceTheirsLine: (n, dur) => 'This extra time is granted once per person. In ' + dur + ', if ' + cap(n) + ' has still not written, you may either take the pen and write the next chapter yourself, or grant more time. Either way the ball comes back to you.',
-    graceTheirsNote: n => cap(n) + '\u2019s turn ran out. A 24-hour bonus has been granted.',
-    graceExpired: 'Turn ran out',
-    graceTag: 'Last call', openTag: 'Time\u2019s up', openDirectTag: 'Pen passed on', claimTag: 'Yours now', claimCta: 'Take the pen or give extra time \u2192', claimAgainCta: 'Take the pen \u2192', claimAgainTitle: n => cap(n) + '\u2019s turn ran out again.', claimTitle: n => cap(n) + '\u2019s turn ran out.', beforePenPlain: 'before the pen is up for grabs', beforeSleepPlain: n => 'before it sleeps: ' + cap(n) + ' may take the pen at any moment', beforeSleep: t => t + ' before it sleeps', beforePen: t => t + ' before the pen is up for grabs',
-    openKicker: t => 'Turn ran out',
-    openOfferTitle: n => cap(n) + '\u2019s turn ran out. The ball is back in your court.',
-    openOfferLine: (n, per) => 'You can either take the pen and write what happens next, or give ' + cap(n) + ' some extra time.',
-    openLateTitle: n => 'Last call is over. ' + cap(n) + ' may take the pen now.',
-    openDirectTitle: (per, n) => 'Your ' + per + ' ran out.',
-    openDirectLine: n => 'But nothing is lost: ' + cap(n) + ' can either write what happens next, or give you some extra time.',
-    openLateLine: n => 'The chapter is still yours until ' + cap(n) + ' claims it. Write now and the story is back on its clock.',
-    leaveLabel: (n, per) => 'Leave ' + per + ' to ' + cap(n),
-    takePen: 'Take the pen', takePenCta: 'Take the pen \u2192', letSleep: 'Let it sleep',
-    openAgainTitle: n => cap(n) + '\u2019s turn ran out again.',
-    grantedKicker: 'Extra time granted', grantedTag: n => 'turn extended by ' + cap(n),
-    claimedTag: 'pen claimed', claimedClock: 'You took the pen back', claimedNote: n => cap(n) + '\u2019s turn had run out: you took the pen. If you don\u2019t write before this turn ends, the story falls asleep. Either of you can wake it later.',
-    grantedTitle: (n, per) => cap(n) + ' left you another ' + per + '.',
-    grantedLine: n => 'Your turn had run out: instead of taking the pen, ' + cap(n) + ' left it with you. Commit anything and the clock starts over.',
-    openAgainLine: n => 'Take the pen, or the story falls asleep. Either of you can wake it later.',
+    graceExpired: 'Time\u2019s up',
+    claimTag: 'Yours now', claimTitle: n => cap(n) + '\u2019s turn ran out.',
+    takePen: 'Take the pen back', takePenCta: 'Take the pen back \u2192',
+    pen: {
+      draft: 'Your draft', turnOf: n => cap(n) + '\u2019s turn',
+      late: 'Your time is up', lateLine: n => 'You can still write and commit your part, but be quick: ' + cap(n) + ' can now decide to take the pen back!',
+      asked: h => 'Only ' + h + ' left to commit your text', askedLine: (d, n) => 'You have until ' + d + ' to commit your part. Otherwise, the pen goes to ' + cap(n) + '!',
+      over: 'The 48 hours are up', overLine: n => 'You can still commit your text, as long as ' + cap(n) + ' hasn\u2019t started writing. Be quick!',
+      lost: n => 'It\u2019s ' + cap(n) + '\u2019s turn', lostLine: n => cap(n) + ' has taken the pen back and started writing, so it\u2019s their turn to commit. You\u2019ll be able to commit your text again when it\u2019s your turn.',
+      offer: n => cap(n) + '\u2019s time is up', offerDraft: n => cap(n) + ' has started writing. If you decide to take the pen back, ' + cap(n) + ' will still have 48 hours to commit before it\u2019s your turn. If nothing is committed in time, it will be up to you to write what comes next.',
+      offerNone: n => cap(n) + ' didn\u2019t write in time. You can take the pen back right now if you like.',
+      soon: h => 'The pen is yours in ' + h, soonLine: (n, d) => cap(n) + ' has until ' + d + ' to commit their text. Otherwise, it will be up to you to write what comes next. You\u2019ll get an e-mail either way.',
+      won: 'The pen is yours!', wonLine: n => cap(n) + ' didn\u2019t commit in time, but still can as long as you haven\u2019t started writing.',
+      cardLate: 'you can still commit', cardSoon: h => 'the pen is yours in ' + h, cardDraft: n => cap(n) + ' has started writing',
+    },
     pauseHead: 'Pause', pauseHint: 'The clock stops, but the pen stays yours: you can keep working on your draft during the pause.', pauseAsk: 'For how long?', pauseCta: d => d ? 'Pause until ' + d : 'Pause', paused: 'Paused', pausedUntil: d => 'Paused until ' + d, untilDay: d => 'until ' + d,
     commitPause: 'This will end the pause.', pausedTheirs: n => cap(n) + ' paused the story. You\u2019ll get an e-mail as soon as it\u2019s your turn.',
     toastPaused: d => 'Paused until ' + d + '.', toastResumed: t => 'Off we go again: ' + t + ' to commit.', resumedEarly: n => cap(n) + ' resumed the story earlier than planned.',
-    toastSlept: 'Asleep. You can wake it whenever you like.',
-    openOfferSub: n => 'the pen is up for grabs', openLateSub: n => cap(n) + ' may take the pen',
-    passedSub: n => cap(n) + ' may take the pen or grant you extra time.',
-    asleepBoth: 'neither of you wrote', stalledBoth: 'Neither of you wrote. The story fell asleep.',
     toastTookPen: per => 'The pen is yours. ' + cap(per) + ' on the clock.',
-    toastLeft: (n, per) => 'Left with ' + cap(n) + ': another ' + per + '.',
-    graceClock: t => 'last call \u00B7 ' + t, graceMineSub: 'last call before you lose the pen', graceTheirsSub: n => n + ' has been nudged', nudgedCta: 'Nudged \u2192',
-    wokeTookPen: per => 'Awake, and the pen is yours. ' + cap(per) + ' on the clock.',
     newStory: 'New story', title: 'Title', optionalField: 'This field is optional', eachTurn: 'Each turn lasts', yourCoauthor: 'Your co-author', cancel: 'Cancel',
     pay10: 'Pay \u20AC1.99', price: '$10.00', visa: 'Visa ending 4242', change: 'Change', notNow: 'Not now', notYet: 'Not yet', commit: 'Commit',
     leaveBlank: 'Leave blank for just the number', save: 'Save', storySettings: 'Story settings', turnLength: 'Turn length', periodFixed: '\u00B7 set when the story began, and fixed for both of you', chapters: 'Chapters', nameChapters: 'Name the chapters', yourColor: 'Your color', done: 'Done',
@@ -120,8 +103,6 @@ const STR = {
     pron: { f: 'She', m: 'He', x: 'They' },
     commitLabel: 'Commit your turn', replyHint: (n, per) => 'It\u2019s up to you to write what happens next. Once committed, ' + n + ' receives it and has ' + (per === '1 week' ? 'a week' : per === '1 month' ? 'a month' : per) + ' to write what comes next. Then, the pen comes back to you, and so on.', firstHint: (n, per, p) => 'You write the beginning. Then ' + n + ' has ' + (per === '1 week' ? 'a week' : per === '1 month' ? 'a month' : per) + ' to write what comes next, then the pen comes back to you.', placeholderFirst: 'This is where your story begins, over to you!', placeholderNext: n => 'Pick up where ' + n + ' left off\u2026',
     respondKicker: n => n + ' proposes the end', respondTitle: (n, t) => n + ' proposes the story ends here.', respondBody: 'You can accept the ending or write on. When you accept, you can also propose another title.',
-    stalledKicker: d => 'Asleep since ' + d, stalledMine: per => 'Your ' + per + ' ran out.', stalledTheirs: (n, per) => cap(n) + '\u2019s ' + per + ' ran out.',
-    stalledLine: (mine, n, per) => 'Wake it up to pick the pen back up.',
     endedKicker: d => 'Ended ' + d,
     sequelKicker: 'What next', volume: v => 'Book ' + v,
     sequelTitle: 'An ending stays an ending.',
@@ -131,14 +112,14 @@ const STR = {
     seriesTag: 'Series', seriesSub: (n, w) => n + (n === 1 ? ' book \u00B7 ' : ' books \u00B7 ') + w, seriesCta: 'Open the series \u2192', seriesLast: d => 'Latest book \u00B7 ' + d, seriesLead: n => 'Read in order, or not. Each book ends where it ends.', seriesOf: (t, v) => t + ' \u00B7 ' + v, seriesWriting: 'Being written',
     toastSequel: v => v + ' opened. Blank page waiting, and the first story stays exactly as it was.',
     endedLine: (n, total) => 'Both of you called it. ' + n + ' turns, ' + total + ' words, zero take-backs.',
-    turnsCount: w => w + ' turns', theEnd: d => 'The End, ' + d, ranOutYours: 'your turn ran out', ranOutTheirs: n => n + '\u2019s turn ran out', asleepSince: d => 'asleep since ' + d,
+    turnsCount: w => w + ' turns', theEnd: d => 'The End, ' + d, ranOutYours: 'your turn ran out', ranOutTheirs: n => n + '\u2019s turn ran out',
     proposesEnd: n => n + ' proposes the end', toAnswer: t => t + ' to answer', chapterAwaits: w => 'chapter ' + w + ' awaits', remain: t => t + ' remain', isWriting: n => n + ' is writing\u2026', youProposed: 'you proposed the end',
     reopened: (mine, n, per) => 'Reopened. ' + (mine ? 'Your' : cap(n) + '\u2019s') + ' turn, ' + per + ' on the clock.',
     rescued: (mine, n, per) => 'Rescued. ' + (mine ? 'You get' : cap(n) + ' gets') + ' a fresh ' + per + '.',
     priceFree: 'Your first story is on us. After that, \u20AC1.99 a story.', pricePaid: '\u20AC1.99 for one story of any length.',
     toolItalic: 'Italic', chapterMark: 'New chapter', chapterAddLbl: 'Start a new chapter?', chapterAddShort: 'New chapter?', chapterFirstLbl: 'Open chapter 1?', titleHintLine: 'To change the story’s title, click the pencil at the top right.', privateLine: n => cap(n) + ' sees nothing until you commit.', sealKicker: 'Turn committed', sealTitle: n => 'The pen passes to ' + n, sealSub: (n, per) => cap(n) + ' has ' + per + ' to write what comes next.', sealSubWait: 'Your text is waiting for your co-author.', propOnLabel: 'Ending proposed', proposalShort: n => cap(n) + ' gets it with your text. The current title will be proposed as the final one.', propUndo: 'Undo', chapterTitlePh: 'E.g. The back bedroom', toolIndent: 'New paragraph', writeCta: 'Write on \u2192', answerCta: 'Answer \u2192', readCta: 'Read \u2192', leftTag: 'you left it', leftOn: d => 'Left on ' + d,
     allPens: 'Every pen is in your hand right now.', seeEvery: 'You will see every word the moment they commit, and not one before.',
-    restLabel: n => 'Asleep & ended \u00B7 ' + n + (n === 1 ? ' story' : ' stories') + ' \u2192',
+    restLabel: n => 'Ended \u00B7 ' + n + (n === 1 ? ' story' : ' stories') + ' \u2192',
     libraryLabel: n => 'Library \u00B7 ' + n + (n === 1 ? ' finished story' : ' finished stories') + ' \u2192',
     draftStatus: (w, sv) => w + (w === 1 ? ' word' : ' words') + (sv === 'saving' ? ' \u00B7 saving\u2026' : sv === 'saved' ? ' \u00B7 draft saved' : ''),
     toastProposalOn: n => 'Noted. Commit your chapter and ' + cap(n) + ' gets the proposal with it.', toastProposalOff: 'Proposal withdrawn. The story goes on.',
@@ -176,9 +157,8 @@ const STR = {
     acct: { title: 'Mon compte', delLink: 'Supprimer mon compte', delHead: 'Supprimer mon compte\u00A0?', delBody: 'Vos informations seront effacées. Les passages que vous avez déjà validés restent dans les histoires de vos coauteurs, signés \u00AB\u00A0Ancien auteur\u00A0\u00BB.', delCheck: 'J\u2019ai compris, c\u2019est définitif.', delCta: 'Supprimer définitivement', delCancel: 'Annuler', delBusy: 'Suppression\u2026', delDone: 'Votre compte a été supprimé.', ntHead: 'Notifications', ntRem: 'Rappels avant la fin du délai', ntRemDesc: 'Un petit mot 2\u00A0jours avant la fin de votre tour (1\u00A0jour pour les tours de 3\u00A0jours).', ntAlways: 'Quoi que vous choisissiez, vous serez toujours prévenu quand c\u2019est à vous d\u2019écrire, quand votre coauteur vous attend et quand une histoire se termine.', ntOn: 'Rappels activés.', ntOff: 'Rappels désactivés.', infoHead: 'Vos informations', lastPh: 'Non renseigné', edit: 'Modifier les informations', first: 'Prénom', last: 'Nom (facultatif)', email: 'E-mail', save: 'Enregistrer', emailNote: 'Un lien de confirmation partira vers la nouvelle adresse. Le changement s\u2019applique dès que vous cliquez dessus.', pwHead: 'Mot de passe', viaText: w => 'Vous vous connectez avec ' + w + '. Pas de mot de passe à gérer ici\u00A0: tout passe par votre compte ' + w + '.', pwLast: '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 \u00B7 modifié il y a 3 mois', pwChange: 'Changer mon mot de passe', pwCurrent: 'Mot de passe actuel', pwNew: 'Nouveau mot de passe', pwSave: 'Mettre à jour', pwForgotPre: 'Vous avez oublié l\u2019actuel\u00A0? ', pwForgotLink: 'Recevoir un lien par e-mail', errCur: 'Saisissez votre mot de passe actuel.', errNew: 'Le nouveau mot de passe doit faire au moins 8 caractères.', toastSaved: 'Informations enregistrées.', toastEmail: n => 'Informations enregistrées. Un lien de confirmation part vers ' + n + '.', toastPw: 'Mot de passe mis à jour.', toastReset: n => 'Un lien de réinitialisation part vers ' + n + '.' }, menuSignOut: 'Se déconnecter', toastAccount: 'Les réglages du compte ne sont pas branchés dans ce prototype.', toastSignOut: 'Déconnectée. Dans un prototype, il n\u2019y a rien où se reconnecter.',
     langLabel: 'FR', switchLang: 'Switch to English', locale: 'fr-FR', partnerView: 'Vue partenaire', partner: 'Partenaire',
     myStories: 'Mes histoires', emptyHead: 'Votre étagère est vide.', emptyLead: 'Une première ligne, et tout commence.', emptyCta: 'Commencer une histoire', beginNew: 'Commencer une nouvelle histoire \u2192', beginNewShort: 'Nouvelle histoire', tagline: 'Deux plumes, une histoire, sans retour en arrière.', yourPen: '\u00C0 vous d\u2019\u00E9crire la suite\u00A0!', theirPen: 'Chez l\u2019autre plume',
-    asleepSection: 'Endormies', library: 'Biblioth\u00E8que', tenReopen: '', wakeCta: 'R\u00E9veiller \u2192',
-    asleepNote: 'Celui ou celle qui la réveille reprend la plume.',
-    noMine: 'Rien ne vous attend. Profitez-en tant que ça dure.', backHome: '\u2190 Mes histoires', backLibrary: '\u2190 Biblioth\u00E8que', asleepEnded: 'Endormies et terminées', tenDollars: '',
+    library: 'Biblioth\u00E8que', tenReopen: '',
+    noMine: 'Rien ne vous attend. Profitez-en tant que ça dure.', backHome: '\u2190 Mes histoires', backLibrary: '\u2190 Biblioth\u00E8que', tenDollars: '',
     editSettings: 'Réglages', colorBtn: 'Couleur', qrShow: 'Afficher le QR code', qrShort: 'QR code', qrHide: 'Cacher le QR code', qrScan: 'Scannez avec votre téléphone', qrFriends: 'Faites scanner ce code à vos amis', qrCoauthor: 'Faites scanner ce code à votre coauteur', shrSend: 'Envoyer l’histoire', colorHead: 'Votre couleur', close: 'Fermer', turnsHead: 'Durée des tours', perPropose: n => 'Proposer à ' + cap(n), perSent: per => cap(per) + (/^1 semaine/.test(per) ? ' proposée' : /semaines/.test(per) ? ' proposées' : /jours/.test(per) ? ' proposés' : ' proposé'), perWait: n => 'En attente de ' + cap(n), perWithdraw: 'Retirer', perAskTitle: (n, per) => cap(n) + ' propose ' + per + ' par tour', perAskLine: 'Si vous acceptez, cela sera effectif à partir du prochain tour.', perAccept: 'Accepter', perKeep: per => 'Garder ' + per, perYes: n => cap(n) + ' a accepté', perYesLine: per => cap(per) + ' par tour, à partir du prochain tour.', perNo: (n, per) => cap(n) + ' préfère garder ' + per + ' par tour', perOk: 'Compris', inkDialogTitle: 'Votre couleur d\u2019encre', inviteLinkKicker: 'Lien d\u2019invitation', readBack: '\u2190 Retour', readPreviewCta: 'Voir la page publique', readTheEnd: 'Fin', readMeta: (t, w) => t + (t === 1 ? ' tour' : ' tours') + ' \u00B7 ' + w + ' mots', readInProgress: 'en cours d\u2019écriture', readSeriesHead: 'Dans cette série', readCtaTitle: 'Et si la prochaine, c\u2019était la vôtre ?', readCtaBody: 'Chacun à votre tour, vous écrivez la suite de l\u2019histoire. Lancez une idée et voyez ce que l\u2019autre en fera. Qui sait où cela pourrait vous mener\u00A0?', readCtaBtn: 'Commencer une histoire', readCtaResume: 'Reprendre mon histoire', themLeftKicker: 'Coauteur parti', themLeftTitle: n => n + ' a quitté l\u2019histoire', themLeftBody: 'Vos pages sont gardées\u00A0: ce sont elles que découvrira votre prochain coauteur. Qui voulez-vous inviter à la place\u00A0?', withLeft: n => n + ' a quitté l\u2019histoire', shelveCta: 'Ranger dans la bibliothèque', shelvedOn: d => 'Arrêtée le ' + d, unshelveCta: 'Reprendre cette histoire', ctaSaveCont: 'Enregistrer et continuer', randomKicker: 'Recherche d\u2019un coauteur', matchedKicker: 'Jumelage réussi', matchedTitle: n => 'Vous écrivez avec ' + n, matchedLine: (n, g, p) => n + ' a déjà commencé. Lisez son premier tour, puis prenez la plume. Votre décompte de ' + p + ' a démarré.', matchedLineFirst: (n, g, p) => n + ' prend l\u2019autre plume. Votre décompte de ' + p + ' a démarré\u00A0: à vous d\u2019écrire le premier tour.', matchedLineSecond: (n, g, p) => n + ' tient la plume pour le premier tour. Son décompte de ' + p + ' a démarré. Vous verrez son texte dès qu\u2019il sera validé.', randomTitle: 'Le jumelage est en cours', randomLine: 'Un inconnu prendra bientôt l\u2019autre plume. Vous pouvez \u00E9crire le d\u00E9but en attendant, il ne verra rien avant votre validation. Le décompte ne démarre qu\u2019à son arrivée.', waitRandomLine: p => 'Votre tour est validé. Le jumelage est en cours. Le décompte de votre coauteur (' + p + ') démarrera dès qu\u2019il vous aura rejoint.', clockOnMatch: 'Le décompte démarre dès qu\u2019un coauteur est trouvé', invTitle: 'Invitez votre coauteur', invSend: 'Envoyez ce lien \u00E0 la personne avec qui vous voulez \u00E9crire.', invOrCopy: 'Si le bouton ne marche pas, copiez ce lien\u00A0:', invSendColon: 'Envoyez ce lien \u00E0 la personne avec qui vous voulez \u00E9crire\u00A0:', invStep1: 'Envoyez le lien', invStep2: '\u00C9crivez le d\u00E9but de l\u2019histoire', invByMail: 'Par e-mail', invBySms: 'Par SMS', invShareCta: 'Envoyer l\u2019invitation', invCopyMsg: 'Copier le message', invWhatsApp: 'WhatsApp', invMsgLbl: 'Votre message', invGmail: 'Gmail', invOtherMail: 'Autre e-mail', invAcceptNote: n => 'Vous recevrez un e-mail d\u00E8s ' + (n ? (/^[aeiouy\u00E0\u00E2\u00E4\u00E9\u00E8\u00EA\u00EB\u00EE\u00EF\u00F4\u00F6\u00F9\u00FB\u00FC\u0153\u00E6]/i.test(n) ? 'qu\u2019' : 'que ') + n : 'que votre ami') + ' accepte.', copyInvite: 'Copier le lien d\u2019invitation', inviteHint: 'Envoyez ceci à votre ami afin qu\u2019il reçoive l\u2019invitation.', copyLink: 'Copier le lien', editChapterTitle: 'Modifier le titre du chapitre', editStoryTitle: 'Modifier le titre de l\u2019histoire', storyTitleDialog: 'Titre de l\u2019histoire', toastTitleSaved: 'Titre mis \u00E0 jour.',
     blankPage: 'Page blanche. La vôtre. Tout commence au chapitre 1, alors aucune pression.',
     suggestLink: 'Idées de début', suggestBrowse: 'Parcourir les idées', suggestPrev: 'Précédente', suggestPick: 'Choisir →', suggestKicker: 'Idée de début', suggestUse: 'Commencer avec', suggestNext: 'Une autre', suggestClose: 'Fermer', openings: ["Je regarde ma montre, une bouffée de panique m’envahit. Je rassemble mes affaires en vitesse et cours aussi vite que je le peux, mais trop tard : le train démarre…","On toque à ma porte. Je n’attends personne ce soir. J’ouvre prudemment la porte quand soudain un cri m’échappe. Un bébé est endormi sur mon paillasson, avec une enveloppe posée sur son ventre.","Cela fait cinq fois que ce client me retourne le livre qu’il vient d’acheter. Cinq fois en un mois. Au moment de ranger le livre sur l’étagère, un bout de papier s’en échappe.","Je regarde autour de moi, tout étourdi. Où suis-je ? J’aperçois mon bateau échoué à quelques mètres de moi, dans un piteux état.","Ça y est, tout est prêt. Mon ventre se serre à l’idée de ce qui m’attend demain. Je glisse mon billet d’avion dans mon sac et monte me coucher.","Aujourd’hui, une marque est apparue sur mon poignet. Je me souviendrai toute ma vie du regard d’effroi que ma mère a eu lorsqu’elle l’a découverte."],
@@ -191,41 +171,25 @@ const STR = {
     nameThisStory: 'Nommez cette histoire\u2026', defaultTitle: 'Titre par défaut', remove: 'Annuler', dontName: 'Ne pas nommer ce chapitre', chooseLater: 'Choisir le titre plus tard', optional: '(facultatif)', chapterHint: 'Votre tour ouvre le chapitre 1.', chapterHintOpens: n => 'Votre tour ouvre le chapitre ' + n + '.', chapterHintStarted: 'Tout ce qui est déjà écrit devient le chapitre 1. Votre tour ouvre le chapitre 2.',
     newChapter: 'Démarrer un nouveau chapitre', createChapters: 'Créer des chapitres', firstChapter: 'Chapitre 1', nameThisChapter: 'Nommez ce chapitre\u2026 (facultatif)', nameThisChapterEdit: 'Nommez ce chapitre\u2026', nameItOne: 'Nommez-le\u00A0: « Un » fera l\u2019affaire',
     rescue10: 'R\u00E9veiller et prendre la plume', rescueReopen: '',
-    graceKicker: t => 'Dernier rappel \u00B7 ' + t + ' avant que la plume soit \u00E0 prendre',
-    graceDur: d => d === 1 ? '24 heures' : d + ' jours',
-    graceMineTitle: (per, dur) => 'Votre d\u00E9lai de ' + per + ' s\u2019est \u00E9coul\u00E9. ' + cap(dur) + ' suppl\u00E9mentaires vous ont \u00E9t\u00E9 accord\u00E9es.',
-    graceTheirsTitle: (n, per, dur) => 'Le d\u00E9lai de ' + per + ' de ' + cap(n) + ' s\u2019est \u00E9coul\u00E9. ' + cap(dur) + ' suppl\u00E9mentaires lui ont \u00E9t\u00E9 accord\u00E9es.',
-    graceMineLine: (dur, n) => 'Ce d\u00E9lai suppl\u00E9mentaire n\u2019est offert qu\u2019une fois par personne. Dans ' + dur + ', si vous n\u2019avez pas \u00E9crit, ' + cap(n) + ' pourra soit r\u00E9cup\u00E9rer la plume et \u00E9crire la suite de l\u2019histoire, soit vous accorder du temps suppl\u00E9mentaire.',
-    graceTheirsLine: (n, dur) => 'Ce d\u00E9lai suppl\u00E9mentaire n\u2019est offert qu\u2019une fois par personne. Dans ' + dur + ', si ' + cap(n) + ' n\u2019a pas \u00E9crit, vous pourrez soit r\u00E9cup\u00E9rer la plume et \u00E9crire la suite de l\u2019histoire, soit lui accorder du temps suppl\u00E9mentaire. Dans tous les cas, la balle revient dans votre camp.',
-    graceTheirsNote: n => 'Le d\u00E9lai de ' + cap(n) + ' s\u2019est \u00E9coul\u00E9. Un bonus de 24 h lui a \u00E9t\u00E9 accord\u00E9.',
     graceExpired: 'D\u00E9lai \u00E9coul\u00E9',
-    graceTag: 'Dernier rappel', openTag: 'D\u00E9lai \u00E9coul\u00E9', openDirectTag: 'Plume pass\u00E9e', claimTag: '\u00C0 vous', claimCta: 'Prendre la plume ou laisser du temps suppl\u00E9mentaire \u2192', claimAgainCta: 'Prendre la plume \u2192', claimAgainTitle: n => 'Le d\u00E9lai de ' + cap(n) + ' s\u2019est de nouveau \u00E9coul\u00E9.', claimTitle: n => 'Le d\u00E9lai de ' + cap(n) + ' s\u2019est \u00E9coul\u00E9.', beforePenPlain: 'avant que la plume soit \u00E0 prendre', beforeSleepPlain: n => 'avant le sommeil\u00A0: ' + cap(n) + ' peut prendre la plume \u00E0 tout moment', beforeSleep: t => t + ' avant le sommeil', beforePen: t => t + ' avant que la plume soit \u00E0 prendre',
-    openKicker: t => 'D\u00E9lai \u00E9coul\u00E9',
-    openOfferTitle: n => 'Le d\u00E9lai de ' + cap(n) + ' s\u2019est \u00E9coul\u00E9. La balle revient dans votre camp.',
-    openOfferLine: (n, per) => 'Vous pouvez soit prendre la plume et \u00E9crire la suite de l\u2019histoire, soit lui accorder du temps suppl\u00E9mentaire.',
-    openLateTitle: n => 'Le dernier rappel est pass\u00E9. ' + cap(n) + ' peut prendre la plume.',
-    openDirectTitle: (per, n) => 'Votre d\u00E9lai de ' + per + ' s\u2019est \u00E9coul\u00E9.',
-    openDirectLine: n => 'Mais rien n\u2019est perdu : ' + cap(n) + ' peut soit \u00E9crire la suite, soit vous accorder du temps suppl\u00E9mentaire.',
-    openLateLine: n => 'Le chapitre est encore \u00E0 vous tant que ' + cap(n) + ' ne l\u2019a pas pris. \u00C9crivez maintenant et l\u2019histoire repart sur son compteur.',
-    leaveLabel: (n, per) => 'Laisser ' + per + ' \u00E0 ' + cap(n),
-    takePen: 'Prendre la plume', takePenCta: 'Prendre la plume \u2192', letSleep: 'Laisser dormir',
-    openAgainTitle: n => 'Le d\u00E9lai de ' + cap(n) + ' s\u2019est de nouveau \u00E9coul\u00E9.',
-    grantedKicker: 'Temps accord\u00E9', grantedTag: n => 'd\u00E9lai rallong\u00E9 par ' + cap(n),
-    claimedTag: 'plume reprise', claimedClock: 'Vous avez r\u00E9cup\u00E9r\u00E9 la plume', claimedNote: n => 'Le d\u00E9lai de ' + cap(n) + ' s\u2019est \u00E9coul\u00E9 et vous avez pris la plume. Si vous n\u2019\u00E9crivez pas avant la fin de ce d\u00E9lai, l\u2019histoire s\u2019endormira. L\u2019un de vous pourra la réveiller plus tard.',
-    grantedTitle: (n, per) => cap(n) + ' vous a laiss\u00E9 ' + per + ' suppl\u00E9mentaires.',
-    grantedLine: n => 'Votre d\u00E9lai s\u2019\u00E9tait \u00E9coul\u00E9 : au lieu de prendre la plume, ' + cap(n) + ' vous a laiss\u00E9 du temps. Validez quoi que ce soit et le compteur repart \u00E0 z\u00E9ro.',
-    openAgainLine: n => 'Prenez la plume ou l\u2019histoire s\u2019endormira. L\u2019un de vous pourra la réveiller plus tard.',
+    claimTag: '\u00C0 vous', claimTitle: n => 'Le d\u00E9lai ' + vfDe(cap(n)) + ' s\u2019est \u00E9coul\u00E9.',
+    takePen: 'Reprendre la plume', takePenCta: 'Reprendre la plume \u2192',
+    pen: {
+      draft: 'Votre brouillon', turnOf: n => 'Au tour ' + vfDe(cap(n)),
+      late: 'Votre délai s\u2019est écoulé', lateLine: n => 'Vous pouvez encore écrire et valider votre suite, mais faites vite\u00A0: ' + cap(n) + ' peut maintenant décider de reprendre la plume\u00A0!',
+      asked: h => 'Plus que ' + h + ' pour valider votre texte', askedLine: (d, n) => 'Vous avez jusqu\u2019à ' + d + ' pour valider votre suite. Sinon, la plume passera à ' + cap(n) + '\u00A0!',
+      over: 'Les 48\u00A0h sont passées', overLine: n => 'Vous pouvez encore valider votre texte, tant que ' + cap(n) + ' n\u2019a pas commencé à écrire. Faites vite\u00A0!',
+      lost: n => 'C\u2019est au tour ' + vfDe(cap(n)), lostLine: n => cap(n) + ' a récupéré la plume et a commencé à écrire\u00A0: c\u2019est donc à son tour de valider. Vous pourrez de nouveau valider votre texte lorsque ce sera à vous.',
+      offer: n => 'Le délai ' + vfDe(cap(n)) + ' s\u2019est écoulé', offerDraft: n => cap(n) + ' a commencé à écrire un texte. Si vous décidez de reprendre la plume, ' + cap(n) + ' aura encore 48\u00A0h pour valider le sien avant que ce ne soit à votre tour. Sans validation à temps, ce sera à vous d\u2019écrire la suite.',
+      offerNone: n => cap(n) + ' n\u2019a pas écrit à temps. Vous pouvez reprendre la plume dès maintenant si vous le souhaitez.',
+      soon: h => 'La plume est à vous dans ' + h, soonLine: (n, d) => cap(n) + ' a jusqu\u2019à ' + d + ' pour valider son texte. Sinon, ce sera à vous d\u2019écrire la suite. Vous recevrez un e-mail dans les deux cas.',
+      won: 'La plume est à vous\u00A0!', wonLine: n => cap(n) + ' n\u2019a pas validé à temps, mais peut encore le faire tant que vous n\u2019avez pas commencé à écrire.',
+      cardLate: 'vous pouvez encore valider', cardSoon: h => 'la plume est à vous dans ' + h, cardDraft: n => cap(n) + ' a commencé à écrire',
+    },
     pauseHead: 'Mettre en pause', pauseHint: 'Le décompte s\u2019arrête, mais la plume reste à vous\u00A0: vous pouvez continuer votre brouillon pendant la pause.', pauseAsk: 'Pendant combien de temps\u00A0?', pauseCta: d => d ? 'Mettre en pause jusqu\u2019au ' + d : 'Mettre en pause', paused: 'En pause', pausedUntil: d => 'En pause jusqu\u2019au ' + d, untilDay: d => 'jusqu\u2019au ' + d,
     commitPause: 'Cela mettra fin à la pause.', pausedTheirs: n => cap(n) + ' a mis l\u2019histoire en pause. Vous recevrez un e-mail dès que ce sera à vous.',
     toastPaused: d => 'En pause jusqu\u2019au ' + d + '.', toastResumed: t => 'C\u2019est reparti\u00A0: ' + t + ' pour valider.', resumedEarly: n => cap(n) + ' a repris l\u2019histoire plus tôt que prévu.',
-    toastSlept: 'Endormie. Vous pourrez la réveiller quand vous voudrez.',
-    openOfferSub: n => 'la plume est \u00E0 prendre', openLateSub: n => cap(n) + ' peut prendre la plume',
-    passedSub: n => cap(n) + ' peut prendre la plume ou vous accorder du temps suppl\u00E9mentaire.',
-    asleepBoth: 'aucune des deux plumes n\u2019a \u00E9crit', stalledBoth: 'Aucune des deux plumes n\u2019a \u00E9crit. L\u2019histoire s\u2019est endormie.',
     toastTookPen: per => 'La plume est \u00E0 vous. ' + cap(per) + ' au compteur.',
-    toastLeft: (n, per) => 'Laiss\u00E9e \u00E0 ' + cap(n) + '\u00A0: ' + per + ' de plus.',
-    graceClock: t => 'dernier rappel \u00B7 ' + t, graceMineSub: 'dernier rappel avant de perdre la plume', graceTheirsSub: n => n + ' a re\u00E7u une relance', nudgedCta: 'Relance envoy\u00E9e \u2192',
-    wokeTookPen: per => 'R\u00E9veill\u00E9e, et la plume est \u00E0 vous. ' + cap(per) + ' au compteur.',
     newStory: 'Nouvelle histoire', title: 'Titre', optionalField: 'Ce champ est facultatif', eachTurn: 'Chaque tour dure', yourCoauthor: 'Votre coauteur', cancel: 'Annuler',
     pay10: 'Payer 1,99\u00A0\u20AC', price: '10,00 $', visa: 'Visa se terminant par 4242', change: 'Changer', notNow: 'Pas maintenant', notYet: 'Pas encore', commit: 'Valider',
     leaveBlank: 'Laissez vide pour n\u2019afficher que le numéro', save: 'Enregistrer', storySettings: 'Réglages de l\u2019histoire', turnLength: 'Durée du tour', periodFixed: '\u00B7 fix\u00E9e \u00E0 la cr\u00E9ation, pour vous deux', chapters: 'Chapitres', nameChapters: 'Nommer les chapitres', yourColor: 'Votre couleur', done: 'Terminé',
@@ -257,8 +221,6 @@ const STR = {
     pron: { f: 'Elle', m: 'Il', x: 'Il ou elle' },
     commitLabel: 'Valider votre tour', replyHint: (n, per) => 'C\u2019est \u00E0 vous d\u2019\u00E9crire la suite. Une fois valid\u00E9, ' + n + ' le re\u00E7oit et a ' + (per === '1 semaine' ? 'une semaine' : per === '1 mois' ? 'un mois' : per) + ' pour \u00E9crire la suite. Puis, la plume vous revient, et ainsi de suite.', firstHint: (n, per, p) => '\u00C0 vous d\u2019\u00E9crire le d\u00E9but. Ensuite, ' + n + ' a ' + (per === '1 semaine' ? 'une semaine' : per === '1 mois' ? 'un mois' : per) + ' pour \u00E9crire la suite, puis la plume vous revient.', placeholderFirst: '\u00C9cris ici le d\u00E9but de ton histoire !', placeholderNext: n => 'Reprenez où ' + n + ' s\u2019est arrêté\u2026',
     respondKicker: n => n + ' propose la fin', respondTitle: (n, t) => n + ' propose que l\u2019histoire se termine ici.', respondBody: 'Vous pouvez accepter la proposition de fin ou \u00E9crire la suite. En acceptant la proposition de fin, vous avez \u00E9galement la possibilit\u00E9 de proposer un autre titre.',
-    stalledKicker: d => 'Endormie depuis le ' + d, stalledMine: per => 'Votre délai de ' + per + ' est écoulé.', stalledTheirs: (n, per) => 'Le délai de ' + per + ' de ' + n + ' est écoulé.',
-    stalledLine: (mine, n, per) => 'Réveillez-la pour reprendre la plume.',
     endedKicker: d => 'Termin\u00E9e le ' + d,
     sequelKicker: 'Et apr\u00E8s', volume: v => 'Tome ' + v,
     sequelTitle: 'Cette fin reste une fin.',
@@ -268,14 +230,14 @@ const STR = {
     seriesTag: 'S\u00E9rie', seriesSub: (n, w) => n + (n === 1 ? ' tome \u00B7 ' : ' tomes \u00B7 ') + w, seriesCta: 'Ouvrir la s\u00E9rie \u2192', seriesLast: d => 'Dernier tome \u00B7 ' + d, seriesLead: n => 'Lisez dans l\u2019ordre, ou pas. Chaque tome finit o\u00F9 il finit.', seriesOf: (t, v) => t + ' \u00B7 ' + v, seriesWriting: 'En cours d\u2019\u00E9criture',
     toastSequel: v => v + ' ouvert. La page blanche attend, et la pr\u00E9c\u00E9dente histoire reste intacte.',
     endedLine: (n, total) => 'Vous l\u2019avez décidé à deux. ' + n + ' tours, ' + total + ' mots, zéro retour en arrière.',
-    turnsCount: w => w + ' tours', theEnd: d => 'Terminée le ' + d, ranOutYours: 'votre tour est écoulé', ranOutTheirs: n => 'le tour de ' + n + ' est écoulé', asleepSince: d => 'Endormie depuis le ' + d,
+    turnsCount: w => w + ' tours', theEnd: d => 'Terminée le ' + d, ranOutYours: 'votre tour est écoulé', ranOutTheirs: n => 'le tour de ' + n + ' est écoulé',
     proposesEnd: n => n + ' propose la fin', toAnswer: t => t + ' pour répondre', chapterAwaits: w => 'le chapitre ' + w + ' attend', remain: t => 'il reste ' + t, isWriting: n => n + ' écrit\u2026', youProposed: 'vous avez proposé la fin',
     reopened: (mine, n, per) => 'Rouverte. ' + (mine ? 'Votre tour' : 'Au tour de ' + cap(n)) + ', ' + per + ' au compteur.',
     rescued: (mine, n, per) => 'Sauvée. ' + (mine ? 'Vous repartez' : cap(n) + ' repart') + ' avec ' + per + ' de plus.',
     priceFree: 'Votre premi\u00E8re histoire est offerte. Ensuite, 1,99\u00A0\u20AC par histoire.', pricePaid: '1,99\u00A0\u20AC pour une histoire de n\u2019importe quelle dur\u00E9e.',
     toolItalic: 'Italique', chapterMark: 'Nouveau chapitre', chapterAddLbl: 'Commencer un nouveau chapitre ?', chapterAddShort: 'Nouveau chapitre\u00A0?', chapterFirstLbl: 'Ouvrir le chapitre 1 ?', titleHintLine: 'Pour changer le titre de l’histoire, cliquez sur le crayon en haut à droite.', privateLine: n => cap(n) + ' ne voit rien tant que vous n’avez pas validé.', sealKicker: 'Tour validé', sealTitle: n => 'La plume passe à ' + n, sealSub: (n, per) => cap(n) + ' a ' + per + ' pour écrire la suite.', sealSubWait: 'Votre texte attend votre coauteur.', propOnLabel: 'Fin proposée', proposalShort: n => cap(n) + ' la recevra avec votre texte. Le titre actuel sera proposé comme titre final.', propUndo: 'Annuler', chapterTitlePh: 'Ex\u00A0: La chambre du fond', toolIndent: 'Alin\u00E9a', writeCta: 'Écrire la suite \u2192', answerCta: 'Répondre \u2192', readCta: 'Lire \u2192', leftTag: 'quittée', leftOn: d => 'Quittée le ' + d,
     allPens: 'Toutes les plumes sont dans votre main en ce moment.', seeEvery: 'Vous verrez chaque mot dès la validation, et pas un avant.',
-    restLabel: n => 'Endormies et terminées \u00B7 ' + n + (n === 1 ? ' histoire' : ' histoires') + ' \u2192',
+    restLabel: n => 'Terminées \u00B7 ' + n + (n === 1 ? ' histoire' : ' histoires') + ' \u2192',
     libraryLabel: n => 'Biblioth\u00E8que \u00B7 ' + n + (n === 1 ? ' histoire termin\u00E9e' : ' histoires termin\u00E9es') + ' \u2192',
     draftStatus: (w, sv) => w + (w === 1 ? ' mot' : ' mots') + (sv === 'saving' ? ' \u00B7 enregistrement\u2026' : sv === 'saved' ? ' \u00B7 brouillon enregistré' : ''),
     toastProposalOn: n => 'Noté. Validez votre chapitre et ' + cap(n) + ' reçoit la proposition avec.', toastProposalOff: 'Proposition retirée. L\u2019histoire continue.',
@@ -367,6 +329,18 @@ const leftDigits = ms => {
 const roman = n => { const R = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, c] of R) while (n >= v) { s += c; n -= v; } return s + '.'; };
 const vfDe = n => /^[aeiouyh\u00E0\u00E2\u00E4\u00E9\u00E8\u00EA\u00EB\u00EE\u00EF\u00F4\u00F6\u00F9\u00FB\u00FC\u0153\u00E6]/i.test(n) ? 'd\u2019' + n : 'de ' + n;
 const vfQue = n => /^[aeiouy\u00E0\u00E2\u00E4\u00E9\u00E8\u00EA\u00EB\u00EE\u00EF\u00F4\u00F6\u00F9\u00FB\u00FC\u0153\u00E6]/i.test(n) ? 'qu\u2019' + n : 'que ' + n;
+// "mardi à 18 h" / "Tuesday at 6 pm": a time in the next days, on this person's clock.
+const fmtSoon = ms => {
+  const d = new Date(ms), fr = LANG !== 'en';
+  const day = d.toLocaleDateString(fr ? 'fr-FR' : 'en-GB', { weekday: 'long' });
+  return fr ? day + ' à ' + d.getHours() + '\u00A0h' + (d.getMinutes() ? '\u00A0' + String(d.getMinutes()).padStart(2, '0') : '') : day + ' at ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '').toLowerCase();
+};
+const hoursLeft = ms => { const m = Math.max(1, Math.ceil(ms / MIN)); return m > 60 ? Math.ceil(m / 60) + '\u00A0h' : m + '\u00A0min'; };
+// Something is really written in this draft (same rule as has_draft in supabase/pen.sql).
+const written = html => !!String(html || '').replace(/<[^>]*>|&nbsp;|[\s\u00a0]/g, '');
+// The other author asked for the pen while the late one had a draft: it is theirs at `until`. Same rule in lib/schedule.ts.
+const penClaim = s => s.penClaim && s.status === 'active' && !s.leftBy && s.penClaim.by !== s.turn && s.penClaim.for === s.deadline ? s.penClaim : null;
+const PEN_CLEAR = s => ({ ...(s.penClaim ? { penClaim: null } : {}), ...(s.lateOk ? { lateOk: null } : {}) });
 // A turn starts: the length agreed by both authors (nextPeriod) takes effect now. The turn already running never changes,
 // so its deadline and reminders stay right. nextPeriod is only written when it was set, to not erase an agreement saved at the same moment.
 const turnDays = s => s.nextPeriod || s.period;
@@ -556,7 +530,7 @@ const seedRaw = now => {
   ];
 };
 
-const EMPTY = { chapters: [], hasChapters: false, noChapters: false, isWrite: false, isWait: false, isWaitInvite: false, isRespond: false, isStalled: false, isGrace: false, isOpenOffer: false, isOpenLate: false, isEnded: false, myProposal: false, invitePending: false, title: '', myColor: NEUTRAL, theirColor: NEUTRAL };
+const EMPTY = { chapters: [], hasChapters: false, noChapters: false, isWrite: false, isWait: false, isWaitInvite: false, isRespond: false, penCard: null, canCommit: false, isEnded: false, myProposal: false, invitePending: false, title: '', myColor: NEUTRAL, theirColor: NEUTRAL };
 
 function richText(t) {
   const s = String(t);
@@ -642,6 +616,9 @@ class Component extends DCLogic {
     if (pp && pp.subscribed !== this.props.subscribed) this.setState({ subscribed: !!this.props.subscribed, subCancelled: false, unsubAsk: false, subRenew: Date.now() + 30 * DAY });
     this.barCheck(); this.italPos();
     this.persistDrafts();
+    if (this.edKeep && !(this.current() && this.current().id === this.edKeep)) this.edKeep = null;
+    // First words after the other author's 48 hours: from now on they can't commit any more.
+    { const { meKey, themKey } = this.keys(); this.state.stories.forEach(s => { if (s.lateOk === themKey && s.turn === meKey && !s._public && !s._invite && written(this.state.drafts[s.id])) this.patch(s.id, () => ({ lateOk: null })); }); }
     { const v = this.state.view || {}, k = v.name === 'story' ? v.id : null; if (k !== this.lastParaKey) { this.lastParaKey = k; const ks = k && this.state.stories.find(x => x.id === k); if (ks && ks.status === 'ended') { window.scrollTo(0, 0); } else if (k) requestAnimationFrame(() => requestAnimationFrame(() => { const th = document.querySelectorAll('[data-tms-row] > p[data-turn="theirs"]'), st = document.querySelectorAll('[data-tms-row] > p[data-turn]'); const el = th[th.length - 1] || st[st.length - 1]; if (!el) return; const bar = document.querySelector('[data-tms-bar]'); const pad = (bar ? bar.getBoundingClientRect().height : 0) + 24 + 2 * 17 * 1.58 + 12; window.scrollTo(0, Math.max(0, window.scrollY + el.getBoundingClientRect().top - pad)); })); } }
     { const c = this.current && this.current(), k = (this.state.view || '') + '|' + (c ? c.id : ''); if (this.chPageKey !== k) { this.chPageKey = k; if (this.state.chFold || this.state.chHover) this.setState({ chFold: false, chHover: false }); } }
     { const cs = this.current && this.current(), mk = this.keys().meKey; if (cs && cs.status === 'ended' && !cs.titleProposal && cs.celebrated && !cs.celebrated[mk] && !this.state.dialog) { this.patch(cs.id, x => ({ celebrated: { ...x.celebrated, [mk]: true } })); this.setState({ dialog: 'afterEnd' }); } }
@@ -818,7 +795,7 @@ class Component extends DCLogic {
     this.saveT = setTimeout(() => this.setState(st => ({ saving: { ...st.saving, [id]: 'saved' } })), 700);
   }
 
-  state = { now: Date.now(), view: { name: 'welcome' }, booting: api.backendOn, stories: [], drafts: (() => { try { return JSON.parse(localStorage.getItem('tms-drafts') || '{}') || {}; } catch (e) { return {}; } })(), wDraft: (() => { try { return localStorage.getItem('tms-wdraft') || ''; } catch (e) { return ''; } })(), saving: {}, proposals: {}, chapterDrafts: {}, dialog: null, payFor: null, toast: null, freeSpent: false, graceUsed: { me: { at: Date.now() - 40 * DAY, deadline: 0 }, 'p:sam': { at: Date.now() - 40 * DAY, deadline: 0 } }, form: { title: '', later: false, period: 7, pair: 'invite' } };
+  state = { now: Date.now(), view: { name: 'welcome' }, booting: api.backendOn, stories: [], drafts: (() => { try { return JSON.parse(localStorage.getItem('tms-drafts') || '{}') || {}; } catch (e) { return {}; } })(), wDraft: (() => { try { return localStorage.getItem('tms-wdraft') || ''; } catch (e) { return ''; } })(), saving: {}, proposals: {}, chapterDrafts: {}, dialog: null, payFor: null, toast: null, freeSpent: false, form: { title: '', later: false, period: 7, pair: 'invite' } };
 
   fmtCheck = () => {
     clearTimeout(this._fmtT);
@@ -852,8 +829,8 @@ class Component extends DCLogic {
     window.addEventListener('scroll', this.barCheck, { passive: true });
     window.addEventListener('resize', this.barCheck);
     window.addEventListener('resize', this.italPos);
-    this.timer = setInterval(() => { this.setState({ now: Date.now() }); this.autoRematch(); this.spendGrace(); }, 1000);
-    this.autoRematch(); this.spendGrace();
+    this.timer = setInterval(() => { this.setState({ now: Date.now() }); this.autoRematch(); if (Date.now() - (this._penAt || 0) > 5000 && this.state.stories.some(s => { const c = penClaim(s), t = Date.now(); return c ? t >= c.until : s.status === 'active' && s.turn !== this.keys().meKey && s.deadline && t >= s.deadline && !(this.state.lateAt >= s.deadline); })) this.penCheck(); }, 1000);
+    this.autoRematch();
     this.onDocDown = e => {
       if (!this.state.accountOpen) return;
       if (this.accountEl && this.accountEl.contains(e.target)) return;
@@ -922,7 +899,7 @@ class Component extends DCLogic {
   flip() { return this.props.viewAs === 'Partner'; }
   keys() { const f = this.flip(); return { meKey: f ? 'partner' : 'me', themKey: f ? 'me' : 'partner' }; }
   freeAvailable() { return true; }
-  ownActive(except) { return this.state.stories.filter(s => s.id !== except && !s._public && !s._invite && s.status !== 'ended' && s.status !== 'asleep' && !s.inbound && !s.leftBy && !(s.partner && (s.partner.declined || s.partner.cancelled)) && (() => { try { return this.view(s).eff !== 'stalled'; } catch (e) { return true; } })()); }
+  ownActive(except) { return this.state.stories.filter(s => s.id !== except && !s._public && !s._invite && s.status !== 'ended' && !s.inbound && !s.leftBy && !(s.partner && (s.partner.declined || s.partner.cancelled))); }
   isSubbed() { return !!this.state.subscribed && !(this.state.subCancelled && Date.now() > (this.state.subRenew || 0)); }
   wakeStory(id) { const ws = this.state.stories.find(x => x.id === id); if (ws && ws.leftBy && ws.leftBy === this.keys().themKey) { this.patch(id, () => ({ status: 'active' })); return; } this.rescue(id); }
   gateNew(intent) {
@@ -990,13 +967,73 @@ class Component extends DCLogic {
     const now = Date.now(); if (!this.state.stories.some(s => this.silentStranger(s, now))) return;
     this.setState(st => ({ stories: st.stories.map(s => this.silentStranger(s, now) ? { ...s, periodProposal: null, periodAnswer: null, nextPeriod: null, pause: null, rematchFrom: s.partner.name, rematchG: s.partner.g, partner: { name: '', pending: true }, deadline: null, matchedNew: false, invitedAt: now } : s) }));
   }
-  spendGrace() {}
 
 
-  graceKey(s) { return s.turn === 'me' ? 'me' : 'p:' + String((s.partner && s.partner.name) || '').toLowerCase(); }
+  // ───────── After the deadline ─────────
+  // The late author can still write and commit until the other one takes the pen back (supabase/pen.sql).
 
-  // No 24-hour grace any more: when the deadline passes, the other author takes the pen or gives more time.
-  hasGrace(s) { return false; }
+  // Ends the 48 hours that are over, and asks which late co-authors have started a draft.
+  async penCheck() {
+    if (!api.backendOn || !this.sync || !this.uid || this._penBusy) return;
+    this._penBusy = true; this._penAt = Date.now();
+    try {
+      const { meKey } = this.keys(), now = Date.now(), mine = this.state.stories.filter(s => this.sync.known(s.id));
+      let moved = false;
+      for (const s of mine) { const c = penClaim(s); if (c && now >= c.until && await api.settlePen(s.id)) { moved = true; api.notify(s.id); } else if (c && now >= c.until) moved = true; }
+      if (moved) await this.sync.pull();
+      if (mine.some(s => s.status === 'active' && s.turn !== meKey && s.deadline && now >= s.deadline)) {
+        const ids = await api.lateDrafts();
+        this.setState({ lateDrafts: ids, lateAt: now });
+      }
+    } catch (e) {} finally { this._penBusy = false; }
+  }
+
+  async takePen(s) {
+    const { meKey } = this.keys();
+    if (!api.backendOn) { this.patch(s.id, st => ({ turn: meKey, ...startTurn(st), ...PEN_CLEAR(st), penTakenAt: Date.now() })); return; }
+    if (this._penTaking) return; this._penTaking = true;
+    try {
+      const r = await api.takePen(s.id);
+      if (!r) { this.notice(T().netErr); return; }
+      await this.sync.pull();
+      if (r.ok) api.notify(s.id);
+      this.penCheck();
+    } catch (e) { this.notice(T().netErr); } finally { this._penTaking = false; }
+  }
+
+  // Committing after the deadline: first make sure the other author hasn't just started writing.
+  async commitLate(id) {
+    if (this._late) return; this._late = true;
+    try { await this.sync.pull(); } catch (e) {}
+    this._late = false;
+    this.setState({ dialog: null }, () => { const s = this.current(); if (!s || s.id !== id || !this.view(s).canCommit) return; this._lateOk = true; try { this._commit(); } finally { this._lateOk = false; } });
+  }
+
+  // The passage reached the server too late: the text goes back to the draft.
+  commitRefused(id) {
+    const k = this._sent && this._sent.id === id ? this._sent : null;
+    if (!k) return;
+    this._sent = null; clearTimeout(this.sealT);
+    this.setState(st => ({ sealed: null, drafts: written((st.drafts || {})[id]) ? st.drafts : { ...st.drafts, [id]: k.html }, chapterDrafts: { ...st.chapterDrafts, [id]: k.chapter } }), () => { if (this.ed && this.edId === id) this.ed.innerHTML = this.state.drafts[id] || ''; });
+  }
+
+  // Everything the card above the writing area says once a deadline has passed (null: no card).
+  penCard(s, x) {
+    const L = T().pen, n = x.theirName, c = x.claim, { now } = this.state, wait = c ? c.until - now : 0;
+    if (!x.live || x.awaiting) return null;
+    if (x.myTurn) {
+      if (c) return { kicker: T().graceExpired, title: L.asked(hoursLeft(wait)), line: L.askedLine(fmtSoon(c.until), n) };
+      if (x.open) return { kicker: T().graceExpired, title: L.late, line: L.lateLine(n) };
+      return s.lateOk === x.themKey ? { title: L.won, line: L.wonLine(n), kicker: T().yourTurn } : null;
+    }
+    if (c) return { kicker: L.turnOf(n), title: L.soon(hoursLeft(wait)), line: L.soonLine(n, fmtSoon(c.until)) };
+    if (x.open) {
+      const known = !api.backendOn || (Array.isArray(this.state.lateDrafts) && this.state.lateAt >= s.deadline); // the answer must date from after the deadline
+      return { kicker: T().graceExpired, title: L.offer(n), line: !known ? '' : (this.state.lateDrafts || []).includes(s.id) ? L.offerDraft(n) : L.offerNone(n), take: known };
+    }
+    if (s.lateOk === x.meKey) return { kicker: T().graceExpired, title: L.over, line: L.overLine(n) };
+    return x.keepsDraft && !x.paused ? { kicker: L.draft, title: L.lost(n), line: L.lostLine(n) } : null;
+  }
 
 
   view(s) {
@@ -1004,16 +1041,18 @@ class Component extends DCLogic {
     const me = this.flip() ? s.partner : ME, them = this.flip() ? ME : s.partner;
     const L = T(); const pending = !!them.pending, theirName = pending ? L.coauthorLower : them.name, awaiting = pending || !!them.invited || !!them.declined || !!s.inbound;
     const myColor = css(s.colors[meKey]), theirColor = pending ? NEUTRAL : css(s.colors[themKey]);
-    const hasGrace = this.hasGrace(s), graceMs = hasGrace ? DAY : 0, openMs = s.period * DAY, past = awaiting ? -1 : now - s.deadline;
-    const leaves = s.leaves || 0;
-    const iLeft = !!s.leftBy && s.leftBy === meKey, themLeft = !!s.leftBy && s.leftBy === themKey && s.status !== 'asleep' && s.status !== 'ended';
-    const eff = (iLeft || s.status === 'ended') ? 'ended' : s.status === 'asleep' ? 'stalled' : (past < 0 ? 'active' : past < graceMs ? 'grace' : past < graceMs + openMs ? 'open' : 'stalled');
-    const live = !s.inbound && !themLeft && (eff === 'active' || eff === 'grace' || eff === 'open');
-    const graceLeft = s.deadline + graceMs - now, sleepLeft = s.deadline + graceMs + openMs - now, graceDur = T().graceDur(Math.max(1, graceMs / DAY)), openDur = T().graceDur(Math.max(1, Math.floor(s.period / 2)));
+    const past = awaiting ? -1 : now - s.deadline;
+    const iLeft = !!s.leftBy && s.leftBy === meKey, themLeft = !!s.leftBy && s.leftBy === themKey && s.status !== 'ended';
+    const eff = (iLeft || s.status === 'ended') ? 'ended' : past < 0 ? 'active' : 'open';
+    const live = !s.inbound && !themLeft && eff !== 'ended';
     const myTurn = s.turn === meKey, theirProposal = s.endProposal === themKey, myProposal = s.endProposal === meKey || !!this.state.proposals[s.id];
     const n = s.chapters.length, next = n + 1, left = awaiting ? s.period * DAY : s.deadline - now, per = periodLabel(s.period), perNext = periodLabel(turnDays(s));
     const total = s.chapters.reduce((a, c) => a + words(c.text), 0);
     const paused = live && eff === 'active' && !awaiting && isPaused(s, now);
+    // After a missed deadline (see penCard). One's own draft stays on screen during the other author's turn: it can be edited, not committed.
+    const claim = live && !awaiting ? penClaim(s) : null, canCommit = live && ((myTurn && !theirProposal) || (!awaiting && s.lateOk === meKey));
+    const keepsDraft = live && !awaiting && !canCommit && (written((this.state.drafts || {})[s.id]) || (!myTurn && this.edKeep === s.id));
+    const penCard = this.penCard(s, { live, awaiting, myTurn, meKey, themKey, theirName, claim, paused, keepsDraft, open: eff === 'open' });
     const whoTurn = myTurn ? 'you' : theirName;
     return {
       id: s.id, title: s.title || (!them.name && them.declined ? (them.cancelled ? L.untitled : L.untitledWith(L.yourFriend)) : null) || L.untitledWith(pending ? (s.pair === 'random' ? L.anonPen : (them.name && them.name !== L.coauthorLower ? them.name : L.yourFriend)) : them.name, me.name), myColor, theirColor, myInk: ink(s.colors[meKey]), theirInk: pending ? NEUTRAL : ink(s.colors[themKey]), theirName, myName: me.name, per, perNext, next, eff, myTurn, theirProposal, myProposal, left, pending,
@@ -1066,40 +1105,20 @@ class Component extends DCLogic {
       titleAskAccept: T().titleAskAccept,
       titleAskKeep: s.titleProposal ? T().titleAskKeep(s.title) : '',
       titleWaitNote: s.titleProposal ? T().titleWaitNote(them.name, s.titleProposal.title) : '',
-      isEnded: eff === 'ended' && !s.titleProposal, isStalled: eff === 'stalled', isGrace: eff === 'grace' && !myTurn, isGraceMine: eff === 'grace' && myTurn,
-      isOpenOffer: live && eff === 'open' && !myTurn, isOpenLate: live && eff === 'open' && myTurn,
+      isEnded: eff === 'ended' && !s.titleProposal, claim, penCard, canCommit, lateCommit: canCommit && (eff === 'open' || s.lateOk === meKey),
       isRespond: live && myTurn && theirProposal,
-      isWrite: live && myTurn && !theirProposal && !(eff === 'open' && !hasGrace),
+      isWrite: canCommit || keepsDraft,
       isPaused: paused, canPause: live && eff === 'active' && myTurn && !awaiting && !paused,
       pausedUntil: paused ? L.pausedUntil(fmtDay(s.pause.until)) : '', pausedDay: paused ? L.untilDay(fmtDay(s.pause.until)) : '', pausedLine: paused ? L.pausedTheirs(theirName) : '',
       resumedEarly: !myTurn && s.pause && s.pause.resumedAt && s.pause.by === s.turn ? L.resumedEarly(theirName) : '',
-      isWait: !paused && !s.inbound && (eff === 'active' || eff === 'grace') && !myTurn && !awaiting,
+      isWait: !paused && !s.inbound && eff === 'active' && !myTurn && !awaiting && !penCard,
       isWaitInvite: !s.inbound && !myTurn && awaiting && !them.declined, waitInviteKicker: pending && s.pair === 'random' ? L.randomKicker : L.waitInviteKicker, waitInviteTitle: pending ? (s.pair === 'random' ? L.randomTitle : L.waitInviteTitleLink) : L.waitInviteTitle(them.name), waitInviteLine: pending ? (s.pair === 'random' ? L.waitRandomLine(per) : L.waitInviteLineLink(per)) : L.waitInviteLine(them.name, per, them.g),
       isInbound: !!s.inbound, notInbound: !s.inbound, inboundLine: L.inboundLine(them.name, them.g), inboundSub: L.inboundSub(per),
-      isGranted: !paused && eff === 'active' && myTurn && leaves > 0,
-      isClaimed: !paused && eff === 'active' && myTurn && s.claimedBy === meKey,
-      notClaimed: !(eff === 'active' && myTurn && s.claimedBy === meKey),
-      claimedNote: L.claimedNote(theirName),
-      claimedLeft: L.beforeSleep(durLeft(left)),
-      grantedTitle: L.grantedTitle(theirName, T().graceDur(Math.max(1, Math.floor(s.period / 2)))),
-      grantedLeft: L.toCommit(fmtLeft(left)),
-      grantedLine: L.grantedLine(theirName),
-      openKicker: L.openKicker(durLeft(sleepLeft)),
-      openLeft: leaves ? L.beforeSleep(durLeft(sleepLeft)) : L.toAnswer(fmtLeft(sleepLeft)),
-      openOfferTitle: leaves ? L.openAgainTitle(theirName) : L.openOfferTitle(theirName),
-      openOfferLine: leaves ? L.openAgainLine(theirName) : L.openOfferLine(theirName, openDur),
-      canLeave: leaves === 0, leaves, canLeaveStory: !s.inbound && !s.leftBy && s.status === 'active' && !awaiting,
-      openLateTitle: hasGrace ? L.openLateTitle(theirName) : L.openDirectTitle(per, theirName),
-      openLateLine: hasGrace ? L.openLateLine(theirName) : L.openDirectLine(theirName),
-      leaveLabel: L.leaveLabel(theirName, openDur), openDur, hasGrace,
-      graceTag: (!hasGrace && eff === 'open' && myTurn) ? L.openDirectTag : L.graceTag,
-      graceKicker: L.graceExpired,
-      graceTitle: myTurn ? L.graceMineTitle(per, graceDur) : L.graceTheirsTitle(theirName, per, graceDur),
-      graceLine: myTurn ? L.graceMineLine(graceDur, theirName) : L.graceTheirsLine(theirName, graceDur),
-      nextLabel: myTurn ? L.yourTurn : L.theirTurn(theirName), writeKicker: n === 0 ? L.writeBeginning : L.yourTurn,
-      leftLine: (this.state && this.state.vfGuest) ? '' : paused ? L.pausedUntil(fmtDay(s.pause.until)) : awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : L.toCommit(fmtLeft(eff === 'active' ? left : eff === 'grace' ? graceLeft : sleepLeft)),
-      leftColor: awaiting ? 'var(--color-neutral-500)' : (eff === 'active' ? left : eff === 'grace' ? graceLeft : sleepLeft) < DAY ? 'var(--color-accent-300)' : 'var(--color-neutral-400)',
-      leftBig: awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : L.leftBig(fmtLeft(eff === 'active' ? left : eff === 'grace' ? graceLeft : sleepLeft)),
+      canLeaveStory: !s.inbound && !s.leftBy && s.status === 'active' && !awaiting,
+      nextLabel: myTurn ? L.yourTurn : keepsDraft || canCommit ? L.pen.draft : L.theirTurn(theirName), writeKicker: n === 0 ? L.writeBeginning : L.yourTurn,
+      leftLine: (this.state && this.state.vfGuest) ? '' : paused ? L.pausedUntil(fmtDay(s.pause.until)) : awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : !canCommit ? L.pen.turnOf(theirName) : eff === 'active' ? (myTurn ? L.toCommit(fmtLeft(left)) : L.graceExpired) : claim ? L.toCommit(hoursLeft(claim.until - now)) : L.graceExpired,
+      leftColor: awaiting ? 'var(--color-neutral-500)' : canCommit && (left < DAY || !myTurn) ? 'var(--color-accent-300)' : 'var(--color-neutral-400)',
+      leftBig: awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : L.leftBig(fmtLeft(left)),
       waitLine: pending ? L.waitPending : L.waitLine(them.name),
       waitProposalNote: L.waitProposalNote(theirName),
       proposeLabel: myProposal ? L.withdrawProposal : L.proposeEnd,
@@ -1110,10 +1129,7 @@ class Component extends DCLogic {
       isFirst: myTurn && (n === 0 || s.chapters.every(c => c.author === themKey)), firstHint: L.privateLine(theirName),
       respondKicker: L.respondKicker(them.name),
       respondTitle: L.respondTitle(them.name, s.title || L.untitledWith(pending ? (s.pair === 'random' ? L.anonPen : (them.name && them.name !== L.coauthorLower ? them.name : L.yourFriend)) : them.name, me.name)),
-      graceLeft, sleepLeft, periodName: per,
-      stalledKicker: L.stalledKicker(fmtDate(s.deadline)),
-      stalledTitle: L.stalledBoth,
-      stalledLine: L.stalledLine(myTurn, theirName, per),
+      periodName: per,
       themLeft, themLeftTitle: L.themLeftTitle(them.name), themLeftBody: L.themLeftBody, canUnshelve: !!s.shelved && !iLeft, endedKicker: s.shelved && !iLeft ? L.shelvedOn(fmtDateY(s.endedAt || Date.now())) : iLeft ? L.leftOn(fmtDateY(s.leftAt || Date.now())) : L.endedKicker(fmtDateY(s.endedAt || s.deadline)), iLeft,
       sequelTitle: L.sequelTitle, sequelLine: L.sequelLine(theirName),
       sequelCta: L.sequelCta(L.volume((s.volume || 1) + 1)),
@@ -1130,16 +1146,15 @@ class Component extends DCLogic {
     const L = T(), v = this.view(s), tn = cap(v.theirName), withPart = v.withLine;
     let sub, clock, group;
     const iLeft = !!s.leftBy && s.leftBy === this.keys().meKey;
-    const themLeft = !!s.leftBy && s.leftBy === this.keys().themKey && s.status !== 'asleep' && s.status !== 'ended';
+    const themLeft = !!s.leftBy && s.leftBy === this.keys().themKey && s.status !== 'ended';
     if (themLeft) { sub = L.withLeft(tn) + ' \u00B7 ' + L.declinedNext; clock = ''; group = 'mine'; }
     else if (iLeft) { sub = withPart + ' \u00B7 ' + L.wordsCount(s.chapters.reduce((a, c) => a + words(c.text), 0)); clock = L.leftOn(fmtDateY(s.leftAt || Date.now())); group = 'ended'; }
     else if (v.eff === 'ended' && s.shelved) { sub = withPart + ' \u00B7 ' + L.wordsCount(s.chapters.reduce((a, c) => a + words(c.text), 0)); clock = L.shelvedOn(fmtDateY(s.endedAt || Date.now())); group = 'ended'; }
     else if (v.eff === 'ended' && s.titleProposal) { const mineAsk = s.titleProposal.by !== this.keys().meKey; sub = withPart + ' \u00B7 ' + (mineAsk ? L.titlePendingMine(tn) : L.titlePendingTheirs(tn)); clock = ''; group = mineAsk ? 'mine' : 'theirs'; }
     else if (v.eff === 'ended') { sub = withPart + ' \u00B7 ' + L.wordsCount(s.chapters.reduce((a, c) => a + words(c.text), 0)); clock = L.theEnd(fmtDateY(s.endedAt || s.deadline)); group = 'ended'; }
-    else if (v.eff === 'stalled') { sub = withPart; clock = L.asleepSince(fmtDateY(s.deadline)); group = 'asleep'; }
-    else if (v.eff === 'grace' && !v.myTurn) { sub = L.graceTheirsNote(tn); clock = L.leftBig(fmtLeft(v.graceLeft)); group = 'theirs'; }
-    else if (v.eff === 'grace') { sub = cap(L.graceMineSub); clock = ''; group = 'mine'; }
-    else if (v.eff === 'open') { const passed = v.myTurn && !v.hasGrace; sub = passed ? L.passedSub(tn) : cap(v.myTurn ? L.openLateSub(tn) : L.openOfferSub(tn)); clock = passed ? leftDigits(v.sleepLeft) : ''; group = passed ? 'theirs' : 'mine'; }
+    else if (v.claim) { const h = hoursLeft(v.claim.until - this.state.now); sub = withPart + ' \u00B7 ' + (v.myTurn ? L.pen.cardLate : L.pen.cardSoon(h)); clock = v.myTurn ? L.toCommit(h) : ''; group = v.myTurn ? 'mine' : 'theirs'; }
+    else if (v.eff === 'open') { sub = withPart + (v.myTurn ? ' \u00B7 ' + L.pen.cardLate : ''); clock = v.myTurn ? L.graceExpired : ''; group = 'mine'; }
+    else if (!v.myTurn && v.canCommit) { sub = withPart + ' \u00B7 ' + L.pen.cardLate; clock = L.graceExpired; group = 'mine'; }
     else if (v.isPaused) { sub = v.myTurn ? withPart : withPart + ' \u00B7 ' + L.paused.toLowerCase(); clock = v.myTurn ? v.pausedUntil : v.pausedDay; group = v.myTurn ? 'mine' : 'theirs'; }
     else if (v.myTurn && v.theirProposal) { sub = withPart + ' \u00B7 ' + L.proposesEnd(tn); clock = leftDigits(v.left); group = 'mine'; }
     else if (v.myTurn) { const tot = s.chapters.reduce((a, c) => a + words(c.text), 0); sub = withPart + ' \u00B7 ' + L.wordsCount(tot); clock = v.awaiting ? L.noClock : leftDigits(v.left); group = 'mine'; }
@@ -1147,18 +1162,14 @@ class Component extends DCLogic {
     else if (s.partner.declined && !this.flip()) { sub = L.withDeclined(s.partner.name) + ' \u00B7 ' + L.declinedNext; clock = ''; group = 'mine'; }
     else { sub = (v.pending ? withPart : L.isWriting(tn)) + (v.myProposal ? ' \u00B7 ' + L.youProposed : ''); clock = v.awaiting ? L.noClock : leftDigits(v.left); group = 'theirs'; }
     const open = () => { const pv = this.state.view; this.setState({ view: { name: 'story', id: s.id, from: pv.name, fromKey: pv.key }, activeCh: null }); window.scrollTo(0, 0); };
-    const cta = themLeft ? L.inviteSomeoneCta : iLeft ? L.readCta : s.partner.declined && !this.flip() ? L.inviteSomeoneCta : s.partner.invited && !this.flip() && !v.myTurn ? L.openCta2 : v.eff === 'stalled' ? L.readCta : v.eff === 'open' && !v.myTurn ? (v.leaves ? L.claimAgainCta : L.claimCta) : v.eff === 'grace' && !v.myTurn ? L.nudgedCta : v.eff === 'ended' ? (s.titleProposal && s.titleProposal.by !== this.keys().meKey ? L.answerCta : L.readCta) : v.isPaused && !v.myTurn ? L.openCta2 : v.theirProposal ? L.answerCta : L.writeCta;
-    const urgent = v.eff === 'grace' || v.eff === 'open' || (v.eff === 'active' && v.left > 0 && v.left < DAY);
+    const isClaim = v.eff === 'open' && !v.myTurn && !v.claim && !themLeft;
+    const cta = themLeft ? L.inviteSomeoneCta : iLeft ? L.readCta : s.partner.declined && !this.flip() ? L.inviteSomeoneCta : s.partner.invited && !this.flip() && !v.myTurn ? L.openCta2 : isClaim ? L.takePenCta : v.claim && !v.myTurn ? L.openCta2 : v.eff === 'ended' ? (s.titleProposal && s.titleProposal.by !== this.keys().meKey ? L.answerCta : L.readCta) : v.isPaused && !v.myTurn ? L.openCta2 : v.theirProposal ? L.answerCta : L.writeCta;
+    const urgent = v.eff === 'open' || (!v.myTurn && v.canCommit) || (v.eff === 'active' && v.left > 0 && v.left < DAY);
     const detail = sub.indexOf(withPart + ' \u00B7 ') === 0 ? ' \u00B7 ' + sub.slice(withPart.length + 3) : (sub === withPart ? '' : ' \u00B7 ' + sub);
     const named = !v.pending;
     const editTitle = e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dialog: 'title', titleEdit: { id: s.id, text: s.title } }); };
-    return { id: s.id, title: v.title, sub, clock, group, series: s.series || '', volume: s.volume || 1, volLabel: L.volume(s.volume || 1), isEndedCard: iLeft || v.eff === 'ended', notEndedCard: !iLeft && v.eff !== 'ended', canEditTitle: !iLeft && v.eff !== 'ended' && !s.endProposal && !this.state.proposals[s.id], canShare: s.chapters.length > 0, showPencil: !(s.chapters.length > 0) && !iLeft && v.eff !== 'ended' && !s.endProposal && !this.state.proposals[s.id], share: e => { e.stopPropagation(); this.setState({ dialog: 'libShare', libShareId: s.id, shareCopied: false }); }, shareKey: e => e.stopPropagation(), left: v.left, isUrgent: v.myTurn && (v.eff === 'grace' || (v.eff === 'open' && v.hasGrace)), isClaim: v.eff === 'open' && !v.myTurn,
-      notGrace: (v.eff !== 'grace' && v.eff !== 'open') || (v.eff === 'grace' && !v.myTurn) || (v.eff === 'open' && v.myTurn && !v.hasGrace), withLine: withPart,
-      graceTag: v.eff === 'open' ? (v.myTurn ? L.openDirectTag : L.openTag) : L.graceTag,
-      bigLeft: durLeft(v.eff === 'grace' ? v.graceLeft : v.sleepLeft),
-      graceLeftText: v.eff === 'open' ? L.beforeSleep(durLeft(v.sleepLeft)) : L.beforePen(durLeft(v.graceLeft)),
-      urgentLine: v.eff === 'grace' ? L.beforePenPlain : L.beforeSleepPlain(tn),
-      claimTag: L.claimTag, isGranted: v.isGranted, isClaimed: v.isClaimed, notClaimedCard: !v.isClaimed, notGranted: !v.isGranted && !v.isClaimed, claimedTag: L.claimedTag, claimedLeft: L.beforeSleep(durLeft(v.left)), claimedClock: L.claimedClock, words: L.wordsCount(s.chapters.reduce((acc, c2) => acc + words(c2.text), 0)), grantedTag: L.grantedTag(tn), claimTitle: v.leaves ? L.claimAgainTitle(tn) : L.claimTitle(tn), claimLeft: v.leaves ? L.beforeSleep(durLeft(v.sleepLeft)) : durLeft(v.sleepLeft), endedAt: iLeft ? (s.leftAt || 0) : (s.endedAt || s.deadline || 0), theirColor: v.theirColor, open, editTitle, cta, urgent, titleDeco: this.state.hoverCard === s.id ? 'underline' : 'none', subPre: named ? L.withPre : withPart, subName: named ? v.theirName : '', subDetail: detail, inkColor: v.theirInk, clockColor: urgent ? 'var(--color-accent)' : '#3a3632', ctaOpacity: this.state.hoverCard === s.id ? 1 : 0, hover: () => { if (this.state.hoverCard !== s.id) this.setState({ hoverCard: s.id }); }, unhover: () => { if (this.state.hoverCard === s.id) this.setState({ hoverCard: null }); }, editKey: e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }, key: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } } };
+    return { id: s.id, title: v.title, sub, clock, group, series: s.series || '', volume: s.volume || 1, volLabel: L.volume(s.volume || 1), isEndedCard: iLeft || v.eff === 'ended', notEndedCard: !iLeft && v.eff !== 'ended', canEditTitle: !iLeft && v.eff !== 'ended' && !s.endProposal && !this.state.proposals[s.id], canShare: s.chapters.length > 0, showPencil: !(s.chapters.length > 0) && !iLeft && v.eff !== 'ended' && !s.endProposal && !this.state.proposals[s.id], share: e => { e.stopPropagation(); this.setState({ dialog: 'libShare', libShareId: s.id, shareCopied: false }); }, shareKey: e => e.stopPropagation(), left: v.left, isClaim, notClaim: !isClaim, withLine: withPart,
+      claimTag: L.claimTag, words: L.wordsCount(s.chapters.reduce((acc, c2) => acc + words(c2.text), 0)), claimTitle: L.claimTitle(tn), claimNote: (this.state.lateDrafts || []).includes(s.id) ? L.pen.cardDraft(tn) : '', endedAt: iLeft ? (s.leftAt || 0) : (s.endedAt || s.deadline || 0), theirColor: v.theirColor, open, editTitle, cta, urgent, titleDeco: this.state.hoverCard === s.id ? 'underline' : 'none', subPre: named ? L.withPre : withPart, subName: named ? v.theirName : '', subDetail: detail, inkColor: v.theirInk, clockColor: urgent ? 'var(--color-accent)' : '#3a3632', ctaOpacity: this.state.hoverCard === s.id ? 1 : 0, hover: () => { if (this.state.hoverCard !== s.id) this.setState({ hoverCard: s.id }); }, unhover: () => { if (this.state.hoverCard === s.id) this.setState({ hoverCard: null }); }, editKey: e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }, key: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } } };
   }
 
   isVisitor() { const n = this.state.view.name; return n === 'read' || n === 'welcome' || n === 'wsignup'; }
@@ -1436,16 +1447,12 @@ class Component extends DCLogic {
   }
 
   rescue(id) {
-    const s = this.state.stories.find(x => x.id === id), v = this.view(s), now = Date.now();
+    const s = this.state.stories.find(x => x.id === id), v = this.view(s);
     if (s.status === 'ended') {
       const last = s.chapters[s.chapters.length - 1], turn = last ? (last.author === 'me' ? 'partner' : 'me') : 'me';
       this.patch(id, () => ({ status: 'active', turn, ...startTurn(s), endProposal: null, endedAt: null }));
       const { meKey } = this.keys();
       this.toast(T().reopened(turn === meKey, v.theirName, v.perNext));
-    } else {
-      const { meKey } = this.keys();
-      this.patch(id, () => ({ ...startTurn(s), turn: meKey, status: 'active', leaves: 0, wokeAt: now }));
-      this.toast(T().wokeTookPen(v.perNext));
     }
     this.setState({ dialog: null, payFor: null });
   }
@@ -1703,6 +1710,7 @@ class Component extends DCLogic {
     if (acct.first) ME.name = acct.first;
     this.sync = new api.StorySync(user.id, ME);
     this.sync.onRemote = views => this.applyRemote(views);
+    this.sync.onRefused = id => this.commitRefused(id);
     const views = await this.sync.loadAll();
     views.forEach(v => this.fromServer.add(v));
     await new Promise(res => this.setState(st => {
@@ -1713,12 +1721,13 @@ class Component extends DCLogic {
     if (keepLocal) this.state.stories.forEach(s => { if (!this.sync.known(s.id) && !s._public && !s._invite) this.sync.schedule(s); });
     await this.pullDrafts();
     this.flushDrafts();
+    this.penCheck();
     this.pullNotes();
     this.pullBooks();
     clearInterval(this.pullT);
-    this.pullT = setInterval(() => { if (this.sync) { this.sync.pull(); this.pullDrafts(); this.pullNotes(); if (!this.state.bookOpen) this.pullBooks(); } }, 15000);
-    if (!this._onFocus) { this._onFocus = () => { if (this.sync) { this.sync.pull(); this.pullDrafts(); this.pullNotes(); this.pullBooks(); } }; window.addEventListener('focus', this._onFocus); }
-    if (!this._onHide) { this._onHide = () => { if (document.visibilityState === 'hidden') this.flushDrafts(); else if (this.sync) { this.sync.pull(); this.pullDrafts(); this.pullNotes(); this.pullBooks(); } }; document.addEventListener('visibilitychange', this._onHide); }
+    this.pullT = setInterval(() => { if (this.sync) { this.sync.pull().then(() => this.penCheck()); this.pullDrafts(); this.pullNotes(); if (!this.state.bookOpen) this.pullBooks(); } }, 15000);
+    if (!this._onFocus) { this._onFocus = () => { if (this.sync) { this.sync.pull().then(() => this.penCheck()); this.pullDrafts(); this.pullNotes(); this.pullBooks(); } }; window.addEventListener('focus', this._onFocus); }
+    if (!this._onHide) { this._onHide = () => { if (document.visibilityState === 'hidden') this.flushDrafts(); else if (this.sync) { this.sync.pull().then(() => this.penCheck()); this.pullDrafts(); this.pullNotes(); this.pullBooks(); } }; document.addEventListener('visibilitychange', this._onHide); }
   }
 
   // Changes saved by the co-author (or on another device) arrive here.
@@ -1906,7 +1915,7 @@ class Component extends DCLogic {
     const cards = own.filter(c => !isInv(c) && !isDecl(c) && !(this.flip() && c.partner && (c.partner.declined || (c.rematchFrom && c.partner.pending)))).map(c => this.card(c));
     const byLeft = (a, b) => a.left - b.left;
     const mine = cards.filter(c => c.group === 'mine').sort(byLeft), theirs = cards.filter(c => c.group === 'theirs').sort(byLeft);
-    const asleep = cards.filter(c => c.group === 'asleep'), ended = cards.filter(c => c.group === 'ended').sort((a, b) => b.endedAt - a.endedAt), rest = [...asleep, ...ended];
+    const ended = cards.filter(c => c.group === 'ended').sort((a, b) => b.endedAt - a.endedAt), rest = ended;
     const LS = T();
     const libItems = [], seenSeries = {};
     ended.forEach(c => {
@@ -1974,8 +1983,8 @@ class Component extends DCLogic {
       fbackOp: this.state.fbackOn ? 1 : 0, fbackPe: this.state.fbackOn ? 'auto' : 'none',
       goArchive: () => { this.setState({ view: { name: 'archive' } }); window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0)); },
       priceLine: freeAvail ? L.priceFree : L.pricePaid,
-      mine, theirs, rest, asleep, ended, noMine: mine.length === 0, hasMineSec: mine.length > 0, hasTheirsSec: theirs.length > 0,
-      hasAsleep: asleep.length > 0, hasEnded: ended.length > 0, libraryLabel: L.libraryLabel(ended.length),
+      mine, theirs, rest, ended, noMine: mine.length === 0, hasMineSec: mine.length > 0, hasTheirsSec: theirs.length > 0,
+      hasEnded: ended.length > 0, libraryLabel: L.libraryLabel(ended.length),
       theirsNote: theirs.length === 0 ? L.allPens : waiting.length ? '' : L.waitPending,
       hasRest: rest.length > 0,
       restLabel: L.restLabel(rest.length),
@@ -2034,17 +2043,17 @@ class Component extends DCLogic {
         this.insertPlain('\t');
         this.syncDraft(); this.saveSel();
       },
-      onEditInput: () => { this.syncDraft(); this.saveSel(); this.edCaretRoom(); if (this.ed && !this.ed.textContent.replace(/\s/g, '')) { if (this.state.chFold) this.setState({ chFold: false }); } else this.chTyping(); },
+      onEditInput: () => { if (!story.myTurn) this.edKeep = id; this.syncDraft(); this.saveSel(); this.edCaretRoom(); if (this.ed && !this.ed.textContent.replace(/\s/g, '')) { if (this.state.chFold) this.setState({ chFold: false }); } else this.chTyping(); },
       onEditSelect: () => { const on = this.italicState(); if (on !== !!this.state.italicOn) this.setState({ italicOn: on }); },
       draftStatus: L.draftStatus(w, sv),
       stIdle: !sv, stBusy: !!sv, stSaving: L.draftStatus(w, 'saving'), stSaved: L.draftStatus(w, 'saved'), stIdleText: L.draftStatus(w, null), stEmpty: !sv, stHas: !!sv, stSavingVis: sv === 'saving' ? 'visible' : 'hidden', stSavedVis: sv === 'saving' ? 'hidden' : 'visible',
-      commitDisabled: !draftText.trim(),
+      commitDisabled: !draftText.trim() || !story.canCommit,
       onEditKey: e => {
         const mod = e.ctrlKey || e.metaKey;
         if (mod && e.key === 'Enter' && !e.nativeEvent.isComposing) {
           e.preventDefault();
           this.syncDraft();
-          if (draftText.trim()) this.setState({ dialog: (this.state.vfGuest || (this.state.vfAcct && this.state.vfAcctId === id)) ? 'vfval' : 'commit' });
+          if (draftText.trim() && story.canCommit) this.setState({ dialog: (this.state.vfGuest || (this.state.vfAcct && this.state.vfAcctId === id)) ? 'vfval' : 'commit' });
           return;
         }
         if (mod && (e.key === 'i' || e.key === 'I')) {
@@ -2128,12 +2137,15 @@ class Component extends DCLogic {
       askCommit: () => this.setState({ dialog: (this.state.vfGuest || (this.state.vfAcct && this.state.vfAcctId === id)) ? 'vfval' : 'commit', noteCommit: !!((this.state.noteDrafts || {})[id] || '').trim() }),
       commit: this._commit = () => {
         const text = draftText.replace(/^\n+|\s+$/g, ''); if (!text.trim()) return;
+        if (!story.canCommit) { this.setState({ dialog: null }); return; }
+        if (story.lateCommit && this.sync && !this._lateOk) { this.commitLate(id); return; }
+        this._sent = { id, html: draft, chapter: this.state.chapterDrafts[id] }; this.edKeep = null;
         const prop = !!this.state.proposals[id];
         const tick = s && s.nameChapters === false && this.state.chapterDrafts[id] != null;
         const rawCh = (this.state.chapterDrafts[id] || '').trim();
         const later = !tick && (this.state.chapterDrafts[id] != null || firstCh) && (!!(this.state.chapterLater || {})[id] || !rawCh);
         const ch = later ? '' : rawCh;
-        this.patch(id, st => ({ chapters: [...st.chapters, { author: meKey, at: Date.now(), text, chapter: (tick || later) ? true : (ch || null) }], turn: themKey, leaves: 0, status: 'active', ...startTurn(st), endProposal: prop ? meKey : null }));
+        this.patch(id, st => ({ chapters: [...st.chapters, { author: meKey, at: Date.now(), text, chapter: (tick || later) ? true : (ch || null) }], turn: themKey, status: 'active', ...startTurn(st), ...PEN_CLEAR(st), endProposal: prop ? meKey : null }));
         this.setState(st => ({ dialog: null, drafts: { ...st.drafts, [id]: '' }, saving: { ...st.saving, [id]: null }, proposals: { ...st.proposals, [id]: false }, chapterDrafts: { ...st.chapterDrafts, [id]: null }, chTitleEdit: { ...(st.chTitleEdit || {}), [id]: false }, chapterLater: { ...(st.chapterLater || {}), [id]: false } }));
         if (this.ed) { this.ed.innerHTML = ''; }
         if (nv.noteInCommit && this.state.noteCommit) this.sendNote(id, nv.notes.draft, true);
@@ -2190,7 +2202,6 @@ class Component extends DCLogic {
       askConfirmEnd: () => this.setState({ dialog: 'confirmEnd', endTitle: s ? (s.title || story.title) : '' }),
       agreeEnd: () => { this.patch(id, () => ({ status: 'ended', endedAt: Date.now(), endProposal: null })); this.toast(L.toastTheEnd); },
       keepWriting: () => { this.patch(id, () => ({ endProposal: null })); this.toast(L.toastLapsed); },
-      askRescue: () => this.wakeStory(id),
       hasPrev: !!(s && s.sequelOf && this.state.stories.some(x => x.id === s.sequelOf)),
       hasSequel: !!(s && this.state.stories.some(x => x.sequelOf === s.id)),
       noPrev: !(s && s.sequelOf && this.state.stories.some(x => x.sequelOf && x.id === s.sequelOf)) && !(s && s.sequelOf && this.state.stories.some(x => x.id === s.sequelOf)),
@@ -2207,9 +2218,7 @@ class Component extends DCLogic {
           sqCtaOff: !(sf.later || sf.title.trim()), sqCtaOp: (sf.later || sf.title.trim()) ? 1 : 0.45, sqCtaCur: (sf.later || sf.title.trim()) ? 'pointer' : 'default',
           sqPeriods: PERIODS.map(p => { const sel = sf.period === p.days; return { label: periodLabel(p.days), bd: sel ? 'var(--color-accent)' : 'var(--color-divider)', bg: sel ? 'var(--color-accent-900)' : 'var(--color-surface)', pick: () => this.setState(st => ({ sequelForm: { ...st.sequelForm, period: p.days } })) }; }),
           sqCta: L.sqCta(nm), sqFoot: L.sqFoot(nm), submitSequel: () => (sf.later || sf.title.trim()) && this.createSequel(src, sf.title, sf.period) }; })(),
-      takePen: () => { const { meKey } = this.keys(); this.patch(id, st => ({ turn: meKey, ...startTurn(st), leaves: 0, penTakenAt: Date.now() })); this.toast(L.toastTookPen(story.perNext)); },
-      leavePen: () => { this.patch(id, st => ({ deadline: Date.now() + Math.max(DAY, Math.floor(st.period / 2) * DAY), leaves: (st.leaves || 0) + 1, timeGivenAt: Date.now() })); this.toast(L.toastLeft(story.theirName, story.openDur)); },
-      sleepNow: () => { this.patch(id, () => ({ status: 'asleep' })); this.setState({ view: { name: 'dash' } }); this.toast(L.toastSlept); },
+      takePen: () => this.takePen(s),
       openSettings: () => this.setState({ dialog: 'settings', colorsFor: null, periodPick: null, pausePick: null }),
       colorsOpen: !!s && view.name === 'story' && this.state.colorsFor === id && story.showSettings,
       toggleColors: () => this.setState(st => ({ colorsFor: st.colorsFor === id ? null : id })), closeColors: () => this.setState({ colorsFor: null }),

@@ -937,60 +937,6 @@ export default function render(v) {
                         </h2>
                         {(v.mine || []).map((c, __i0) => (
                           <Fragment key={__i0}>
-                            {c.isUrgent ? (
-                              <>
-                                <H tag="div" role="button" tabIndex="0" onClick={c.open} onKeyDown={c.key} onMouseEnter={c.hover} onMouseLeave={c.unhover} onFocus={c.hover} onBlur={c.unhover} style={sx("background:#fffdf8;border:1px solid var(--color-accent);box-shadow:0 1px 0 var(--color-accent-800);padding:18px 22px 15px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;cursor:pointer;transition:border-color .15s, box-shadow .15s")} sHover={sx("border-color:var(--color-accent-200);box-shadow:1px 3px 8px -2px rgba(84,72,150,.2)")}>
-                                  <div style={sx("display:flex;align-items:center;gap:10px;flex-wrap:wrap")}>
-                                    <span style={sx("flex:none;background:var(--color-accent);color:#fffdf8;font-size:10px;letter-spacing:.22em;text-transform:uppercase;padding:4px 9px 3px")}>
-                                      {c.graceTag}
-                                    </span>
-                                    <span style={sx("display:inline-flex;align-items:center;gap:6px;font-size:13px;font-style:italic;color:var(--color-accent);font-variant-numeric:tabular-nums")}>
-                                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={sx("flex:none")}>
-                                        <circle cx="12" cy="14" r="7.5" />
-                                        <path d="M12 10.5V14l2.4 1.8M9.2 2.6h5.6M12 2.6v3.9M18.6 5.4l1.8 1.8" />
-                                      </svg>
-                                      {c.bigLeft}
-                                    </span>
-                                  </div>
-                                  <div style={sx("display:flex;align-items:flex-start;gap:8px;margin-top:2px")}>
-                                    <div data-tms-ctitle="" style={sx("font-size:21px;line-height:1.25;text-wrap:wrap;flex:1;min-width:0")}>
-                                      {c.title}
-                                    </div>
-                                    {c.canShare ? (
-                                      <>
-                                        <H tag="button" type="button" onClick={c.share} onKeyDown={c.shareKey} aria-label={v.L.shareCta} title={v.L.shareCta} style={sx(`flex:none;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:2px;margin:2px -4px 0 0;font:inherit;font-size:14px;line-height:1;color:#5c5750;cursor:pointer;opacity:${c.ctaOpacity};transition:opacity .16s ease`)} sHover={sx("color:#141311")}>
-                                          <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-                                            <path d="M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96H80a8,8,0,0,1,0,16H56v96H200V112H176a8,8,0,0,1,0-16h24A16,16,0,0,1,216,112ZM93.66,69.66,120,43.31V136a8,8,0,0,0,16,0V43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66Z" />
-                                          </svg>
-                                          {v.L.shareShort}
-                                        </H>
-                                      </>
-                                    ) : null}
-                                    {c.showPencil ? (
-                                      <>
-                                        <H tag="button" type="button" onClick={c.editTitle} onKeyDown={c.editKey} aria-label={v.L.editStoryTitle} title={v.L.editStoryTitle} style={sx(`flex:none;background:none;border:0;padding:2px;margin:-2px -4px 0 0;line-height:0;color:#5c5750;cursor:pointer;opacity:${c.ctaOpacity};transition:opacity .16s ease`)} sHover={sx("color:#141311")}>
-                                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                            <path d="M4 20h4.5L19 9.5a2.1 2.1 0 0 0-3-3L5.5 17 4 20Z" />
-                                            <path d="M14 8l3 3" />
-                                          </svg>
-                                        </H>
-                                      </>
-                                    ) : null}
-                                  </div>
-                                  <div style={sx("display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-top:6px;padding-top:11px;border-top:1px solid #ece6da")}>
-                                    {" "}
-                                    <span style={sx("font-size:14px;font-style:italic;color:#3a3632")}>
-                                      {c.withLine}
-                                    </span>
-                                    {" "}
-                                    <span aria-hidden="true" style={sx(`font-size:15px;font-style:italic;color:var(--color-accent);opacity:${c.ctaOpacity};transition:opacity .16s ease`)}>
-                                      {c.cta}
-                                    </span>
-                                    {" "}
-                                  </div>
-                                </H>
-                              </>
-                            ) : null}
                             {c.isClaim ? (
                               <>
                                 <H tag="div" role="button" tabIndex="0" onClick={c.open} onKeyDown={c.key} onMouseEnter={c.hover} onMouseLeave={c.unhover} onFocus={c.hover} onBlur={c.unhover} style={sx("background:#fffdf8;border:1px solid var(--color-accent);box-shadow:0 1px 0 var(--color-accent-800);padding:18px 22px 15px;display:flex;flex-direction:column;gap:6px;min-height:136px;box-sizing:border-box;cursor:pointer;transition:border-color .15s, box-shadow .15s")} sHover={sx("border-color:var(--color-accent-200);box-shadow:1px 3px 8px -2px rgba(84,72,150,.2)")}>
@@ -998,13 +944,7 @@ export default function render(v) {
                                     <span style={sx("flex:none;background:var(--color-accent);color:#fffdf8;font-size:10px;letter-spacing:.22em;text-transform:uppercase;padding:4px 9px 3px")}>
                                       {c.claimTag}
                                     </span>
-                                    <span style={sx("display:inline-flex;align-items:center;gap:6px;font-size:13px;font-style:italic;color:var(--color-accent);font-variant-numeric:tabular-nums")}>
-                                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={sx("flex:none")}>
-                                        <circle cx="12" cy="14" r="7.5" />
-                                        <path d="M12 10.5V14l2.4 1.8M9.2 2.6h5.6M12 2.6v3.9M18.6 5.4l1.8 1.8" />
-                                      </svg>
-                                      {c.claimLeft}
-                                    </span>
+                                    {c.claimNote ? <span style={sx("font-size:13px;font-style:italic;color:var(--color-accent)")}>{c.claimNote}</span> : null}
                                   </div>
                                   <div style={sx("display:flex;align-items:flex-start;gap:8px")}>
                                     <div data-tms-ctitle="" style={sx("font-size:21px;line-height:1.25;text-wrap:wrap;flex:1;min-width:0")}>
@@ -1045,35 +985,9 @@ export default function render(v) {
                                 </H>
                               </>
                             ) : null}
-                            {c.notGrace ? (
+                            {c.notClaim ? (
                               <>
                                 <H tag="div" role="button" tabIndex="0" onClick={c.open} onKeyDown={c.key} onMouseEnter={c.hover} onMouseLeave={c.unhover} onFocus={c.hover} onBlur={c.unhover} style={sx("background:#fffdf8;border:1px solid #d9d2c5;box-shadow:0 1px 0 #e6e0d4;padding:18px 22px 15px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .15s, box-shadow .15s, background .15s")} sHover={sx("border-color:#141311;box-shadow:1px 3px 8px -2px rgba(63,52,36,.16);background:#fffefd")}>
-                                  {c.isGranted ? (
-                                    <>
-                                      <div style={sx("display:flex;align-items:center;gap:9px;margin-bottom:2px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--color-accent)")}>
-                                        <span style={sx("flex:none;background:var(--color-accent);color:#fffdf8;letter-spacing:.22em;padding:4px 9px 3px")}>
-                                          {c.claimTag}
-                                        </span>
-                                        {c.grantedTag}
-                                      </div>
-                                    </>
-                                  ) : null}
-                                  {c.isClaimed ? (
-                                    <>
-                                      <div style={sx("display:flex;align-items:center;gap:9px;margin-bottom:2px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--color-accent)")}>
-                                        <span style={sx("flex:none;background:var(--color-accent);color:#fffdf8;letter-spacing:.22em;padding:4px 9px 3px")}>
-                                          {c.claimTag}
-                                        </span>
-                                        <span style={sx("display:inline-flex;align-items:center;gap:6px;letter-spacing:normal;font-size:13px;font-style:italic;text-transform:none;color:var(--color-accent);font-variant-numeric:tabular-nums")}>
-                                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={sx("flex:none")}>
-                                            <circle cx="12" cy="14" r="7.5" />
-                                            <path d="M12 10.5V14l2.4 1.8M9.2 2.6h5.6M12 2.6v3.9M18.6 5.4l1.8 1.8" />
-                                          </svg>
-                                          {c.claimedLeft}
-                                        </span>
-                                      </div>
-                                    </>
-                                  ) : null}
                                   <div style={sx("display:flex;align-items:flex-start;gap:8px")}>
                                     <div data-tms-ctitle="" style={sx("font-size:21px;line-height:1.25;text-wrap:wrap;flex:1;min-width:0")}>
                                       {c.title}
@@ -1099,13 +1013,9 @@ export default function render(v) {
                                       </>
                                     ) : null}
                                   </div>
-                                  {c.notGranted ? (
-                                    <>
                                       <div style={sx("font-size:14px;font-style:italic;color:#3a3632")}>
                                         {c.sub}
                                       </div>
-                                    </>
-                                  ) : null}
                                   <div style={sx("display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:6px;padding-top:11px;border-top:1px solid #ece6da")}>
                                     {" "}
                                     <span style={sx(`display:inline-flex;align-items:center;gap:8px;font-size:14px;color:${c.clockColor};font-variant-numeric:tabular-nums`)}>
@@ -1117,18 +1027,7 @@ export default function render(v) {
                                           </svg>
                                         </>
                                       ) : null}
-                                      {c.isClaimed ? (
-                                        <>
-                                          <span style={sx("font-style:italic;color:#3a3632")}>
-                                            {c.sub}
-                                          </span>
-                                        </>
-                                      ) : null}
-                                      {c.notClaimedCard ? (
-                                        <>
                                           {c.clock}
-                                        </>
-                                      ) : null}
                                     </span>
                                     {" "}
                                     <span aria-hidden="true" style={sx(`font-size:15px;font-style:italic;color:var(--color-accent);opacity:${c.ctaOpacity};transition:opacity .16s ease`)}>
@@ -1156,13 +1055,6 @@ export default function render(v) {
                               {" "}
                               <span style={sx("display:inline-flex;align-items:baseline;gap:10px;font-size:18px;min-width:0")}>
                                 <span style={sx(`width:8px;height:8px;border-radius:50%;flex:none;align-self:center;background:${c.theirColor}`)} />
-                                {c.isUrgent ? (
-                                  <>
-                                    <span style={sx("flex:none;align-self:center;font-size:10px;letter-spacing:.22em;text-transform:uppercase;background:#141311;color:#fffdf8;padding:3px 7px 2px")}>
-                                      {c.graceTag}
-                                    </span>
-                                  </>
-                                ) : null}
                                 <span>
                                   {c.title}
                                 </span>
@@ -1172,12 +1064,7 @@ export default function render(v) {
                               </span>
                               {" "}
                               <span style={sx("font-size:13px;color:#5c5750;font-variant-numeric:tabular-nums;flex:none")}>
-                                {c.isUrgent ? (
-                                  <>
-                                    {c.graceLeftText}
-                                  </>
-                                ) : null}
-                                {c.notGrace ? (
+                                {c.notClaim ? (
                                   <>
                                     {c.clock}
                                   </>
@@ -1190,41 +1077,6 @@ export default function render(v) {
                         <p style={sx("margin:12px 0 0;font-size:15px;font-style:italic;color:#5c5750;line-height:1.5")}>
                           {v.theirsNote}
                         </p>
-                      </section>
-                    </>
-                  ) : null}
-                  {v.hasAsleep ? (
-                    <>
-                      <section style={sx("display:flex;flex-direction:column")}>
-                        <h2 style={sx("font-family:'EB Garamond','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;margin:0 0 6px;font-size:13px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:#5c5750")}>
-                          {v.L.asleepSection}
-                        </h2>
-                        {(v.asleep || []).map((c, __i0) => (
-                          <Fragment key={__i0}>
-                            <H tag="div" role="button" tabIndex="0" onClick={c.open} onKeyDown={c.key} onMouseEnter={c.hover} onMouseLeave={c.unhover} onFocus={c.hover} onBlur={c.unhover} style={sx("display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:13px 0;border-bottom:1px dashed #cbbfa8;color:#5c5750;cursor:pointer;transition:transform .15s ease, color .15s ease, border-color .15s ease")} sHover={sx("transform:translateX(4px);color:#141311;border-bottom-color:var(--color-accent)")}>
-                              {" "}
-                              <span style={sx("display:flex;flex-direction:column;gap:3px;min-width:0")}>
-                                <span style={sx("display:inline-flex;align-items:baseline;gap:10px;font-size:18px;min-width:0")}>
-                                  <span style={sx(`width:8px;height:8px;border-radius:50%;flex:none;align-self:center;background:${c.theirColor}`)} />
-                                  <span style={sx("color:#141311")}>
-                                    {c.title}
-                                  </span>
-                                  <span style={sx("font-size:13px;font-style:italic;color:#5c5750")}>
-                                    {c.sub}
-                                  </span>
-                                </span>
-                                <span style={sx("font-size:13px;color:#3a3632;font-variant-numeric:tabular-nums;padding-left:18px")}>
-                                  {c.clock}
-                                </span>
-                              </span>
-                              {" "}
-                              <span aria-hidden="true" style={sx(`font-size:14px;font-style:italic;color:var(--color-accent);flex:none;opacity:${c.ctaOpacity};transition:opacity .16s ease`)}>
-                                {c.cta}
-                              </span>
-                              {" "}
-                            </H>
-                          </Fragment>
-                        ))}
                       </section>
                     </>
                   ) : null}
@@ -3159,63 +3011,23 @@ export default function render(v) {
                   </div>
                 </section>
               ) : null}
-              {v.story.isOpenOffer ? (
-                <>
-                  <section className="card elev-sm" style={sx("padding:18px;gap:10px;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)")}>
-                    <div style={sx("display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)")}>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={sx("flex:none")}>
-                        <circle cx="12" cy="14" r="7.5" />
-                        <path d="M12 10.5V14l2.4 1.8M9.2 2.6h5.6M12 2.6v3.9M18.6 5.4l1.8 1.8" />
-                      </svg>
-                      <span style={sx("flex:1;min-width:0")}>
-                        {v.story.openKicker}
-                      </span>
-                      <span style={sx("flex:none;display:inline-flex;align-items:center;gap:6px;letter-spacing:normal;text-transform:none;font-size:13px;font-feature-settings:'tnum' 1;color:var(--color-neutral-500)")}>
-                        {v.story.openLeft}
-                      </span>
+              {v.story.penCard ? (
+                <section data-tms-pen="" className="card elev-sm" style={sx(`padding:18px;gap:10px;margin-bottom:${v.story.isWrite ? "28px" : "0"};border-color:var(--color-accent-700);box-shadow:var(--shadow-md)`)}>
+                  <div style={sx("display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)")}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={sx("flex:none")}>
+                      <circle cx="12" cy="14" r="7.5" />
+                      <path d="M12 10.5V14l2.4 1.8M9.2 2.6h5.6M12 2.6v3.9M18.6 5.4l1.8 1.8" />
+                    </svg>
+                    {v.story.penCard.kicker}
+                  </div>
+                  <div className="card-title" style={sx("font-size:19px")}>{v.story.penCard.title}</div>
+                  {v.story.penCard.line ? <p className="card-body" style={sx("margin:0;font-size:14px")}>{v.story.penCard.line}</p> : null}
+                  {v.story.penCard.take ? (
+                    <div style={sx("display:flex;margin-top:4px")}>
+                      <button type="button" className="btn btn-primary" onClick={v.takePen}>{v.L.takePen}</button>
                     </div>
-                    <div className="card-title" style={sx("font-size:19px")}>
-                      {v.story.openOfferTitle}
-                    </div>
-                    <p className="card-body" style={sx("font-size:14px")}>
-                      {v.story.openOfferLine}
-                    </p>
-                    <div style={sx("display:flex;flex-wrap:wrap;gap:10px;margin-top:4px")}>
-                      {" "}
-                      <button type="button" className="btn btn-primary" onClick={v.takePen}>
-                        {v.L.takePen}
-                      </button>
-                      {" "}
-                      {v.story.canLeave ? (
-                        <>
-                          <button type="button" className="btn btn-ghost" onClick={v.leavePen}>
-                            {v.story.leaveLabel}
-                          </button>
-                        </>
-                      ) : null}
-                      {" "}
-                    </div>
-                  </section>
-                </>
-              ) : null}
-              {v.story.isOpenLate ? (
-                <>
-                  <section className="card elev-sm" style={sx("padding:18px;gap:10px;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)")}>
-                    <div style={sx("display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)")}>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={sx("flex:none")}>
-                        <circle cx="12" cy="14" r="7.5" />
-                        <path d="M12 10.5V14l2.4 1.8M9.2 2.6h5.6M12 2.6v3.9M18.6 5.4l1.8 1.8" />
-                      </svg>
-                      {v.story.openKicker}
-                    </div>
-                    <div className="card-title" style={sx("font-size:19px")}>
-                      {v.story.openLateTitle}
-                    </div>
-                    <p className="card-body" style={sx("font-size:14px")}>
-                      {v.story.openLateLine}
-                    </p>
-                  </section>
-                </>
+                  ) : null}
+                </section>
               ) : null}
               {v.story.isPaused && !v.story.myTurn ? (
                 <section data-tms-paused="" className="card elev-sm" style={sx("padding:18px;gap:10px;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)")}>
@@ -3368,39 +3180,6 @@ export default function render(v) {
                       ) : null}
                       {" "}
                     </div>
-                    {v.story.isGranted ? (
-                      <>
-                        <div style={sx(`display:grid;grid-template-rows:${v.hintRows};opacity:${v.hintOp};margin-top:${v.hintMt};transition:grid-template-rows .55s cubic-bezier(.4,0,.2,1),opacity .3s,margin-top .55s cubic-bezier(.4,0,.2,1)`)}>
-                          <div style={sx("overflow:hidden;min-height:0")}>
-                            <p style={sx("margin:0;padding-bottom:4px;max-width:calc(var(--gutter) + var(--measure));font-size:12.5px;line-height:1.45;font-style:italic;text-wrap:pretty;color:var(--color-accent-300)")}>
-                              {v.story.grantedTitle}
-                            </p>
-                          </div>
-                        </div>
-                      </>
-                    ) : null}
-                    {v.story.isClaimed ? (
-                      <>
-                        <div style={sx(`display:grid;grid-template-rows:${v.hintRows};opacity:${v.hintOp};margin-top:${v.hintMt};transition:grid-template-rows .55s cubic-bezier(.4,0,.2,1),opacity .3s,margin-top .55s cubic-bezier(.4,0,.2,1)`)}>
-                          <div style={sx("overflow:hidden;min-height:0")}>
-                            <p style={sx("margin:0;padding-bottom:4px;max-width:calc(var(--gutter) + var(--measure));font-size:12.5px;line-height:1.45;font-style:italic;text-wrap:pretty;color:var(--color-accent-300)")}>
-                              {v.story.claimedNote}
-                            </p>
-                          </div>
-                        </div>
-                      </>
-                    ) : null}
-                    {v.graceInCard ? (
-                      <>
-                        <div style={sx(`display:grid;grid-template-rows:${v.hintRows};opacity:${v.hintOp};margin-top:${v.hintMt};transition:grid-template-rows .55s cubic-bezier(.4,0,.2,1),opacity .3s,margin-top .55s cubic-bezier(.4,0,.2,1)`)}>
-                          <div style={sx("overflow:hidden;min-height:0")}>
-                            <p style={sx("margin:0;padding-bottom:4px;max-width:calc(var(--gutter) + var(--measure));font-size:12.5px;line-height:1.45;font-style:italic;text-wrap:pretty;color:var(--color-accent-300)")}>
-                              {v.graceCardHint}
-                            </p>
-                          </div>
-                        </div>
-                      </>
-                    ) : null}
                     {v.firstUnderKicker ? (
                       <>
                         <div style={sx(`display:grid;grid-template-rows:${v.hintRows};opacity:${v.hintOp};margin-top:${v.hintMt};transition:grid-template-rows .55s cubic-bezier(.4,0,.2,1),opacity .3s,margin-top .55s cubic-bezier(.4,0,.2,1)`)}>
@@ -3511,21 +3290,10 @@ export default function render(v) {
                         <div data-tms-barr="" style={sx("grid-column:2;align-self:baseline;display:flex;align-items:baseline;gap:14px")}>
                           {" "}
                           <span style={sx("font-size:13px;font-feature-settings:'tnum' 1;white-space:nowrap")}>
-                            {v.story.notClaimed ? (
-                              <>
                                 <span style={sx(`color:${v.story.leftColor}`)}>
                                   {v.story.leftLine}
                                 </span>
-                              </>
-                            ) : null}
                             {" "}
-                            {v.story.isClaimed ? (
-                              <>
-                                <span style={sx(`color:${v.story.leftColor}`)}>
-                                  {v.story.claimedLeft}
-                                </span>
-                              </>
-                            ) : null}
                           </span>
                           {" "}
                           <button type="button" className="btn btn-primary" onClick={v.askCommit} disabled={v.commitDisabled} style={sx("flex:none;white-space:nowrap")}>
@@ -3624,42 +3392,6 @@ export default function render(v) {
                       {v.invCardLine}
                     </p>
                     <SendLink d={v.invSendVals} L={v.L} />
-                  </section>
-                </>
-              ) : null}
-              {v.story.isGrace ? (
-                <>
-                  <section className="card elev-sm" style={sx("padding:18px;gap:10px;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)")}>
-                    <div style={sx("display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)")}>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={sx("flex:none")}>
-                        <circle cx="12" cy="14" r="7.5" />
-                        <path d="M12 10.5V14l2.4 1.8M9.2 2.6h5.6M12 2.6v3.9M18.6 5.4l1.8 1.8" />
-                      </svg>
-                      {v.story.graceKicker}
-                    </div>
-                    <div className="card-title" style={sx("font-size:19px")}>
-                      {v.story.graceTitle}
-                    </div>
-                    <p className="card-body" style={sx("font-size:14px")}>
-                      {v.story.graceLine}
-                    </p>
-                  </section>
-                </>
-              ) : null}
-              {v.story.isStalled ? (
-                <>
-                  <section className="card elev-sm" style={sx("padding:18px;gap:10px;border-color:var(--color-accent-700);box-shadow:var(--shadow-md)")}>
-                    <div style={sx("display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)")}>
-                      {v.story.stalledKicker}
-                    </div>
-                    <div className="card-title" style={sx("font-size:19px")}>
-                      {v.story.stalledLine}
-                    </div>
-                    <div style={sx("display:flex")}>
-                      <button type="button" className="btn btn-primary" onClick={v.askRescue}>
-                        {v.L.wakeCta}
-                      </button>
-                    </div>
                   </section>
                 </>
               ) : null}

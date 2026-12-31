@@ -44,7 +44,9 @@ export function isAutoTitle(title, doc) {
 }
 
 export function toView(row, uid) {
-  const doc0 = row.data || {};
+  const raw = row.data || {};
+  // Stories used to fall asleep when nobody wrote; now they simply stay open.
+  const doc0 = raw.status === "asleep" ? { ...raw, status: "active" } : raw;
   const doc = isAutoTitle(doc0.title, doc0) ? { ...doc0, title: "" } : doc0;
   if (roleOf(row, uid) === "owner") {
     const v = { ...doc, id: row.id, joinedNew: false };
@@ -165,7 +167,6 @@ export async function saveLang(uid, lang) {
   await sb.from("profiles").update({ lang }).eq("id", uid);
 }
 
-// Asks the server to send the e-mails this change calls for ("your turn", invitation, end).
 // Right after sign-up: asks the server to send the welcome e-mail.
 export async function welcome() {
   try {
@@ -176,6 +177,7 @@ export async function welcome() {
   } catch (e) {}
 }
 
+// Asks the server to send the e-mails this change calls for ("your turn", invitation, end…).
 export async function notify(id) {
   try {
     const { data } = await sb.auth.getSession();
@@ -310,6 +312,26 @@ export async function imageUrls(paths) {
   return error || !data ? {} : Object.fromEntries(data.filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]));
 }
 
+// ───────── Taking the pen back after a missed deadline (see supabase/pen.sql) ─────────
+
+// Stories whose late author has started a draft (yes or no only, never the text). null: couldn't be asked.
+export async function lateDrafts() {
+  const { data, error } = await sb.rpc("late_drafts");
+  return error || !Array.isArray(data) ? null : data.map((x) => (typeof x === "string" ? x : x.late_drafts));
+}
+
+// { ok, waiting }: waiting = the late author has a draft and gets 48 hours first. null: not reached.
+export async function takePen(id) {
+  const { data, error } = await sb.rpc("take_pen", { p_id: id });
+  return error ? null : data;
+}
+
+// The 48 hours are over: the pen changes hands (the server checks the time). True if it just did.
+export async function settlePen(id) {
+  const { data, error } = await sb.rpc("settle_pen", { p_id: id });
+  return !error && data === true;
+}
+
 // ───────── Invitations and public pages ─────────
 
 export async function getInvite(id) {
@@ -340,6 +362,7 @@ export class StorySync {
     this.pending = new Map(); // id -> latest view waiting to be saved
     this.busy = new Map();
     this.onRemote = null; // (views[]) => void
+    this.onRefused = null; // (id) => void: a passage came too late, the other author has the pen
   }
 
   known(id) { return this.rows.has(id); }
@@ -418,12 +441,20 @@ export class StorySync {
         this.rows.set(view.id, out[0]);
         const before = row.data || {}, after = out[0].data || {};
         const invited = (x) => !!(x.partner && x.partner.invited);
-        if ((after.chapters || []).length !== (before.chapters || []).length || after.status !== before.status || invited(after) !== invited(before) || after.wokeAt !== before.wokeAt || after.penTakenAt !== before.penTakenAt || after.timeGivenAt !== before.timeGivenAt || (after.pause && after.pause.at) !== (before.pause && before.pause.at) || same(after.titleProposal || null, before.titleProposal || null) === false) notify(view.id);
+        if ((after.chapters || []).length !== (before.chapters || []).length || after.status !== before.status || invited(after) !== invited(before) || after.penTakenAt !== before.penTakenAt || (after.pause && after.pause.at) !== (before.pause && before.pause.at) || same(after.titleProposal || null, before.titleProposal || null) === false) notify(view.id);
         return;
       }
       // Someone else saved in between: merge both changes, then try again.
       const { data: fresh } = await sb.from("stories").select("id,owner_id,coauthor_id,version,data").eq("id", view.id).single();
       if (!fresh) return;
+      // A passage committed just after the other author took the pen and started writing: not added, the app gives the text back.
+      const k = role === "owner" ? "me" : "partner", old = new Set((base.chapters || []).map(chKey));
+      if ((doc.chapters || []).some((c) => c.author === k && !old.has(chKey(c))) && fresh.data.turn !== k && fresh.data.lateOk !== k) {
+        this.rows.set(view.id, fresh);
+        if (this.onRemote) this.onRemote([toView(fresh, this.uid)]);
+        if (this.onRefused) this.onRefused(view.id);
+        return;
+      }
       doc = merge3(base, doc, fresh.data);
       base = fresh.data;
       version = fresh.version;
