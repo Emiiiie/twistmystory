@@ -724,7 +724,9 @@ class Component extends DCLogic {
     });
     if (!any) return;
     this.saveDraftAt();
-    clearTimeout(this._dT); this._dT = setTimeout(() => this.flushDrafts(), 800);
+    // Saved at the first short pause, and at least every 4 seconds while typing without stopping.
+    const now0 = Date.now(); if (!this._dSince) this._dSince = now0;
+    clearTimeout(this._dT); this._dT = setTimeout(() => this.flushDrafts(), Math.max(0, Math.min(800, this._dSince + 4000 - now0)));
   }
   // A newer version of the app is online: reload, but only when nothing can be lost (no dialog open,
   // no story or draft waiting to be saved). Called when the app comes back to the screen.
@@ -747,7 +749,7 @@ class Component extends DCLogic {
   }
 
   async flushDrafts() {
-    clearTimeout(this._dT);
+    clearTimeout(this._dT); this._dSince = 0;
     if (!api.backendOn || !this.uid || !this._dDirty || !this._dDirty.size || this._dBusy) return;
     this._dBusy = true;
     const uid = this.uid, at = this.draftAt();
@@ -882,7 +884,7 @@ class Component extends DCLogic {
     if (!this.state.chFold) this.setState({ chFold: true });
   }
   componentWillUnmount() {
-    clearInterval(this.pullT); if (this._onFocus) window.removeEventListener('focus', this._onFocus);
+    clearInterval(this.pullT); clearInterval(this.writeT); if (this._onFocus) window.removeEventListener('focus', this._onFocus);
     if (this._onHide) document.removeEventListener('visibilitychange', this._onHide); clearTimeout(this._dT);
     if (this._verCheck) { window.removeEventListener('focus', this._verCheck); document.removeEventListener('visibilitychange', this._verCheck); }
     if (this._rdScroll) window.removeEventListener('scroll', this._rdScroll);
@@ -993,7 +995,7 @@ class Component extends DCLogic {
   // The late author can still write and commit until the other one takes the pen back (supabase/pen.sql).
 
   // Ends the 48 hours that are over, and asks which late co-authors have started a draft.
-  // Who is typing right now, for My stories ("Mimi is writing…"). Asked every 15 s, only while the page is on screen.
+  // Who is typing right now, for My stories and the story page ("Mimi is writing…"). Asked every 5 s, only while the page is on screen.
   async writingCheck() {
     if (!api.backendOn || !this.sync || !this.uid || document.visibilityState === 'hidden') return;
     const { meKey } = this.keys(), was = this.state.writing || [];
@@ -1066,12 +1068,12 @@ class Component extends DCLogic {
       if (x.open) return { kicker: T().graceExpired, title: L.late, line: L.lateLine(n) };
       return s.lateOk === x.themKey ? { title: L.won, line: L.wonLine(n), kicker: T().yourTurn } : null;
     }
-    if (c) return { kicker: L.turnOf(n), title: L.soon(hoursLeft(wait)), line: (x.sentEnd ? L.soonEndLine : L.soonLine)(n, fmtSoon(c.until)) };
+    if (c) return { kicker: x.writing ? T().isWriting(n) : L.turnOf(n), title: L.soon(hoursLeft(wait)), line: (x.sentEnd ? L.soonEndLine : L.soonLine)(n, fmtSoon(c.until)) };
     if (x.open) {
       const known = !api.backendOn || (Array.isArray(this.state.lateDrafts) && this.state.lateAt >= s.deadline); // the answer must date from after the deadline
       const has = (this.state.lateDrafts || []).includes(s.id);
-      if (x.sentEnd) return { kicker: T().graceExpired, title: L.offer(n), line: known ? L.offerEnd(n) : '', take: known, confirm: has ? L.confirmDraftEnd(n) : L.confirmNoneEnd(n) };
-      return { kicker: T().graceExpired, title: L.offer(n), line: !known ? '' : has ? L.offerDraft(n) : L.offerNone(n), take: known, confirm: has ? L.confirmDraft(n) : L.confirmNone(n) };
+      if (x.sentEnd) return { kicker: x.writing ? T().isWriting(n) : T().graceExpired, title: L.offer(n), line: known ? L.offerEnd(n) : '', take: known, confirm: has ? L.confirmDraftEnd(n) : L.confirmNoneEnd(n) };
+      return { kicker: x.writing ? T().isWriting(n) : T().graceExpired, title: L.offer(n), line: !known ? '' : has ? L.offerDraft(n) : L.offerNone(n), take: known, confirm: has ? L.confirmDraft(n) : L.confirmNone(n) };
     }
     if (s.lateOk === x.meKey) return { kicker: T().graceExpired, title: L.over, line: L.overLine(n) };
     return x.keepsDraft && !x.paused ? { kicker: L.draft, title: L.lost(n), line: L.lostLine(n) } : null;
@@ -1094,7 +1096,8 @@ class Component extends DCLogic {
     // After a missed deadline (see penCard). One's own draft stays on screen during the other author's turn: it can be edited, not committed.
     const claim = live && !awaiting ? penClaim(s) : null, canCommit = live && ((myTurn && !theirProposal) || (!awaiting && s.lateOk === meKey));
     const keepsDraft = live && !awaiting && !canCommit && (written((this.state.drafts || {})[s.id]) || (!myTurn && this.edKeep === s.id));
-    const penCard = this.penCard(s, { live, awaiting, myTurn, meKey, themKey, theirName, claim, paused, keepsDraft, theirProposal, sentEnd: s.endProposal === meKey, open: eff === 'open' });
+    const writing = !myTurn && (this.state.writing || []).includes(s.id);
+    const penCard = this.penCard(s, { writing, live, awaiting, myTurn, meKey, themKey, theirName, claim, paused, keepsDraft, theirProposal, sentEnd: s.endProposal === meKey, open: eff === 'open' });
     const whoTurn = myTurn ? 'you' : theirName;
     return {
       id: s.id, title: s.title || (!them.name && them.declined ? (them.cancelled ? L.untitled : L.untitledWith(L.yourFriend)) : null) || L.untitledWith(pending ? (s.pair === 'random' ? L.anonPen : (them.name && them.name !== L.coauthorLower ? them.name : L.yourFriend)) : them.name, me.name), myColor, theirColor, myInk: ink(s.colors[meKey]), theirInk: pending ? NEUTRAL : ink(s.colors[themKey]), theirName, myName: me.name, per, perNext, next, eff, myTurn, theirProposal, myProposal, left, pending,
@@ -1157,7 +1160,7 @@ class Component extends DCLogic {
       isWaitInvite: !s.inbound && !myTurn && awaiting && !them.declined, waitInviteKicker: pending && s.pair === 'random' ? L.randomKicker : L.waitInviteKicker, waitInviteTitle: pending ? (s.pair === 'random' ? L.randomTitle : L.waitInviteTitleLink) : L.waitInviteTitle(them.name), waitInviteLine: pending ? (s.pair === 'random' ? L.waitRandomLine(per) : L.waitInviteLineLink(per)) : L.waitInviteLine(them.name, per, them.g),
       isInbound: !!s.inbound, notInbound: !s.inbound, inboundLine: L.inboundLine(them.name, them.g), inboundSub: L.inboundSub(per),
       canLeaveStory: !s.inbound && !s.leftBy && s.status === 'active' && !awaiting,
-      nextLabel: myTurn ? L.yourTurn : keepsDraft || canCommit ? L.pen.draft : L.theirTurn(theirName), writeKicker: n === 0 ? L.writeBeginning : L.yourTurn,
+      nextLabel: myTurn ? L.yourTurn : keepsDraft || canCommit ? L.pen.draft : writing ? L.isWriting(theirName) : L.theirTurn(theirName), writeKicker: n === 0 ? L.writeBeginning : L.yourTurn,
       leftLine: (this.state && this.state.vfGuest) ? '' : paused ? L.pausedUntil(fmtDay(s.pause.until)) : awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : !canCommit ? (myTurn && theirProposal ? L.pen.answerFirst(theirName) : L.pen.turnOf(theirName)) : eff === 'active' ? (myTurn ? L.toCommit(fmtLeft(left)) : L.graceExpired) : claim ? L.toCommit(hoursLeft(claim.until - now)) : L.graceExpired,
       leftColor: awaiting ? 'var(--color-neutral-500)' : canCommit && (left < DAY || !myTurn) ? 'var(--color-accent-300)' : 'var(--color-neutral-400)',
       leftBig: awaiting ? (pending && s.pair === 'random' ? L.clockOnMatch : pending ? L.clockOnJoin : L.clockOnJoinG(them.g)) : L.leftBig(fmtLeft(left)),
@@ -1769,6 +1772,7 @@ class Component extends DCLogic {
     this.pullNotes();
     this.pullBooks();
     clearInterval(this.pullT);
+    clearInterval(this.writeT); this.writeT = setInterval(() => this.writingCheck(), 5000);
     this.pullT = setInterval(() => { if (this.sync) { this.sync.pull().then(() => this.penCheck()); this.pullDrafts(); this.pullNotes(); if (!this.state.bookOpen) this.pullBooks(); } }, 15000);
     if (!this._onFocus) { this._onFocus = () => { if (this.sync) { this.sync.pull().then(() => this.penCheck()); this.pullDrafts(); this.pullNotes(); this.pullBooks(); } }; window.addEventListener('focus', this._onFocus); }
     if (!this._onHide) { this._onHide = () => { if (document.visibilityState === 'hidden') this.flushDrafts(); else if (this.sync) { this.sync.pull().then(() => this.penCheck()); this.pullDrafts(); this.pullNotes(); this.pullBooks(); } }; document.addEventListener('visibilitychange', this._onHide); }
@@ -1843,7 +1847,7 @@ class Component extends DCLogic {
       const ok = await api.deleteAccount().catch(() => false);
       if (!ok) { this.setState({ delAcctBusy: false }); this.notice(T().netErr); return; }
     }
-    clearInterval(this.pullT);
+    clearInterval(this.pullT); clearInterval(this.writeT);
     this._dDirty = new Set(); this._pD = {}; this._dAt = {}; this.saveDraftAt();
     try { localStorage.setItem('tms-drafts', '{}'); } catch (e) {}
     this.sync = null; this.uid = null; this._nOut = this._nSeen = null; this._tipSeen = false; this._bOver = this._bSeen = this._bTip = null; forgetNotebooks();
@@ -1870,7 +1874,7 @@ class Component extends DCLogic {
 
   async signOutNow() {
     await bookSettled();
-    clearInterval(this.pullT);
+    clearInterval(this.pullT); clearInterval(this.writeT);
     try { await this.flushDrafts(); } catch (e) {}
     if (api.backendOn && !(this._dDirty && this._dDirty.size)) {
       // Drafts are safe in the account: don't leave them on this device for the next person.
