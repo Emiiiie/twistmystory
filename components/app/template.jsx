@@ -3024,7 +3024,7 @@ export default function render(v) {
                   {v.story.penCard.line ? <p className="card-body" style={sx("margin:0;font-size:14px")}>{v.story.penCard.line}</p> : null}
                   {v.story.penCard.take ? (
                     <div style={sx("display:flex;margin-top:4px")}>
-                      <button type="button" className="btn btn-primary" onClick={v.takePen}>{v.L.takePen}</button>
+                      <button type="button" className="btn btn-primary" onClick={v.askTakePen}>{v.L.takePen}</button>
                     </div>
                   ) : null}
                 </section>
@@ -4317,6 +4317,18 @@ export default function render(v) {
             </div>
           </div>
         </>
+      ) : null}
+      {v.dlgTakePen ? (
+        <div className="dialog-backdrop" onClick={v.closeDialog} style={sx("z-index:40")}>
+          <div className="dialog" role="dialog" aria-label={v.L.pen.confirm} onClick={v.stop}>
+            <div className="dialog-title">{v.L.pen.confirm}</div>
+            <p className="dialog-body" style={sx("margin:0")}>{v.story.penCard.confirm}</p>
+            <div className="dialog-actions">
+              <button type="button" className="btn btn-ghost" onClick={v.closeDialog}>{v.L.pen.keepWaiting}</button>
+              <button type="button" className="btn btn-primary" onClick={v.takePen}>{v.L.takePen}</button>
+            </div>
+          </div>
+        </div>
       ) : null}
       {v.dlgCommit ? (
         <>

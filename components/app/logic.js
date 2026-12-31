@@ -64,6 +64,8 @@ const STR = {
       lost: n => 'It\u2019s ' + cap(n) + '\u2019s turn', lostLine: n => cap(n) + ' has taken the pen back and started writing, so it\u2019s their turn to commit. You\u2019ll be able to commit your text again when it\u2019s your turn.',
       offer: n => cap(n) + '\u2019s time is up', offerDraft: n => cap(n) + ' has started writing. If you decide to take the pen back, ' + cap(n) + ' will still have 48 hours to commit before it\u2019s your turn. If nothing is committed in time, it will be up to you to write what comes next.',
       offerNone: n => cap(n) + ' didn\u2019t write in time. You can take the pen back right now if you like.',
+      confirm: 'Take the pen back?', confirmDraft: n => cap(n) + ' will still have 48 hours to commit their text. Otherwise, it will be up to you to write what comes next.',
+      confirmNone: n => 'It will be your turn to write right away, and ' + cap(n) + ' will get an e-mail.', keepWaiting: 'Keep waiting',
       soon: h => 'The pen is yours in ' + h, soonLine: (n, d) => cap(n) + ' has until ' + d + ' to commit their text. Otherwise, it will be up to you to write what comes next. You\u2019ll get an e-mail either way.',
       won: 'The pen is yours!', wonLine: n => cap(n) + ' didn\u2019t commit in time, but still can as long as you haven\u2019t started writing.',
       cardLate: 'you can still commit', cardSoon: h => 'the pen is yours in ' + h, cardDraft: n => cap(n) + ' has started writing',
@@ -182,6 +184,8 @@ const STR = {
       lost: n => 'C\u2019est au tour ' + vfDe(cap(n)), lostLine: n => cap(n) + ' a récupéré la plume et a commencé à écrire\u00A0: c\u2019est donc à son tour de valider. Vous pourrez de nouveau valider votre texte lorsque ce sera à vous.',
       offer: n => 'Le délai ' + vfDe(cap(n)) + ' s\u2019est écoulé', offerDraft: n => cap(n) + ' a commencé à écrire un texte. Si vous décidez de reprendre la plume, ' + cap(n) + ' aura encore 48\u00A0h pour valider le sien avant que ce ne soit à votre tour. Sans validation à temps, ce sera à vous d\u2019écrire la suite.',
       offerNone: n => cap(n) + ' n\u2019a pas écrit à temps. Vous pouvez reprendre la plume dès maintenant si vous le souhaitez.',
+      confirm: 'Reprendre la plume\u00A0?', confirmDraft: n => cap(n) + ' aura encore 48\u00A0h pour valider son texte. Sinon, ce sera à vous d\u2019écrire la suite.',
+      confirmNone: n => 'Ce sera tout de suite à vous d\u2019écrire la suite, et ' + cap(n) + ' recevra un e-mail.', keepWaiting: 'Attendre encore',
       soon: h => 'La plume est à vous dans ' + h, soonLine: (n, d) => cap(n) + ' a jusqu\u2019à ' + d + ' pour valider son texte. Sinon, ce sera à vous d\u2019écrire la suite. Vous recevrez un e-mail dans les deux cas.',
       won: 'La plume est à vous\u00A0!', wonLine: n => cap(n) + ' n\u2019a pas validé à temps, mais peut encore le faire tant que vous n\u2019avez pas commencé à écrire.',
       cardLate: 'vous pouvez encore valider', cardSoon: h => 'la plume est à vous dans ' + h, cardDraft: n => cap(n) + ' a commencé à écrire',
@@ -1029,7 +1033,7 @@ class Component extends DCLogic {
     if (c) return { kicker: L.turnOf(n), title: L.soon(hoursLeft(wait)), line: L.soonLine(n, fmtSoon(c.until)) };
     if (x.open) {
       const known = !api.backendOn || (Array.isArray(this.state.lateDrafts) && this.state.lateAt >= s.deadline); // the answer must date from after the deadline
-      return { kicker: T().graceExpired, title: L.offer(n), line: !known ? '' : (this.state.lateDrafts || []).includes(s.id) ? L.offerDraft(n) : L.offerNone(n), take: known };
+      return { kicker: T().graceExpired, title: L.offer(n), line: !known ? '' : (this.state.lateDrafts || []).includes(s.id) ? L.offerDraft(n) : L.offerNone(n), take: known, confirm: (this.state.lateDrafts || []).includes(s.id) ? L.confirmDraft(n) : L.confirmNone(n) };
     }
     if (s.lateOk === x.meKey) return { kicker: T().graceExpired, title: L.over, line: L.overLine(n) };
     return x.keepsDraft && !x.paused ? { kicker: L.draft, title: L.lost(n), line: L.lostLine(n) } : null;
@@ -2218,7 +2222,9 @@ class Component extends DCLogic {
           sqCtaOff: !(sf.later || sf.title.trim()), sqCtaOp: (sf.later || sf.title.trim()) ? 1 : 0.45, sqCtaCur: (sf.later || sf.title.trim()) ? 'pointer' : 'default',
           sqPeriods: PERIODS.map(p => { const sel = sf.period === p.days; return { label: periodLabel(p.days), bd: sel ? 'var(--color-accent)' : 'var(--color-divider)', bg: sel ? 'var(--color-accent-900)' : 'var(--color-surface)', pick: () => this.setState(st => ({ sequelForm: { ...st.sequelForm, period: p.days } })) }; }),
           sqCta: L.sqCta(nm), sqFoot: L.sqFoot(nm), submitSequel: () => (sf.later || sf.title.trim()) && this.createSequel(src, sf.title, sf.period) }; })(),
-      takePen: () => this.takePen(s),
+      // Asks first; the window closes by itself if the late author commits in the meantime.
+      askTakePen: () => { this.penCheck(); this.setState({ dialog: 'takepen' }); }, dlgTakePen: dialog === 'takepen' && !!(story.penCard && story.penCard.take),
+      takePen: () => { this.setState({ dialog: null }); this.takePen(s); },
       openSettings: () => this.setState({ dialog: 'settings', colorsFor: null, periodPick: null, pausePick: null }),
       colorsOpen: !!s && view.name === 'story' && this.state.colorsFor === id && story.showSettings,
       toggleColors: () => this.setState(st => ({ colorsFor: st.colorsFor === id ? null : id })), closeColors: () => this.setState({ colorsFor: null }),
