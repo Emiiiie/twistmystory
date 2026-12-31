@@ -1052,12 +1052,14 @@ export default function render(v) {
                               {" "}
                               <span style={sx("display:inline-flex;align-items:baseline;gap:10px;font-size:18px;min-width:0")}>
                                 <span style={sx(`width:8px;height:8px;border-radius:50%;flex:none;align-self:center;background:${c.theirColor}`)} />
-                                <span>
+                                <span style={sx("display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;min-width:0")}>
+<span>
                                   {c.title}
                                 </span>
                                 <span style={sx("font-size:13px;font-style:italic;color:#5c5750")}>
                                   {c.sub}
                                 </span>
+</span>
                               </span>
                               {" "}
                               <span style={sx("font-size:13px;color:#5c5750;font-variant-numeric:tabular-nums;flex:none")}>
